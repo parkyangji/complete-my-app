@@ -13,7 +13,7 @@ export interface LoginParams {
 }
 
 export interface LoginResult {
-  token: string;
+  // token: string;
   user: object;
 }
 
@@ -33,7 +33,8 @@ export interface ApiNormalizedResponse<T> {
 }
 
 export interface CreateOptionsConfig {
-  Authorization?: string | null;
+  // Authorization?: string | null;
+  xsrftoken? : boolean;
   credentials?: boolean;
   data?: object;
 };

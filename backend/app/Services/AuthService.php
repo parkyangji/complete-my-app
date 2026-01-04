@@ -3,8 +3,20 @@
 namespace App\Services;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
+/** 
+ * 2026.01.04 by yang 세션 방식으로 변경 (웹 환경에서 보안상 세션방식이 더 좋음)
+ * Sanctum - 1) API 토큰 2) SPA 인증 (라라벨에 내장(built-in) 된 쿠키 기반의 세션 인증 서비스를 사용)
+ * 
+ * 토큰 발급 후 js 로컬스토리지 등 저장후 Authorization: Bearer로 전달시 보안상 위험이 있어 (XSS 노출 위험)
+ * 토큰을 HttpOnly 쿠키로 내려도 Sanctum이 그 쿠키를 인증 토큰으로 자동 사용하진 않으므로(기본은 Bearer/세션만 인증) 401 같은 문제가 생길 수 있다.
+ * 토큰 방식은 주로 앱 환경, 외부 API 제공시 채택
+ * 
+ * /sanctum/csrf-cookie은 sanctum이 제공하지만 세션 생성은 라라벨 내부에서 하고 Sanctum은 API에서도 web 미들웨어를 안전하게 거쳐 CSRF 토큰을 받을 수 있는 공식 엔드포인트를 제공해주는 것.
+ * 최초 /sanctum/csrf-cookie 를 하면 쿠키 2개를 내려줌 => laravel_session (CSRF 토큰을 담은 세션ID, HttpOnly), XSRF-TOKEN (JS가 읽을 수 있음, 이 값을 헤더 X-XSRF-TOKEN으로 보내라고 만들어둔 것)
+ * 브라우저가 쿠키 자동 전송 → auth:sanctum → 세션 검사 (정의되지 않은 쿠키는 읽을 수 없음.)
+ */
 class AuthService
 {
 
@@ -14,46 +26,35 @@ class AuthService
             'email' => $email,
             'password'  => bcrypt($password)
         ]);
-        // $token = $user->createToken('register')->plainTextToken,
-        $token = $user->createToken($name)->plainTextToken;
+        // $token = $user->createToken($name)->plainTextToken;
         return [
             'user' => $user,
-            'token' => $token
+            // 'token' => $token
         ];
     }
     
-    public function login(string $email, string $password): ?array // array $field로 XX Auth 같은 핵심 도메인에서는 지금처럼 명시적으로 넘기는 게 더 좋다. 
+    public function login(string $email, string $password): ?User 
     {
-        $user = User::where('email', $email)->first();
+        // $user = User::where('email', $email)->first();
+        // if (!$user || !Hash::check($password, $user->password)) {
+        //     return null;
+        // }
 
-        if (!$user || !Hash::check($password, $user->password)) {
+        // Auth::attempt는 내부적으로 비밀번호 검증 + 세션 로그인 처리까지 해줌
+        if (!Auth::attempt(['email' => $email, 'password' => $password], false)) {
             return null;
         }
 
-        return [
-            'user' => $user,
-            'token' => $user->createToken($user->name)->plainTextToken,
-        ];
+        // return [
+        //     // 'user' => $user,
+        //     // 'token' => $user->createToken($user->name)->plainTextToken,
+        // ];
+        return Auth::user();
     }
 
-
-    /**
-     * 특정 유저의 모든 토큰을 삭제하여 모든 기기에서 로그아웃 처리
-     * TODO : 유저의 현재 기기만 삭제하려고 했으나 아직 개발단계라 로그인된 유저의 모든 기기를 초기화 하는 걸로 대체. 현업에서는 기기정보를 받아 특정 기기만 삭제하거나 스케쥴러로 토큰을 청소하는 방식을 주로 사용한다고 한다.
-     */
-    public function logoutAllDevices(User $user): void
-    {
-        // 파라미터로 받은 유저 객체의 토큰만 삭제
-        $user->tokens()->delete();
-    }
-
-    /**
-     * 현재 사용 중인 기기의 토큰만 삭제
-     */
-    public function logoutCurrentDevice(User $user): void
-    {
-        /** @var \Laravel\Sanctum\PersonalAccessToken $token */
-        $token = $user->currentAccessToken();
-        $token?->delete();
+    public function logout(){
+        // $user->tokens()->delete();
+        // Auth::logout();
+        Auth::guard('web')->logout();
     }
 }

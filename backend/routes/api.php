@@ -14,14 +14,15 @@ Route::get('/test-cors', function (Request $request) {
     return ApiResource::ok(null, 'CORS 테스트 성공! Laravel API에서 응답을 받았습니다.');
 });
 
-// 🔒 공개 라우트
-Route::post('/register', [AuthController::class, 'register']); 
-Route::post('/login', [AuthController::class, 'login']); 
+// Laravel에서 세션은 보통 web 미들웨어 그룹에만 붙어 api에서 사용하려면 middleware('web') 적용 필요
+Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
+Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('web');
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.
 Route::middleware('auth:sanctum')->group(function () {
     // Route::get('/user', function (Request $request) {
     //     return $request->user();
     // });
-    Route::post('/logout', [AuthController::class, 'logout']);
+    // Route::post('/logout', [AuthController::class, 'logout']);
 });

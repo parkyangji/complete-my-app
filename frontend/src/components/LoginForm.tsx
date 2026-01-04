@@ -19,7 +19,7 @@ function LoginForm() {
     e.preventDefault();
     const response = await logout();
     if (response.success) {
-      localStorage.removeItem('token');
+      // localStorage.removeItem('token');
       setIsLoggedIn(false);
     }
   }
@@ -30,12 +30,12 @@ function LoginForm() {
     const response = await login(data);
     console.log("login response - ", response);
     if (response.success) {
-      const token = response.content?.token;
-      if (token) {
-        // 로그인 성공 시 반드시 토큰을 브라우저에 저장해야 위 createOptions가 토큰을 찾아낼 수 있습니다.
-        localStorage.setItem('token', token); 
+      // const token = response.content?.token;
+      // if (token) {
+      //   // 로그인 성공 시 반드시 토큰을 브라우저에 저장해야 위 createOptions가 토큰을 찾아낼 수 있습니다.
+      //   localStorage.setItem('token', token); 
         setIsLoggedIn(true);
-      }
+      // }
     }
   }
   return (

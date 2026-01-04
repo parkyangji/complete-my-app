@@ -4,6 +4,11 @@ const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
 const CSRF = "/sanctum/csrf-cookie";  
 
+function getCookie(name : string) {
+  const v = document.cookie.split("; ").find(row => row.startsWith(name + "="));
+  return v ? decodeURIComponent(v.split("=")[1]) : '';
+}
+
 const createOptions = (
   method: string,
   config?: CreateOptionsConfig
@@ -22,9 +27,12 @@ const createOptions = (
   if (config?.credentials) {
     options.credentials = "include";
   }
-  if (config?.Authorization) {
-    headers["Authorization"] = `Bearer ${config.Authorization}`
+  if (config?.xsrftoken) { // CSRF 검증이 필요한 곳만
+    headers["X-XSRF-TOKEN"] = getCookie("XSRF-TOKEN");
   }
+  // if (config?.Authorization) {
+  //   headers["Authorization"] = `Bearer ${config.Authorization}`
+  // }
 
   if (config?.data) {
     headers["Content-Type"] = "application/json";
@@ -67,20 +75,21 @@ export const connect_cores_test_api = async (): Promise<ApiResponse<void>> => {
 };
 
 export const login_api = async (params : LoginParams): Promise<ApiResponse<LoginResult>> => {
-  const response : Response = await http.post(`${API_PATH}/login`, { data : params, credentials: true });
+  const response : Response = await http.post(`${API_PATH}/login`, { data : params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<LoginResult> = await response.json();
   return data.data;
 };
 
 export const register_api = async (params : RegisterParams): Promise<ApiResponse<LoginResult>> => {
-  const response : Response = await http.post(`${API_PATH}/register`, { data: params, credentials: true});
+  const response : Response = await http.post(`${API_PATH}/register`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<LoginResult> = await response.json();
   return data.data;
 };
 
 export const LogOutAPI = async (): Promise<ApiResponse<void>> => {
-  const token = localStorage.getItem('token');
-  const response : Response = await http.post(`${API_PATH}/logout`, {Authorization: token});
+  // const token = localStorage.getItem('token');
+  // const response : Response = await http.post(`${API_PATH}/logout`, {Authorization: token});
+  const response : Response = await http.post(`${API_PATH}/logout`, {credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<void> = await response.json();
   return data.data; 
 };

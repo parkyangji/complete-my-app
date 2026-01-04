@@ -27,6 +27,8 @@ class Cors
     {
         // $allowedOrigin = '*';
         $allowedOrigin = $this->getAllowedOrigins();
+        $allowHeaders = 'Content-Type, Authorization, X-Requested-With, X-XSRF-TOKEN';
+
         // 2. OPTIONS (Preflight) 요청 처리
         // 프리플라이트 OPTIONS는 라우트가 없으면 $next()에서 이미 404/예외로 떨어질 수 있어. ===> 무조건 next전에 처리
         if ($request->isMethod('OPTIONS')) {
@@ -34,7 +36,7 @@ class Cors
             return response('OK', 200)
                 ->header('Access-Control-Allow-Origin', $allowedOrigin)
                 ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+                ->header('Access-Control-Allow-Headers', $allowHeaders)
                 ->header('Access-Control-Allow-Credentials', 'true');
         }
         
@@ -43,7 +45,7 @@ class Cors
         // 1. 모든 응답에 CORS 헤더를 추가합니다.
         $response->headers->set('Access-Control-Allow-Origin', $allowedOrigin);
         $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-        $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+        $response->headers->set('Access-Control-Allow-Headers', $allowHeaders);
         
         // Sanctum 등 쿠키/세션 인증을 사용하는 SPA의 경우 필수
         $response->headers->set('Access-Control-Allow-Credentials', 'true');
