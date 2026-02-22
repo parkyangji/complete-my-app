@@ -4,6 +4,7 @@ const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
 const CSRF = "/sanctum/csrf-cookie";  
 
+// TODO : axios 라이브러리 사용시 X-XSRF-TOKEN 옵션 제공하여 대체 필요함
 function getCookie(name : string) {
   const v = document.cookie.split("; ").find(row => row.startsWith(name + "="));
   return v ? decodeURIComponent(v.split("=")[1]) : '';
@@ -30,9 +31,6 @@ const createOptions = (
   if (config?.xsrftoken) { // CSRF 검증이 필요한 곳만
     headers["X-XSRF-TOKEN"] = getCookie("XSRF-TOKEN");
   }
-  // if (config?.Authorization) {
-  //   headers["Authorization"] = `Bearer ${config.Authorization}`
-  // }
 
   if (config?.data) {
     headers["Content-Type"] = "application/json";
