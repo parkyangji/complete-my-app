@@ -20,11 +20,14 @@ use Illuminate\Support\Facades\Auth;
 class AuthService
 {
 
-    public function register(string $name, string $email, string $password){
+    public function register(array $data){
         $user = User::create([
-            'name' => $name,
-            'email' => $email,
-            'password'  => bcrypt($password)
+            // 'name' => $name,
+            // 'email' => $email,
+            'username' => $data['username'],
+            'password'  => bcrypt($data['password']),
+            'phone' => $data['phone'],
+            'nickname' => $data['nickname']
         ]);
         // $token = $user->createToken($name)->plainTextToken;
         return [
@@ -33,7 +36,7 @@ class AuthService
         ];
     }
     
-    public function login(string $email, string $password): ?User 
+    public function login(array $data): ?User 
     {
         // $user = User::where('email', $email)->first();
         // if (!$user || !Hash::check($password, $user->password)) {
@@ -41,7 +44,7 @@ class AuthService
         // }
 
         // Auth::attempt는 내부적으로 비밀번호 검증 + 세션 로그인 처리까지 해줌
-        if (!Auth::attempt(['email' => $email, 'password' => $password], false)) {
+        if (!Auth::attempt(['username' => $data['username'], 'password' => $data['password']], false)) {
             return null;
         }
 

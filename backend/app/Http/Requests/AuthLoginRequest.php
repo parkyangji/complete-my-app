@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+// FormRequest은 요청 검증 <> DTO는 데이터 전달
 class AuthLoginRequest extends FormRequest
 {
     /**
@@ -22,7 +23,8 @@ class AuthLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|string|email',
+            // 'email' => 'required|string|email',
+            'username' => 'required|string',
             'password'  => 'required|string'
         ];
     }

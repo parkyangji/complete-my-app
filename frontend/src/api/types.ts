@@ -5,16 +5,18 @@ export interface TestState {
 
 export interface RegisterParams extends LoginParams{
   name : string
+  nickname : string
+  phone : string
 }
 
 export interface LoginParams {
-  email : string;
+  username : string;
   password : string;
 }
 
 export interface LoginResult {
   // token: string;
-  user: object;
+  user: RegisterParams;
 }
 
 // void - “아예 전달할 값이 없다 / 받을 필요가 없다”

@@ -20,9 +20,12 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [ // 보안 중시 / API 서버 
-        'name',
-        'email',
+        // 'name',
+        // 'email',
+        'username',
         'password',
+        'nickname',
+        'phone'
     ];
 
     // protected $guarded = ['id']; // 빠른 개발 / 내부 관리자
@@ -45,7 +48,7 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            // 'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

@@ -19,19 +19,19 @@ function Layout() {
   }, []);
 
   return (
-    <>
-      <header>
+    <div className='flex flex-col w-full max-w-sm mx-auto min-h-screen'>
+      {/* 컨텐츠 */}
+      <main className='flex-1 flex items-center justify-center'>
+        <Outlet/>
+      </main>
+      {/* 네비 */}
+      <div className='flex items-center px-4'>
         <nav>
           <Link to='/'>홈</Link>
           <Link to='/login'>로그인</Link>
-          <Link to='/register'>회원가입</Link>
         </nav>
-      </header>
-
-      <main>
-        <Outlet/>
-      </main>
-    </>
+      </div>
+    </div>
   )
 }
 

@@ -1,19 +1,18 @@
 import { BrowserRouter, Route, Routes } from "react-router"
 import Layout from "./pages/Layout"
 import Home from "./pages/Home"
-import LoginForm from "./components/LoginForm"
-import RegisterForm from "./components/RegisterForm"
+import RegisterForm from "./components/user/RegisterForm"
+import Login from "./pages/Login"
 
 
 function App() {
-
   return (
     <BrowserRouter>
       <Routes>
         {/* 네비게이션이 있는 페이지들 */}
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />}/>
-          <Route path="login" element={<LoginForm />} />
+          <Route path="login" element={<Login />} />
           <Route path="register" element={<RegisterForm />} />
         </Route>
 

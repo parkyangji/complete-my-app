@@ -19,7 +19,8 @@ export function useAPIRequest<T, P = void>(
           alert(res.message ?? "요청에 실패했습니다.");
         } 
         return res;
-      } catch (err : any) {
+      // } catch (err : any) {
+      } catch (err : unknown) {
         const msg = "예기치 못한 오류가 발생했습니다. 잠시 후 다시 시도해주세요.";
         alert(msg);
         throw new APIException(msg, err);

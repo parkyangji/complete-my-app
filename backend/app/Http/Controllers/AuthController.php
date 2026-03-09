@@ -16,8 +16,8 @@ class AuthController extends Controller
     ) {}
 
     public function register(AuthRegisterRequest $request) {
-        $field = $request->validated();
-        $result = $this->authService->register($field['name'], $field['email'], $field['password']);
+        $fields = $request->validated();
+        $result = $this->authService->register($fields);
 
         return ApiResource::ok([
             'user' => new UserResource($result['user']),
@@ -25,8 +25,8 @@ class AuthController extends Controller
         ]);  
     }
     public function login(AuthLoginRequest $request){
-        $field = $request->validated();
-        $user = $this->authService->login($field['email'], $field['password']);
+        $fields = $request->validated();
+        $user = $this->authService->login($fields);
 
         if (!$user) {
             return ApiResource::fail('아이디 또는 비밀번호가 틀렸습니다.');
