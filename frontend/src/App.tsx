@@ -3,6 +3,7 @@ import Layout from "./pages/Layout"
 import Home from "./pages/Home"
 import RegisterForm from "./components/user/RegisterForm"
 import Login from "./pages/Login"
+import GoalSetupLayout from "./pages/GoalSetupLayout"
 
 
 function App() {
@@ -15,7 +16,7 @@ function App() {
           <Route path="login" element={<Login />} />
           <Route path="register" element={<RegisterForm />} />
         </Route>
-
+        <Route path="/setup" element={<GoalSetupLayout />} />
         {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}
         {/* <Route path="info" element={<info />} /> */}
       </Routes>
