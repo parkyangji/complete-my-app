@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\GoalConditionType;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class DailyRecord extends Model
+{
+    protected $fillable = [
+        'user_id',
+        'selected_condition',
+        'is_success',
+        'memo',
+        'record_date',
+    ];
+
+    protected $casts = [
+        'selected_condition' => GoalConditionType::class,
+        'is_success' => 'boolean',
+        'record_date' => 'date',
+    ];
+
+    /**
+     * 이 일별 기록을 소유한 사용자
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * 하루에 연결된 목표 수행 목록
+     */
+    public function dailyRecordGoals(): HasMany
+    {
+        return $this->hasMany(DailyRecordGoal::class);
+    }
+}

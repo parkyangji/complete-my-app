@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Symfony\Component\HttpFoundation\Response;
 
+// php artisan make:resource 파일명
 class ApiResource extends JsonResource
 {
      // JsonResource가 JSON으로 변환될 때 호출되는 함수 // ApiResource::make(...) 를 호출하면 내부적으로 이 toArray()가 실행됨

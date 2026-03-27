@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //     return $handler->render($request, $e);
         // });
         $exceptions->render(function (Throwable $e, $request) {
+            // 브라우저 접속(HTML 페이지)인지, Postman/App 등을 통한 API 요청인지를 구분합니다.
             if ($request->expectsJson()) {
                 return ErrorHandler::handleApiError($e, $request);
             }

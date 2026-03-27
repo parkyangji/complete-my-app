@@ -22,19 +22,23 @@ use Throwable;
 // class ErrorHandler extends Handler
 class ErrorHandler
 {
+    // 1. API 요청(Postman, 앱, JS fetch 등)인 경우 --> app.php에서 정의
     public static function handleApiError(Throwable $e, $request)
     {
         if ($e instanceof ValidationException) {
-            return ApiResource::fail('요청 값이 올바르지 않습니다.', 422, $e->errors());
+            // Log::debug('handleApiError - ', $e->errors());
+
+            // 1. $e->getMessage()를 사용하면 FormRequest에서 정의한 메시지가 우선적으로 잡힙니다.
+            // 2. 만약 상세 에러 배열 전체가 필요하면 세 번째 인자로 $e->errors()를 넘깁니다.
+            return ApiResource::fail('올바른 형식이 아닙니다.', 422, $e->errors());
         }
         // ... 나머지 match 문이나 if 문 로직들
     }
+
+    // 2. 그 외 일반 웹 요청(브라우저 접속 등)인 경우
+    // 별도의 return이 없으면 라라벨 기본 에러 핸들러가 실행됩니다.
     public function render($request, Throwable $e)
     {
-        // API 요청만 통일하고 싶으면 보통 이 조건을 건다
-        // if (!$request->expectsJson()) {
-        //     return parent::render($request, $e);
-        // }
         /**
          * $request->validated()시 실행되는 순간(정확히는 그 전에) 자동으로 던져지는 예외
          * HTTP Request -> AuthLoginRequest 생성 -> authorize() 실행 -> rules() 기반 Validation 실행 -> (성공 시에만) Controller 진입

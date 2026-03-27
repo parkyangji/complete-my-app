@@ -4,13 +4,24 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/*
+php artisan migrate	미실행된 모든 마이그레이션 실행
+php artisan migrate:rollback	가장 최근에 실행된 마이그레이션 작업 취소
+php artisan migrate:reset	모든 마이그레이션 취소
+php artisan migrate:refresh	모든 마이그레이션을 취소하고 다시 실행 (데이터 삭제됨)
+php artisan migrate:status	각 마이그레이션의 실행 여부 확인
+php artisan migrate:fresh 강제 초기화
+
+- add_컬럼명_to_테이블명_table
+php artisan make:migration add_category_id_to_posts_table --table=posts 기존 테이블을 수정할 때
+*/
 return new class extends Migration
 {
     /**
      * Run the migrations.
      * 변경 후에 관련 모델, 시더, 팩토리, 리소스도 변경 필수!!!
      */
-    public function up(): void
+    public function up(): void // up() 메소드: 실행 (Forward)
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
@@ -46,8 +57,11 @@ return new class extends Migration
     /**
      * Reverse the migrations.
      */
-    public function down(): void
+    public function down(): void // down() 메소드: 되돌리기 (Reverse)
     {
+        // 외래 키 체크 해제
+        Schema::disableForeignKeyConstraints();
+
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');

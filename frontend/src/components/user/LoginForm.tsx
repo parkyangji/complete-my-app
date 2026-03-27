@@ -36,7 +36,7 @@ function LoginForm() {
   return (
     <form action={formAction} id="login" className="flex flex-col self-stretch space-y-6">
       <div className="flex flex-col outline outline-1 outline-offset-[-1px] outline-stone-500 rounded-[10px]">
-        <input id="username" type="username" name="username" required placeholder="아이디" autoComplete="username" className="outline-0 h-20 px-3 text-lg" />
+        <input id="username" type="text" name="username" required placeholder="아이디" autoComplete="username" className="outline-0 h-20 px-3 text-lg" />
         <input id="password" type="password" name="password" required placeholder="비밀번호" autoComplete="current-password"  className="border-t-[0.5px] outline-0 h-20 px-3 text-lg" />
       </div>
       {/* 로그인 버튼 */}

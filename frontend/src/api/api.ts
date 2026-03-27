@@ -1,3 +1,4 @@
+import type { GoalState } from "../store/goalSetupStore";
 import type { ApiNormalizedResponse, ApiResponse, CreateOptionsConfig, LoginParams, LoginResult, RegisterParams} from "./types";
 
 const BASE_PATH = "http://localhost:8000";
@@ -92,3 +93,8 @@ export const LogOutAPI = async (): Promise<ApiResponse<void>> => {
   return data.data; 
 };
 
+export const user_goals_store_api = async (params : GoalState ): Promise<ApiResponse<void>> => {
+  const response : Response = await http.post(`${API_PATH}/user_goals_store`, { data: params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+};

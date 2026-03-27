@@ -43,7 +43,7 @@ function Layout() {
         <nav>
           <Link to='/'>홈</Link>
           {isLoggedIn ? <button className="logout" onClick={logOutFn}>로그아웃</button> : <Link to='/login'>로그인</Link>}
-          <Link to='/setup'>목표설정</Link>
+          {isLoggedIn && <Link to='/setup'>목표설정</Link> }
         </nav>
       </div>
     </div>

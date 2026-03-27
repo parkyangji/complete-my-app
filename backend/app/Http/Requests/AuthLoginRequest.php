@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+// php artisan make:request 파일명
 // FormRequest은 요청 검증 <> DTO는 데이터 전달
 class AuthLoginRequest extends FormRequest
 {

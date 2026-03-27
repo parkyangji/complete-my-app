@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoalSetupController;
 use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,8 @@ Route::get('/test-cors', function (Request $request) {
 Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
 Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('web');
+
+Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store'])->middleware('web');
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.
 Route::middleware('auth:sanctum')->group(function () {

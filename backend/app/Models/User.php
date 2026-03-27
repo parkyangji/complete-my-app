@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens; // <--- 1. 이 라인을 추가
@@ -51,5 +52,21 @@ class User extends Authenticatable
             // 'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * 사용자가 미리 설정한 목표들
+     */
+    public function userGoals(): HasMany
+    {
+        return $this->hasMany(UserGoals::class);
+    }
+
+    /**
+     * 사용자의 일별 기록들
+     */
+    public function dailyRecords(): HasMany
+    {
+        return $this->hasMany(DailyRecord::class);
     }
 }

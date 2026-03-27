@@ -8,10 +8,20 @@ use App\Http\Resources\ApiResource;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 
+// 리소스 컨트롤러 표준 메서드
+// index - 전체 목록 보기
+// create - 작성 페이지(폼) 보여주기
+// store - 새로운 데이터 저장하기
+// show - 특정 데이터 상세 보기
+// edit - 수정 페이지(폼) 보여주기
+// update - 기존 데이터 수정하기
+// destroy - 데이터 삭제하기
 class AuthController extends Controller
 {
     public function __construct(
+        // 해당 컨트롤러를 상속받은 자식 컨트롤러에서도 $this->goalService를 그대로 사용할 수 있게 합니다.
         protected AuthService $authService
     ) {}
 
