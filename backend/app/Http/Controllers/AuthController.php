@@ -21,8 +21,8 @@ use Illuminate\Routing\Controller;
 class AuthController extends Controller
 {
     public function __construct(
-        // 해당 컨트롤러를 상속받은 자식 컨트롤러에서도 $this->goalService를 그대로 사용할 수 있게 합니다.
-        protected AuthService $authService
+        // 해당 컨트롤러를 상속받은 자식 컨트롤러에서도 $this->GoalSetupService를 그대로 사용할 수 있게 합니다.
+        private AuthService $authService
     ) {}
 
     public function register(AuthRegisterRequest $request) {

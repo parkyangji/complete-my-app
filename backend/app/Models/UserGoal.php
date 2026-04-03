@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Enums\GoalConditionType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class UserGoals extends Model
+class UserGoal extends Model
 {
-    protected $fillable = [
+    use HasFactory; // 추가하면 php artisan make:factory UserGoalFactory 필요함.
+
+    protected $fillable = [ // factory 하려면 필드 정의
         'user_id',
         'condition_type',
         'goal_title',
@@ -17,6 +20,7 @@ class UserGoals extends Model
     ];
 
     protected $casts = [
+        'goal_title' => 'string',
         'condition_type' => GoalConditionType::class,
         'is_active' => 'boolean',
     ];

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Cafe Diary Dev Environment Starting..."
+echo "🚀 Dev Environment Starting..."
 
 # 현재 스크립트 위치 기준으로 루트 고정
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"

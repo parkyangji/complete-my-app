@@ -3,15 +3,15 @@
 namespace App\Services;
 
 use App\Enums\GoalConditionType;
-use App\Models\UserGoals;
+use App\Models\UserGoal;
 use Illuminate\Support\Facades\DB;
 
-class GoalService {
+class GoalSetupService {
 
   public function register(int $user_id, array $fields) {
     DB::transaction(function () use ($user_id, $fields) {
         // 현재 true인 것들만 비활성화 후
-        UserGoals::where(['user_id' => $user_id, 'is_active' => true])->update([
+        UserGoal::where(['user_id' => $user_id, 'is_active' => true])->update([
             'is_active' => false,
         ]);
         // 추가 등록 
@@ -20,7 +20,7 @@ class GoalService {
             $goals = $fields[$conditionType] ?? [];
 
             foreach ($goals as $index => $goal) {
-                UserGoals::create([
+                UserGoal::create([
                     'user_id' => $user_id,
                     'condition_type' => $conditionType,
                     'goal_title' => $goal['content'],
@@ -30,4 +30,5 @@ class GoalService {
         }
     });
   }
+  
 }

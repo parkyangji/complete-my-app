@@ -9,16 +9,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DailyRecord extends Model
 {
+
     protected $fillable = [
         'user_id',
-        'selected_condition',
+        'selected_condition_type',
         'is_success',
         'memo',
         'record_date',
     ];
 
     protected $casts = [
-        'selected_condition' => GoalConditionType::class,
+        'selected_condition_type' => GoalConditionType::class,
         'is_success' => 'boolean',
         'record_date' => 'date',
     ];

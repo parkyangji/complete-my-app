@@ -5,10 +5,11 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_DATABASE: coffee
+      MYSQL_DATABASE: complete-my-app
       MYSQL_USER: user
       MYSQL_PASSWORD: 1234
       MYSQL_ROOT_PASSWORD: 1234
+      TZ: Asia/Seoul                # 시스템 타임존 설정
     ports:
       - "3306:3306"
     volumes:

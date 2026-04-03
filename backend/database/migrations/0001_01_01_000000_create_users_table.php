@@ -15,6 +15,14 @@ php artisan migrate:fresh 강제 초기화
 - add_컬럼명_to_테이블명_table
 php artisan make:migration add_category_id_to_posts_table --table=posts 기존 테이블을 수정할 때
 */
+
+/**
+ * !!!!! 라라벨 표준 규칙 !!!!!
+ * 테이블 이름	복수형 (Snake Case)	user_goals
+ * 모델 클래스	단수형 (Pascal Case)	UserGoal
+ * 기본키 (PK)	무조건 id	id
+ * 외래키 (FK)	모델명(단수_snake) + _id	user_goal_id
+ */
 return new class extends Migration
 {
     /**

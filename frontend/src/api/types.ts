@@ -1,3 +1,5 @@
+import type { GoalLevel } from "../store/useGoalSetupStore";
+
 export interface TestState {
   message: string;
   server_time: string;
@@ -17,6 +19,10 @@ export interface LoginParams {
 export interface LoginResult {
   // token: string;
   user: RegisterParams;
+}
+
+export interface ConditionParams {
+  condition : GoalLevel;
 }
 
 // void - “아예 전달할 값이 없다 / 받을 필요가 없다”

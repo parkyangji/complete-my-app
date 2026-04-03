@@ -11,13 +11,11 @@ class DailyRecordGoal extends Model
     protected $fillable = [
         'daily_record_id',
         'user_goal_id',
-        'is_condition_goal',
         'goal_title_snapshot',
         'condition_type_snapshot',
     ];
 
     protected $casts = [
-        'is_condition_goal' => 'boolean',
         'condition_type_snapshot' => GoalConditionType::class,
     ];
 
@@ -34,6 +32,6 @@ class DailyRecordGoal extends Model
      */
     public function userGoal(): BelongsTo
     {
-        return $this->belongsTo(UserGoals::class);
+        return $this->belongsTo(UserGoal::class);
     }
 }

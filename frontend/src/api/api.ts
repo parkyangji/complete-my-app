@@ -1,5 +1,6 @@
-import type { GoalState } from "../store/goalSetupStore";
-import type { ApiNormalizedResponse, ApiResponse, CreateOptionsConfig, LoginParams, LoginResult, RegisterParams} from "./types";
+import type { DailyGoals, UserGoal, UserGoalParam } from "../store/useDailyRecordGoalStore";
+import type { GoalState } from "../store/useGoalSetupStore";
+import type { ApiNormalizedResponse, ApiResponse, ConditionParams, CreateOptionsConfig, LoginParams, LoginResult, RegisterParams} from "./types";
 
 const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
@@ -67,6 +68,7 @@ export const get_csrf_token_api = async () : Promise<ApiResponse<void>> => {
     }
     return Api.ok<void>(null, "토큰 발급");
 }
+
 export const connect_cores_test_api = async (): Promise<ApiResponse<void>> => {
     const response : Response = await http.get(`${API_PATH}/test-cors`);
     const data : ApiNormalizedResponse<void> = await response.json();
@@ -96,5 +98,23 @@ export const LogOutAPI = async (): Promise<ApiResponse<void>> => {
 export const user_goals_store_api = async (params : GoalState ): Promise<ApiResponse<void>> => {
   const response : Response = await http.post(`${API_PATH}/user_goals_store`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+};
+
+export const set_daily_condition_api = async (params : ConditionParams ): Promise<ApiResponse<void>> => {
+  const response : Response = await http.post(`${API_PATH}/set_daily_condition`, { data: params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+};
+
+export const set_daily_goal_record_api = async (params : UserGoalParam): Promise<ApiResponse<UserGoal>> => {
+  const response : Response = await http.post(`${API_PATH}/set_daily_goal_record`, { data: params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<UserGoal> = await response.json();
+  return data.data;
+};
+
+export const get_daily_goals_api = async (): Promise<ApiResponse<DailyGoals>> => {
+  const response : Response = await http.get(`${API_PATH}/get_daily_goals`, { credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<DailyGoals> = await response.json();
   return data.data;
 };

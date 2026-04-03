@@ -2,10 +2,10 @@
 
 use App\Exceptions\ErrorHandler;
 use App\Http\Middleware\Cors;
+use App\Http\Middleware\LocalAutoLogin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        /**
+         * app/Http/Middleware/* : 미들웨어 클래스 정의하는 곳
+         * bootstrap/app.php -> withMiddleware() : 미들웨어를 실제로 등록하는 곳
+         * 
+         * Request -> 등록된 middleware 실행 (withMiddleware) -> controller 실행 -> Response
+         */
         // CORS는 가능한 한 가장 먼저 타야 해. 특히 OPTIONS는 인증/라우팅/예외 처리 전에 CORS가 헤더를 붙여줘야 브라우저가 통과시켜.
         // $middleware->append(Cors::class);
         $middleware->prepend(Cors::class);

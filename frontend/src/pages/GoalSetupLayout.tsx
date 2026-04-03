@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { goalSetupSteps } from "../components/setup/configGoalSetupStep";
 import GoalSetupButton from "../components/setup/ui/GoalSetupButton";
 import { useNavigate } from "react-router";
-import { useGoalSetupStore, type GoalState } from "../store/goalSetupStore";
+import { useGoalSetupStore, type GoalState } from "../store/useGoalSetupStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
 

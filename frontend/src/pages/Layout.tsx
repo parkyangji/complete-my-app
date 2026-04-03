@@ -3,11 +3,12 @@ import { useEffect } from 'react'
 import { connect_cores_test_api, get_csrf_token_api, LogOutAPI } from '../api/api';
 import { useAPIRequest } from '../hooks/useAPIRequest';
 import { useLoginStore } from '../store/useUserStore';
-
+import useAutoLogin from '../hooks/useAutoLogin';
 
 function Layout() {
   const { request: token } = useAPIRequest<void>(() => get_csrf_token_api());
   const { request: cors } = useAPIRequest<void>(() => connect_cores_test_api());
+  const { runAutoLogin } = useAutoLogin();
 
   const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
   const setLogout = useLoginStore((state) => state.setLogout);
@@ -26,6 +27,7 @@ function Layout() {
     const loadData = async () => {
       const corsResult = await cors();
       const tokenResult = await token();
+      if (!isLoggedIn) await runAutoLogin();
       console.log(corsResult);
       console.log(tokenResult);
     };

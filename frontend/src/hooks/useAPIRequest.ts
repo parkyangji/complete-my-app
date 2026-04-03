@@ -2,11 +2,14 @@ import { useCallback } from "react";
 import type { ApiResponse } from "../api/types";
 import { APIException } from "../exception/APIException";
 
+/**
+ * hooks : "이 로직은 여기저기서 많이 쓰이는데, 데이터는 각자 따로 놀아야 해."
+ * store : "이 데이터는 여기서 바꾸면 저기서도 똑같이 바뀌어야 해."
+ */
+
 // TODO : alertOnFail 옵션 추가 고려
 // T는 반환값, P는 매개변수(매개변수는 필수가 아님. 매개변수가 "있을 수도, 없을 수도" 있는 경우 (Optional))
-export function useAPIRequest<T, P = void>(
-  apiFunc: (params: P) => Promise<ApiResponse<T>>
-) {
+export function useAPIRequest<T, P = void>(apiFunc: (params: P) => Promise<ApiResponse<T>>) {
   // const [isLoading, setIsLoading] = useState(false);
   const request = useCallback(
     async (params?: P): Promise<ApiResponse<T>> => {

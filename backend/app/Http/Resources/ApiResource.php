@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ApiResource extends JsonResource
 {
      // JsonResource가 JSON으로 변환될 때 호출되는 함수 // ApiResource::make(...) 를 호출하면 내부적으로 이 toArray()가 실행됨
+    //  라라벨의 Resource 클래스에서 toArray($request)라고 쓰는 이유는 **"이 데이터를 요청(Request)한 상황에 따라 응답 구성을 다르게 하기 위해서"**입니다.
     public function toArray(Request $request)   
     {
         $r = $this->resource ?? [];

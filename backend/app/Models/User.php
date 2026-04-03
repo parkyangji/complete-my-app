@@ -9,11 +9,15 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens; // <--- 1. 이 라인을 추가
 
+/**
+ * 라라벨 규칙
+ * 모델 이름: DailyRecord (단수형, 파스칼 케이스) , 테이블 이름: daily_records (복수형, 스네이크 케이스)
+ * 모델 이름이 DailyRecord라면 -> 테이블 이름은 daily_records로 인식하게 된다.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasApiTokens; // <--- 2. 여기에 HasApiTokens 추가
-
 
     /**
      * The attributes that are mass assignable.
@@ -59,7 +63,7 @@ class User extends Authenticatable
      */
     public function userGoals(): HasMany
     {
-        return $this->hasMany(UserGoals::class);
+        return $this->hasMany(UserGoal::class);
     }
 
     /**

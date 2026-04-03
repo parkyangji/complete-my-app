@@ -5,7 +5,6 @@ import { faCircleUser } from "@fortawesome/free-solid-svg-icons";
 function HomeUser() {
   const loginUser = useLoginStore((state) => state.user);
   const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
-  console.log("HomeUser - ", loginUser);
   return (
     isLoggedIn 
     && <div className="w-80 inline-flex justify-between items-center gap-11">

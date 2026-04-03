@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\UserGoal;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -20,7 +21,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // User::factory(10)->create();
-        User::factory()->create([
+        $user = User::factory()->create([
             // 'name' => 'test',
             // 'email' => 'test@example.com',
             'nickname' => 'test',
@@ -28,5 +29,8 @@ class DatabaseSeeder extends Seeder
             'username' => 'test',
             'password' => '1234'
         ]);
+
+        // TODO : 추후 중복된 목표 체크하자. factory에서 정의하면 중복 값이 나올 수 있다.
+        UserGoal::factory()->count(3)->create(['user_id' => $user->id]);
     }
 }

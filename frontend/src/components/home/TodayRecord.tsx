@@ -1,12 +1,26 @@
+import { useEffect } from "react";
+import { get_daily_goals_api } from "../../api/api";
+import { useAPIRequest } from "../../hooks/useAPIRequest";
+import { useDailyRecordGoalsStore, type DailyGoals } from "../../store/useDailyRecordGoalStore";
+import NotTodayCondition from "./NotTodayCondition"
+
 function TodayRecord() {
+  // 최초 로드시 -> 오늘 선택된 컨디션 값, 오늘 수행한 목표 값, 사용자의 컨디션 목표 값 (모두 불러와야한다.)
+  const setDailyGoals = useDailyRecordGoalsStore((state) => state.setDailyGoals);
+  const { request: get_daily_goals } = useAPIRequest<DailyGoals, void>(() => get_daily_goals_api());
+
+  useEffect(()=>{
+    const loadData = async () => {
+      const result = await get_daily_goals();
+      console.log(result)
+    };
+    loadData();
+  }, []);
+
   return (
-    <div className="w-80 inline-flex flex-col justify-start items-center gap-12">
-      {/* <div className="self-stretch text-center justify-start text-black text-xl font-medium font-['Inter']">현재 기록</div> */}
-      <div className="self-stretch px-5 flex flex-col justify-center items-center gap-2.5">
-        <div className="justify-start text-grey text-base font-normal font-['Inter']">아직 오늘의 컨디션을 선택하지 않으셨어요!</div>
-      </div>
-    </div>
-  )
+  <>
+    <NotTodayCondition />
+  </>)
 }
 
 export default TodayRecord

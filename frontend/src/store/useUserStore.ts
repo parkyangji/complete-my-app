@@ -14,6 +14,9 @@ export const use이름Store = create((set, get) => {
     }
   }
 })
+
+set 내부의 state를 쓰는 경우 (업데이트 중심)
+get()을 써야만 하는 경우 (상태를 바꾸기 전에 미리 값을 확인해서 로직을 결정해야 하거나, 비동기 작업을 할 때 필수적입니다.)
   */
 
 interface LoginState {

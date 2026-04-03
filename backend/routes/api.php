@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DailyRecordGoalController;
 use App\Http\Controllers\GoalSetupController;
 use App\Http\Resources\ApiResource;
 use Illuminate\Http\Request;
@@ -21,6 +22,11 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('web');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('web');
 
 Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store'])->middleware('web');
+
+Route::post('/set_daily_condition', [DailyRecordGoalController::class, 'set_daily_condition'])->middleware('web');
+// Route::get('/get_daily_goals_record', [DailyRecordGoalController::class, 'get_daily_goals_record'])->middleware('web');
+// Route::get('/get_user_condition_goals', [DailyRecordGoalController::class, 'get_user_condition_goals'])->middleware('web');
+Route::get('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals'])->middleware('web');
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.
 Route::middleware('auth:sanctum')->group(function () {
