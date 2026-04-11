@@ -24,7 +24,17 @@ class BaseConditionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'condition' => ['required', Rule::enum(GoalConditionType::class)]
+            'condition_type' => ['required', Rule::enum(GoalConditionType::class)]
         ];
+    }
+
+    /**
+     * Request → string 값 → PHP enum 타입 불일치 문제
+     * FormRequest에서 바로 enum 변환 -> 메서드를 호출한다
+     * @return GoalConditionType
+     */
+    public function condition_type(): GoalConditionType
+    {
+        return GoalConditionType::from($this->input('condition_type'));
     }
 }

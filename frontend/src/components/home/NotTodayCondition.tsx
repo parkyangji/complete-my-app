@@ -1,10 +1,14 @@
 import { set_daily_condition_api } from "../../api/api";
 import type { ConditionParams } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
+import { useDailyRecordGoalsStore, type UserGoal } from "../../store/useDailyRecordGoalStore";
 import type { GoalLevel } from "../../store/useGoalSetupStore";
 
 function NotTodayCondition() {
-  const { request: set_daily_condition } = useAPIRequest<void, ConditionParams>(
+  const setUserGoals = useDailyRecordGoalsStore((state) => state.setUserGoals);
+  const setSelectedTodayCondition = useDailyRecordGoalsStore((state) => state.setSelectedTodayCondition);
+
+  const { request: set_daily_condition } = useAPIRequest<UserGoal[], ConditionParams>(
     (params) => set_daily_condition_api(params)
   );
 
@@ -18,11 +22,13 @@ function NotTodayCondition() {
   const conditionClick = async (e : React.MouseEvent) => {
     e.preventDefault();
     const target = e.currentTarget as HTMLElement;
-    const condition = target.dataset.condition as GoalLevel;
-    const result = await set_daily_condition({condition});
+    const condition_type = target.dataset.condition as GoalLevel;
+    const result = await set_daily_condition({condition_type});
     console.log("conditionClick - ", result);
-    // 설정한 값을 저장해야함.
-    // 화면 리프레시
+    if (result.content) {
+      setSelectedTodayCondition(condition_type);
+      setUserGoals(result.content);
+    }
   }
 
   return (<>

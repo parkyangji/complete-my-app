@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\GoalConditionType;
+use App\Enums\RecordStatusType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,12 @@ return new class extends Migration
             $table->boolean('is_success')->default(false);
             $table->string('memo', 255)->nullable();
             
-            $table->date('record_date')->default(DB::raw('(CURRENT_DATE)'));;
+            // TODO : 26.04.11 마감 시간을 동적으로 하려면 insert시 record_date 일자 계산 및 day_ends_at 필드 추가가 필요하다. 우선 하루 자정기준으로 작업한다
+            $table->date('record_date')->default(DB::raw('(CURRENT_DATE)'));
+            $table->enum('record_status', array_column(RecordStatusType::cases(), 'value'))->default(RecordStatusType::ACTIVE);
+            $table->timestamp('ended_at')->nullable(); // reset 또는 closed된 실제 시각
+            $table->timestamp('day_ends_at')->nullable(); // 해당 record의 마감 예정 시각
+
             $table->timestamps();
         });
 
@@ -49,6 +55,8 @@ return new class extends Migration
             $table->enum('condition_type_snapshot', array_column(GoalConditionType::cases(), 'value'));
 
             $table->timestamps();
+
+            $table->unique(['daily_record_id', 'user_goal_id']); // 두 필드의 조합 중복 금지
         });
     }
 

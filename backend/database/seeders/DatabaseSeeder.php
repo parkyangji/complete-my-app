@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\GoalConditionType;
 use App\Models\User;
 use App\Models\UserGoal;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -30,7 +31,10 @@ class DatabaseSeeder extends Seeder
             'password' => '1234'
         ]);
 
-        // TODO : 추후 중복된 목표 체크하자. factory에서 정의하면 중복 값이 나올 수 있다.
-        UserGoal::factory()->count(3)->create(['user_id' => $user->id]);
+        // FIXED : 추후 중복된 목표 체크하자. factory에서 정의하면 중복 값이 나올 수 있다. 
+        // -> sequence() 사용 배열의 순서대로 중복 없이 값을 넣고 싶을 때 가장 확실한 방법입니다.
+        UserGoal::factory()->count(3)->predefinedGoals()->create(['condition_type' => GoalConditionType::LOW]);
+        UserGoal::factory()->count(3)->predefinedGoals()->create(['condition_type' => GoalConditionType::MID]);
+        UserGoal::factory()->count(3)->predefinedGoals()->create(['condition_type' => GoalConditionType::HIGH]);
     }
 }

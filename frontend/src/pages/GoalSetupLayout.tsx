@@ -5,14 +5,19 @@ import { useNavigate } from "react-router";
 import { useGoalSetupStore, type GoalState } from "../store/useGoalSetupStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
+import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
+
   const resetGoals = useGoalSetupStore((state) => state.resetGoals);
   const currentGoals = useGoalSetupStore((state) => state.goals);
   const { request: user_goals_store } = useAPIRequest<void, GoalState>(
     (params) => user_goals_store_api(params)
   );
+  
+  // TODO : 목표 설정이 바뀐다면 기존 목표들 초기화 필요 => 변경 전에 초기화 안내 모달
+  const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
 
   // 최초 1회시 목표값 리셋
   useEffect(() => {
@@ -31,8 +36,9 @@ function GoalSetupLayout() {
     console.log("GoalSetupLayout - " , currentGoals);
 
     if (confirm('저장하시겠습니까?')) {
-      // ajax --> 서버 저장
       await user_goals_store(currentGoals);
+      
+      resetDailyGoals();
       goHome();
     }
   };

@@ -22,7 +22,7 @@ export interface LoginResult {
 }
 
 export interface ConditionParams {
-  condition : GoalLevel;
+  condition_type : GoalLevel;
 }
 
 // void - “아예 전달할 값이 없다 / 받을 필요가 없다”

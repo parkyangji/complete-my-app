@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BaseConditionRequest;
-use App\Http\Resources\AllUserDailyGoalsResource;
-use App\Http\Resources\userGoalsResource;
+use App\Http\Resources\UserDailyGoalSummaryResource;
+use App\Http\Resources\UserGoalResource;
 use App\Http\Requests\SetDailyGoalRecordRequest;
 use App\Http\Resources\ApiResource;
+use App\Http\Resources\DailyRecordGoalResource;
+use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
 use App\Support\Helper;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class DailyRecordGoalController
 {
@@ -35,19 +38,20 @@ class DailyRecordGoalController
 
         $user_id = $request->user()->id;
 
-        $this->DailyRecordGoalService->set_daily_condition($user_id, $fields['condition']);
-
-        return ApiResource::ok(null, '오늘의 컨디션이 설정되었습니다.');
+        $user_goals = $this->DailyRecordGoalService->set_daily_condition($user_id, $request->condition_type());
+        return ApiResource::ok(UserGoalResource::collection($user_goals), '오늘의 컨디션이 설정되었습니다. 컨디션에 따른 목표값 반환');
     }
 
     public function set_daily_goal_record(SetDailyGoalRecordRequest $request) {
-        $fields = $request->validated($request);
+        $fields = $request->validated();
+        Log::debug("set_daily_goal_record - " , ['fields', $fields]);
        
         $user_id = $request->user()->id;
         $today = Helper::getNowDate();
 
-        $user_goals = $this->DailyRecordGoalService->set_daily_goal_record($user_id, $today, $fields['condition'],  $fields['goal_title']);
-        return ApiResource::ok(new userGoalsResource($user_goals), '오늘의 목표들 추가, 컨디션에 따른 목표값 반환');
+        $allData = $this->DailyRecordGoalService->set_daily_goal_record($user_id, $today, $request->condition_type(),  $fields['goal_title']);
+        // return ApiResource::ok(DailyRecordGoalResource::collection($dailyRecordGoals), '오늘의 목표 추가');
+        return ApiResource::ok(new SetDailyGoalSummaryResource($allData), '오늘의 목표 추가');
     }
 
     public function get_daily_goals(Request $request) {
@@ -56,6 +60,7 @@ class DailyRecordGoalController
     
         $allData = $this->DailyRecordGoalService->get_daily_goals($user_id, $today);
 
-        return ApiResource::ok(new AllUserDailyGoalsResource($allData), '다 가죠옴');
+        return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '다 가죠옴');
     }
+
 }

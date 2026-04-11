@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\GoalConditionType;
+use App\Enums\RecordStatusType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,12 +17,16 @@ class DailyRecord extends Model
         'is_success',
         'memo',
         'record_date',
+        'record_status',
+        'ended_at',
+        'day_ends_at'
     ];
 
     protected $casts = [
         'selected_condition_type' => GoalConditionType::class,
         'is_success' => 'boolean',
         'record_date' => 'date',
+        'record_status' => RecordStatusType::class
     ];
 
     /**
