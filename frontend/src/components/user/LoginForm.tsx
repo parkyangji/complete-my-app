@@ -1,7 +1,7 @@
 // import { fetchLogin } from "../api/api";
 
 import { login_api } from "../../api/api";
-import type { LoginParams, LoginResult } from "../../api/types";
+import type { LoginRequest, LoginDataResponse } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import { useNavigate } from "react-router";
 import { useLoginStore } from "../../store/useUserStore";
@@ -13,12 +13,12 @@ function LoginForm() {
 
   // 1. loginAPI의 파라미터 타입(LoginParams) 체크
   // 2. res는 자동으로 ApiNormalizedResponse<LoginResult> 타입이 됨
-  const { request: login } = useAPIRequest<LoginResult, LoginParams>(
+  const { request: login } = useAPIRequest<LoginDataResponse, LoginRequest>(
     (params) => login_api(params)
   );
 
   async function formAction(formData : FormData){
-    const data: LoginParams = Object.fromEntries(formData) as unknown as LoginParams;
+    const data: LoginRequest = Object.fromEntries(formData) as unknown as LoginRequest;
     console.log("login form - ", data);
     const response = await login(data);
     console.log("login response - ", response);
@@ -28,7 +28,7 @@ function LoginForm() {
       //   // 로그인 성공 시 반드시 토큰을 브라우저에 저장해야 위 createOptions가 토큰을 찾아낼 수 있습니다.
       //   localStorage.setItem('token', token); 
       // }
-      setLogin(response.content as LoginResult);
+      setLogin(response.content as LoginDataResponse);
       /// replace: true를 설정하면 뒤로가기를 했을 때 로그인 페이지가 다시 나오지 않습니다.
       navigate("/", { replace: true });
     }

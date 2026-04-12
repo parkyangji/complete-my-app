@@ -1,6 +1,4 @@
-import type { DailyGoals, setDailyGoalReturn, UserGoal, UserGoalParam } from "../store/useDailyRecordGoalStore";
-import type { GoalState } from "../store/useGoalSetupStore";
-import type { ApiNormalizedResponse, ApiResponse, ConditionParams, CreateOptionsConfig, LoginParams, LoginResult, RegisterParams} from "./types";
+import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest} from "./types";
 
 const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
@@ -75,15 +73,15 @@ export const connect_cores_test_api = async (): Promise<ApiResponse<void>> => {
     return data.data;
 };
 
-export const login_api = async (params : LoginParams): Promise<ApiResponse<LoginResult>> => {
+export const login_api = async (params : LoginRequest): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.post(`${API_PATH}/login`, { data : params, credentials: true, xsrftoken: true });
-  const data : ApiNormalizedResponse<LoginResult> = await response.json();
+  const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
   return data.data;
 };
 
-export const register_api = async (params : RegisterParams): Promise<ApiResponse<LoginResult>> => {
+export const register_api = async (params : RegisterRequest): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.post(`${API_PATH}/register`, { data: params, credentials: true, xsrftoken: true });
-  const data : ApiNormalizedResponse<LoginResult> = await response.json();
+  const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
   return data.data;
 };
 
@@ -101,20 +99,20 @@ export const user_goals_store_api = async (params : GoalState ): Promise<ApiResp
   return data.data;
 };
 
-export const set_daily_condition_api = async (params : ConditionParams ): Promise<ApiResponse<UserGoal[]>> => {
+export const set_daily_condition_api = async (params : ConditionRequest ): Promise<ApiResponse<UserGoal[]>> => {
   const response : Response = await http.post(`${API_PATH}/set_daily_condition`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<UserGoal[]> = await response.json();
   return data.data;
 };
 
-export const set_daily_goal_record_api = async (params : UserGoalParam): Promise<ApiResponse<setDailyGoalReturn>> => {
+export const set_daily_goal_record_api = async (params : UserGoalRequest): Promise<ApiResponse<setDailyGoalSummaryResponse>> => {
   const response : Response = await http.post(`${API_PATH}/set_daily_goal_record`, { data: params, credentials: true, xsrftoken: true });
-  const data : ApiNormalizedResponse<setDailyGoalReturn> = await response.json();
+  const data : ApiNormalizedResponse<setDailyGoalSummaryResponse> = await response.json();
   return data.data;
 };
 
-export const get_daily_goals_api = async (): Promise<ApiResponse<DailyGoals>> => {
+export const get_daily_goals_api = async (): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
   const response : Response = await http.get(`${API_PATH}/get_daily_goals`, { credentials: true, xsrftoken: true });
-  const data : ApiNormalizedResponse<DailyGoals> = await response.json();
+  const data : ApiNormalizedResponse<DailyGoalsSummaryResponse> = await response.json();
   return data.data;
 };

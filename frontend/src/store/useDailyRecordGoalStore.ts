@@ -1,43 +1,8 @@
 import { create } from "zustand"
-import type { GoalLevel } from "./useGoalSetupStore"
-
-export interface UserGoalParam {
-  condition_type : GoalLevel,
-  goal_title : string,
-}
-
-export interface UserGoal extends UserGoalParam {
-  is_active: string
-}
-
-export interface DailyRecord {
-  selected_condition_type : GoalLevel,
-  is_sucess : boolean,
-  memo : string,
-  record_date : Date
-}
-
-export interface DailyRecordGoal {
-  daily_record_id : number,
-  user_goal_id : number,
-  goal_title_snapshot : string,
-  condition_type_snapshot : string
-}
-
-export interface setDailyGoalReturn {
-  is_success : boolean,
-  daily_record_goals : DailyRecordGoal[],
-}
-
-export interface DailyGoals {
-  selected_today_condition : GoalLevel | null,
-  is_success : boolean,
-  daily_record_goals : DailyRecordGoal[],
-  user_goals : UserGoal[]
-}
+import type { DailyGoalsSummaryResponse, DailyRecordGoal, GoalLevel, UserGoal } from "../api/types";
 
 interface DailyRecordGoalsStore {
-  dailyRecordGoals : DailyGoals;
+  dailyRecordGoals : DailyGoalsSummaryResponse;
   setSelectedTodayCondition: (selected_today_condition: GoalLevel | null) => void;
   setDailyRecordGoals: (daily_record_goals: DailyRecordGoal[]) => void; // 오늘 기록
   setUserGoals: (user_goals: UserGoal[]) => void; // 해당 컨디션 목표값
@@ -45,7 +10,7 @@ interface DailyRecordGoalsStore {
   resetDailyGoals: () => void;
 }
 
-const initialState: DailyGoals = {
+const initialState: DailyGoalsSummaryResponse = {
   selected_today_condition: null,
   is_success : false,
   daily_record_goals: [],

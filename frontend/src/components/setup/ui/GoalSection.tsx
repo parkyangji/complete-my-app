@@ -1,4 +1,5 @@
-import { useGoalSetupStore, type GoalLevel } from "../../../store/useGoalSetupStore"
+import type { GoalLevel } from "../../../api/types";
+import { useGoalSetupStore } from "../../../store/useGoalSetupStore"
 import GoalInput from "./GoalInput"
 import GoalList from "./GoalList"
 

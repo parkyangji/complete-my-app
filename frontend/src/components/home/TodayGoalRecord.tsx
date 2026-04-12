@@ -1,6 +1,7 @@
 import { set_daily_goal_record_api } from "../../api/api";
+import type { setDailyGoalSummaryResponse, UserGoalRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
-import { useDailyRecordGoalsStore, type setDailyGoalReturn, type UserGoalParam } from "../../store/useDailyRecordGoalStore";
+import { useDailyRecordGoalsStore} from "../../store/useDailyRecordGoalStore";
 import { createUniqueKey } from "../../utils/utils";
 
 function TodayGoalRecord() {
@@ -9,7 +10,7 @@ function TodayGoalRecord() {
   const setDailyRecordGoals = useDailyRecordGoalsStore((state) => state.setDailyRecordGoals);
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
 
-  const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalReturn, UserGoalParam>(
+  const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
     (param) => set_daily_goal_record_api(param)
   ); 
 

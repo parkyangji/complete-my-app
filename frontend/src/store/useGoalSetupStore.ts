@@ -1,18 +1,6 @@
 import { nanoid } from "nanoid"
 import { create } from "zustand"
-
-export type GoalLevel = "low" | "mid" | "high"
-
-export interface GoalItem {
-  id: string // nanoid 로 생성한 id
-  content: string
-}
-
-export interface GoalState {
-  low: GoalItem[]
-  mid: GoalItem[]
-  high: GoalItem[]
-}
+import type { GoalState, GoalLevel, GoalItem } from "../api/types"
 
 interface GoalSetupStore {
   goals: GoalState

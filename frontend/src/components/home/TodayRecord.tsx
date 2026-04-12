@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { get_daily_goals_api } from "../../api/api";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
-import { useDailyRecordGoalsStore, type DailyGoals } from "../../store/useDailyRecordGoalStore";
+import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 import NotTodayCondition from "./NotTodayCondition"
 import HasTodayCondition from "./HasTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
+import type { DailyGoalsSummaryResponse } from "../../api/types";
 
 function TodayRecord() {
   // 최초 로드시 -> 오늘 선택된 컨디션 값, 오늘 수행한 목표 값, 사용자의 컨디션 목표 값 (모두 불러와야한다.)
@@ -17,7 +18,7 @@ function TodayRecord() {
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
   const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
 
-  const { request: get_daily_goals } = useAPIRequest<DailyGoals, void>(() => get_daily_goals_api());
+  const { request: get_daily_goals } = useAPIRequest<DailyGoalsSummaryResponse, void>(() => get_daily_goals_api());
 
   useEffect(()=>{
     const loadData = async () => {

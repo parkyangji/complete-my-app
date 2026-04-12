@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// 모델은 단수형, 테이블은 자동으로 복수형 매핑됨 <> DB 테이블 snake_case 복수형
 class DailyRecord extends Model
 {
 

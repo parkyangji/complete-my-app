@@ -1,14 +1,13 @@
 import { set_daily_condition_api } from "../../api/api";
-import type { ConditionParams } from "../../api/types";
+import type { ConditionRequest, GoalLevel, UserGoal } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
-import { useDailyRecordGoalsStore, type UserGoal } from "../../store/useDailyRecordGoalStore";
-import type { GoalLevel } from "../../store/useGoalSetupStore";
+import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 
 function NotTodayCondition() {
   const setUserGoals = useDailyRecordGoalsStore((state) => state.setUserGoals);
   const setSelectedTodayCondition = useDailyRecordGoalsStore((state) => state.setSelectedTodayCondition);
 
-  const { request: set_daily_condition } = useAPIRequest<UserGoal[], ConditionParams>(
+  const { request: set_daily_condition } = useAPIRequest<UserGoal[], ConditionRequest>(
     (params) => set_daily_condition_api(params)
   );
 

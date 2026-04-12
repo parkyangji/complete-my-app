@@ -1,4 +1,4 @@
-import type { GoalItem } from "../../../store/useGoalSetupStore"
+import type { GoalItem } from "../../../api/types";
 import GoalListItem from "./GoalListItem"
 
 interface GoalListProps {

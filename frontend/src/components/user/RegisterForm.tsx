@@ -1,14 +1,14 @@
 import { register_api } from "../../api/api";
-import type { LoginResult, RegisterParams } from "../../api/types";
+import type { LoginDataResponse, RegisterRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 
 function RegisterForm() {
-  const { request: register } = useAPIRequest<LoginResult, RegisterParams>(
+  const { request: register } = useAPIRequest<LoginDataResponse, RegisterRequest>(
     (params) => register_api(params)
   );
 
   async function formAction(formData : FormData){
-    const data: RegisterParams = Object.fromEntries(formData) as unknown as RegisterParams;
+    const data: RegisterRequest = Object.fromEntries(formData) as unknown as RegisterRequest;
     console.log("register form - ", data);
 
     // TODO : 클라이언트 비밀번호 확인 비교 코드 필요

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { LoginResult } from '../api/types';
+import type { LoginDataResponse } from '../api/types';
 
 /* create 함수의 콜백이 반환하는 객체에서의 속성은 상태(State)이고, 메소드는 액션(Action)이라고 부릅니다.
 export const use이름Store = create((set, get) => {
@@ -20,10 +20,10 @@ get()을 써야만 하는 경우 (상태를 바꾸기 전에 미리 값을 확�
   */
 
 interface LoginState {
-  user: LoginResult | null; 
+  user: LoginDataResponse | null; 
   isLoggedIn: boolean;
   setLogout : () => void;
-  setLogin: (data: LoginResult) => void;
+  setLogin: (data: LoginDataResponse) => void;
 }
 
 export const useLoginStore = create<LoginState>((set) => ({

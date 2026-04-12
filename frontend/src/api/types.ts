@@ -1,29 +1,8 @@
-import type { GoalLevel } from "../store/useGoalSetupStore";
-
-export interface TestState {
-  message: string;
-  server_time: string;
-}
-
-export interface RegisterParams extends LoginParams{
-  name : string
-  nickname : string
-  phone : string
-}
-
-export interface LoginParams {
-  username : string;
-  password : string;
-}
-
-export interface LoginResult {
-  // token: string;
-  user: RegisterParams;
-}
-
-export interface ConditionParams {
-  condition_type : GoalLevel;
-}
+/**
+ * 단수 객체형으로 명명짓는다.
+ * 기본 모델 타입은 단수 테이블명대로 정의한다.
+ * ~ Props, Request , Response
+ */
 
 // void - “아예 전달할 값이 없다 / 받을 필요가 없다”
 // null - “값은 있는데, 그 값이 ‘없음(null)’이다”
@@ -46,3 +25,71 @@ export interface CreateOptionsConfig {
   credentials?: boolean;
   data?: object;
 };
+
+export interface RegisterRequest extends LoginRequest{
+  name : string
+  nickname : string
+  phone : string
+}
+
+export interface LoginRequest {
+  username : string;
+  password : string;
+}
+
+export interface LoginDataResponse {
+  // token: string;
+  user: RegisterRequest;
+}
+
+export interface ConditionRequest {
+  condition_type : GoalLevel;
+}
+
+export type GoalLevel = "low" | "mid" | "high"
+
+export interface GoalItem {
+  id: string // nanoid 로 생성한 id
+  content: string
+}
+
+export interface GoalState {
+  low: GoalItem[]
+  mid: GoalItem[]
+  high: GoalItem[]
+}
+
+export interface UserGoalRequest {
+  condition_type : GoalLevel,
+  goal_title : string,
+}
+
+export interface UserGoal extends UserGoalRequest {
+  is_active: string
+}
+
+export interface DailyRecord {
+  selected_condition_type : GoalLevel,
+  is_sucess : boolean,
+  memo : string,
+  record_date : Date
+}
+
+export interface DailyRecordGoal {
+  daily_record_id : number,
+  user_goal_id : number,
+  goal_title_snapshot : string,
+  condition_type_snapshot : string
+}
+
+export interface setDailyGoalSummaryResponse {
+  is_success : boolean,
+  daily_record_goals : DailyRecordGoal[],
+}
+
+export interface DailyGoalsSummaryResponse {
+  selected_today_condition : GoalLevel | null,
+  is_success : boolean,
+  daily_record_goals : DailyRecordGoal[],
+  user_goals : UserGoal[]
+}

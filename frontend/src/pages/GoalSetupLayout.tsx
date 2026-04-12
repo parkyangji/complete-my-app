@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { goalSetupSteps } from "../components/setup/configGoalSetupStep";
 import GoalSetupButton from "../components/setup/ui/GoalSetupButton";
 import { useNavigate } from "react-router";
-import { useGoalSetupStore, type GoalState } from "../store/useGoalSetupStore";
+import { useGoalSetupStore } from "../store/useGoalSetupStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
+import type { GoalState } from "../api/types";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();

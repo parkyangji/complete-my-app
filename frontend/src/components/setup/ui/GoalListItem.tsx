@@ -1,6 +1,6 @@
 import { faClose } from "@fortawesome/free-solid-svg-icons"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import type { GoalItem } from "../../../store/useGoalSetupStore"
+import type { GoalItem } from "../../../api/types";
 
 interface GoalListItemProps {
   goal: GoalItem,

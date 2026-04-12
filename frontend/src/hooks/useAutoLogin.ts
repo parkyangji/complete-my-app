@@ -1,11 +1,11 @@
 import { login_api } from "../api/api";
-import type { LoginParams, LoginResult } from "../api/types";
+import type { LoginRequest, LoginDataResponse } from "../api/types";
 import { useLoginStore } from "../store/useUserStore";
 import { useAPIRequest } from "./useAPIRequest";
 
 function useAutoLogin() {
   const setLogin = useLoginStore((state) => state.setLogin);
-  const { request: init_auto_login } = useAPIRequest<LoginResult, LoginParams>(
+  const { request: init_auto_login } = useAPIRequest<LoginDataResponse, LoginRequest>(
     (params) => login_api(params)
   );
 
