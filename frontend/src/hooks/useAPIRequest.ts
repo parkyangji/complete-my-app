@@ -14,6 +14,9 @@ export function useAPIRequest<T, P = void>(apiFunc: (params: P) => Promise<ApiRe
   const request = useCallback(
     async (params?: P): Promise<ApiResponse<T>> => {
       // setIsLoading(true);
+      // TODO : 로딩 스피너 고도화 하기 => React Query에서 전역 로딩
+      const loadingSpennerEl = document.getElementById('loading-spinner') as HTMLElement;
+      loadingSpennerEl.style.display = 'block';
       try {
         // JS 실행 기준: 넘어가긴 하는데, 파라미터가 없으니 그냥 무시돼서 결과는 동일. 
         // TS 타입 기준: 그런 호출 자체를 허용하지 않음(컴파일 에러).
@@ -29,6 +32,7 @@ export function useAPIRequest<T, P = void>(apiFunc: (params: P) => Promise<ApiRe
         throw new APIException(msg, err);
       } finally {
         // setIsLoading(false);
+        loadingSpennerEl.style.display = 'none';
       }
     },
     [apiFunc]

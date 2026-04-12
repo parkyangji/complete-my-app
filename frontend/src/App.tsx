@@ -4,6 +4,7 @@ import Home from "./pages/Home"
 import RegisterForm from "./components/user/RegisterForm"
 import Login from "./pages/Login"
 import GoalSetupLayout from "./pages/GoalSetupLayout"
+import LoadingSpinner from "./components/LoadingSpinner"
 
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}
         {/* <Route path="info" element={<info />} /> */}
       </Routes>
+      <LoadingSpinner />
     </BrowserRouter>
   )
 }
