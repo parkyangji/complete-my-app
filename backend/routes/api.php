@@ -19,14 +19,13 @@ Route::get('/test-cors', function (Request $request) {
 // Laravel에서 세션은 보통 web 미들웨어 그룹에만 붙어 api에서 사용하려면 middleware('web') 적용 필요
 Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
 Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('web');
-
-Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store'])->middleware('web');
-
-Route::post('/set_daily_condition', [DailyRecordGoalController::class, 'set_daily_condition'])->middleware('web');
-Route::get('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals'])->middleware('web');
-
-Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record'])->middleware('web');
+Route::middleware(['web', 'auth:sanctum'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store']);
+    Route::post('/set_daily_condition', [DailyRecordGoalController::class, 'set_daily_condition']);
+    Route::get('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals']);
+    Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record']);
+});
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.
 Route::middleware('auth:sanctum')->group(function () {
