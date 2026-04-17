@@ -36,7 +36,8 @@ function GoalSetupLayout() {
   const submit = async () => {
     console.log("GoalSetupLayout - " , currentGoals);
 
-    if (confirm('저장하시겠습니까?')) {
+    const isComplited = confirm('저장하시겠습니까?');
+    if (isComplited) {
       await user_goals_store(currentGoals);
       
       resetDailyGoals();
