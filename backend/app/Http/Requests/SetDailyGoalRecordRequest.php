@@ -23,7 +23,7 @@ class SetDailyGoalRecordRequest extends BaseConditionRequest
     {
         return [
             ...parent::rules(),
-            'goal_title' => 'string'
+            'goal_title' => ['required', 'string', 'max:100'],
         ];
     }
 }
