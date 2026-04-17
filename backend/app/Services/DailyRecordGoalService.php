@@ -7,6 +7,7 @@ use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
 use App\Models\DailyRecordGoal;
 use App\Models\UserGoal;
+use App\Support\Helper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -15,7 +16,7 @@ class DailyRecordGoalService {
 
   public function set_daily_condition(int $user_id, GoalConditionType $condition_type) {
     $result = DB::transaction(function () use ($user_id, $condition_type) {
-        $today = now()->toDateString();
+        $today = Helper::getNowDate();
 
         $this->reset_active_daily_records($user_id, $today);
 
@@ -46,13 +47,13 @@ class DailyRecordGoalService {
 
       if (!$findUserGoal) {
         throw ValidationException::withMessages([
-          'goal_title' => ['선택한 목표를 찾을 수 없습니다.'],
+          'set_daily_goal_record' => ['선택한 목표를 찾을 수 없습니다.'],
         ]);
       }
 
       if (!$findDailyRecord) {
         throw ValidationException::withMessages([
-          'condition_type' => ['오늘 진행 중인 컨디션 기록이 없습니다.'],
+          'set_daily_goal_record' => ['오늘 진행 중인 컨디션 기록이 없습니다.'],
         ]);
       }
 
