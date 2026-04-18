@@ -7,6 +7,8 @@ import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import type { GoalState } from "../api/types";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -30,12 +32,18 @@ function GoalSetupLayout() {
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
   const next = () => setStepIndex((prev) => Math.min(prev + 1, goalSetupSteps.length - 1));
   const prev = () => setStepIndex((prev) => Math.max(prev - 1, 0));
+  const handleBack = () => {
+    if (stepIndex === 0) {
+      navigate(-1);
+      return;
+    }
+
+    prev();
+  };
   const goHome = () => {
     navigate("/");
   };
   const submit = async () => {
-    console.log("GoalSetupLayout - " , currentGoals);
-
     const isComplited = confirm('저장하시겠습니까?');
     if (isComplited) {
       await user_goals_store(currentGoals);
@@ -58,13 +66,23 @@ function GoalSetupLayout() {
   }));
 
   return (
-    <div className='flex flex-col w-full max-w-sm mx-auto min-h-screen'>
-      {/* 컨텐츠 */}
-      <main className='flex-1 flex items-center justify-center'>
+    <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col bg-white">
+      <header className="px-10 pb-4 pt-8">
+        <button
+          type="button"
+          onClick={handleBack}
+          aria-label="이전"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[32px] text-[#454545] transition hover:bg-neutral-100"
+        >
+          <FontAwesomeIcon icon={faArrowLeft} />
+        </button>
+      </header>
+      <main className="flex-1 px-10 pb-8">
         <GoalStepComponent />
       </main>
-      {/* 버튼 */}
+      <div className="px-10 pb-10 pt-4">
         <GoalSetupButton buttons={buttons}/>
+      </div>
     </div>
   )
 }

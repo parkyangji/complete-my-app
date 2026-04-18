@@ -7,17 +7,28 @@ interface GoalSetupButtonProps {
 
 const GoalSetupButton = ({ buttons }: GoalSetupButtonProps) => {
   return (
-    <div className='flex self-stretch gap-3'>
+    <div className="flex self-stretch gap-5">
       {buttons.map((btn, index) => {
         const uniqueKey = createUniqueKey(btn.label, index);
-        const isBgBlack = index/2!==0 || buttons.length === 1;
-        return <button key={uniqueKey} onClick={btn.onClick} className={`flex-1 ${isBgBlack ? 'bg-black' : 'bg-white'} py-5 rounded-[10px] border-[1.5px]`}>
-          <div className={`justify-start ${isBgBlack ? 'text-white' : 'text-black'} text-xl font-semibold leading-8`}>{btn.label}</div>
-        </button>
+        const isPrimary = buttons.length === 1 || index === buttons.length - 1;
+
+        return (
+          <button
+            key={uniqueKey}
+            type="button"
+            onClick={btn.onClick}
+            className={`flex-1 rounded-[22px] border-2 py-7 text-[30px] font-bold leading-none tracking-[-0.03em] transition ${
+              isPrimary
+                ? "border-black bg-black text-white hover:bg-[#1b1b1b]"
+                : "border-black bg-white text-black hover:bg-neutral-50"
+            }`}
+          >
+            {btn.label}
+          </button>
+        )
       })}
     </div>
   );
 };
 
 export default GoalSetupButton ;
-

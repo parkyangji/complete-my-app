@@ -8,17 +8,18 @@ interface GoalListItemProps {
 }
 
 function GoalListItem({ goal, onRemoveGoal }: GoalListItemProps) {
-
-  function handleRemoveGoal(id : string) {
-    onRemoveGoal(id);
-  }
-
   return (
-    <div className="self-stretch px-5 py-2.5 inline-flex justify-start items-center gap-2.5 overflow-hidden">
-      <div className="flex-1 justify-start text-black text-base font-normal font-['Inter'] leading-6">{goal.content}</div>
-      <button type="button" className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100" aria-label="목표 삭제" 
-        onClick={() => handleRemoveGoal(goal.id)}>
-        <FontAwesomeIcon icon={faClose} className="text-gray-500" />
+    <div className="flex items-center gap-4 py-5">
+      <div className="min-w-0 flex-1 pl-10 text-[22px] leading-[1.5] tracking-[-0.03em] text-[#111111]">
+        {goal.content}
+      </div>
+      <button
+        type="button"
+        className="flex h-12 w-12 items-center justify-center rounded-full text-[#c8c8c8] transition hover:bg-neutral-100 hover:text-[#8d8d8d]"
+        aria-label="목표 삭제"
+        onClick={() => onRemoveGoal(goal.id)}
+      >
+        <FontAwesomeIcon icon={faClose} className="text-[26px]" />
       </button>
     </div>
   )
