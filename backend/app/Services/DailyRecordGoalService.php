@@ -17,8 +17,9 @@ class DailyRecordGoalService {
   public function set_daily_condition(int $user_id, GoalConditionType $condition_type) {
     $result = DB::transaction(function () use ($user_id, $condition_type) {
         $today = Helper::getNowDate();
+        $todayRecords = $this->get_today_records_for_update($user_id, $today);
 
-        $this->reset_active_daily_records($user_id, $today);
+        $this->reset_daily_records($todayRecords);
 
         DailyRecord::create([
           'user_id' => $user_id,
@@ -102,15 +103,30 @@ class DailyRecordGoalService {
     return $record;
   }
 
-  private function reset_active_daily_records(int $user_id, string $record_date): void {
-    DailyRecord::where('user_id', $user_id)
+  /**
+   * 
+   * 
+   * lockForUpdate() 는 today record 상태 전이를 직렬화하려는 목적입니다. (“이 조회 결과 행들에 배타 락을 걸어라”)
+   * 재선택 요청이 동시에 들어와도 기존 하루 기록 reset과 새 active record 생성이 한 번에 하나씩만 처리되도록 해서, 
+   * 같은 날 유효 record가 중복 생성되는 race condition을 줄이기 위해 추가했습니다.
+   */
+  private function get_today_records_for_update(int $user_id, string $record_date) {
+    return DailyRecord::where('user_id', $user_id)
       ->whereDate('record_date', $record_date)
-      ->whereIn('record_status', [RecordStatusType::ACTIVE->value, RecordStatusType::CLOSED->value])
-      ->update([
-        'record_status' => RecordStatusType::RESET->value,
-        'ended_at' => now(),
-        'is_success' => false,
-      ]);
+      ->lockForUpdate() // lockForUpdate() 는 현재 트랜잭션이 끝날 때까지만 유지됩니다. 
+      ->get();
+  }
+
+  private function reset_daily_records($todayRecords): void {
+    $todayRecords
+      ->whereIn('record_status', [RecordStatusType::ACTIVE, RecordStatusType::CLOSED])
+      ->each(function (DailyRecord $dailyRecord) {
+        $dailyRecord->update([
+          'record_status' => RecordStatusType::RESET->value,
+          'ended_at' => now(),
+          'is_success' => false,
+        ]);
+      });
   }
 
   private function get_active_daily_record(int $user_id, string $record_date, GoalConditionType $condition_type): ?DailyRecord {
@@ -122,14 +138,10 @@ class DailyRecordGoalService {
       ->first();
   }
 
-  private function get_visible_daily_record(int $user_id, string $record_date): ?DailyRecord {
+  private function get_daily_record(int $user_id, string $record_date): ?DailyRecord {
     return DailyRecord::where('user_id', $user_id)
       ->whereDate('record_date', $record_date)
       ->whereIn('record_status', [RecordStatusType::ACTIVE->value, RecordStatusType::CLOSED->value])
-      ->orderByRaw(
-        "case when record_status = ? then 0 when record_status = ? then 1 else 2 end",
-        [RecordStatusType::ACTIVE->value, RecordStatusType::CLOSED->value]
-      )
       ->latest('id')
       ->first();
   }
@@ -148,7 +160,7 @@ class DailyRecordGoalService {
 
   public function get_daily_goals(int $user_id, string $record_date) {
     $result = DB::transaction(function () use ($user_id, $record_date) {
-      $dailyRecord = $this->get_visible_daily_record($user_id, $record_date);
+      $dailyRecord = $this->get_daily_record($user_id, $record_date);
       $selected_today_condition = $dailyRecord?->selected_condition_type;
       $is_success = $dailyRecord?->is_success ?? false;
       if (!$dailyRecord) {
