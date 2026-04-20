@@ -35,12 +35,12 @@ export const goalSetupSteps : GoalSetupStep[] = [
     component: GoalSetupHighStep,
     buttons: [
       { label: '이전', action: 'prev' },
-      { label: '다음', action: 'next' },
+      { label: '완료', action: 'submit' },
     ],
   },
   {
     id: 'complete',
     component: GoalSetupCompleteStep,
-    buttons: [{ label: '홈으로', action: 'submit' }],
+    buttons: [{ label: '홈으로', action: 'home' }],
   },
 ];

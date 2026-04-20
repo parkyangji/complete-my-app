@@ -30,7 +30,8 @@ function GoalSetupLayout() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
-  const next = () => setStepIndex((prev) => Math.min(prev + 1, goalSetupSteps.length - 1));
+  const lastStepIndex = goalSetupSteps.length - 1;
+  const next = () => setStepIndex((prev) => Math.min(prev + 1, lastStepIndex));
   const prev = () => setStepIndex((prev) => Math.max(prev - 1, 0));
   const handleBack = () => {
     if (stepIndex === 0) {
@@ -49,7 +50,8 @@ function GoalSetupLayout() {
       await user_goals_store(currentGoals);
       
       resetDailyGoals();
-      goHome();
+      next();
+      // goHome();
     }
   };
 
@@ -66,21 +68,23 @@ function GoalSetupLayout() {
   }));
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col bg-white">
-      <header className="px-10 pb-4 pt-8">
-        <button
-          type="button"
-          onClick={handleBack}
-          aria-label="이전"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-[32px] text-[#454545] transition hover:bg-neutral-100"
-        >
-          <FontAwesomeIcon icon={faArrowLeft} />
-        </button>
+    <div className="mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden">
+      <header className="px-6 pb-2 pt-6">
+        {lastStepIndex !== stepIndex && (
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="이전"
+            className="flex items-center justify-center rounded-full text-[1.0rem] text-[#454545] transition hover:bg-neutral-100"
+          >
+            <FontAwesomeIcon icon={faArrowLeft} />
+          </button>
+        )}
       </header>
-      <main className="flex-1 px-10 pb-8">
+      <main className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
       </main>
-      <div className="px-10 pb-10 pt-4">
+      <div className="px-6 pb-6 pt-3">
         <GoalSetupButton buttons={buttons}/>
       </div>
     </div>

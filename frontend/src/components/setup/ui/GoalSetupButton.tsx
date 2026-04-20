@@ -7,7 +7,7 @@ interface GoalSetupButtonProps {
 
 const GoalSetupButton = ({ buttons }: GoalSetupButtonProps) => {
   return (
-    <div className="flex self-stretch gap-5">
+    <div className="flex self-stretch gap-3">
       {buttons.map((btn, index) => {
         const uniqueKey = createUniqueKey(btn.label, index);
         const isPrimary = buttons.length === 1 || index === buttons.length - 1;
@@ -17,7 +17,7 @@ const GoalSetupButton = ({ buttons }: GoalSetupButtonProps) => {
             key={uniqueKey}
             type="button"
             onClick={btn.onClick}
-            className={`flex-1 rounded-[22px] border-2 py-7 text-[30px] font-bold leading-none tracking-[-0.03em] transition ${
+            className={`flex-1 rounded-[10px] border-1 py-5 text-[18px] font-bold leading-none tracking-[-0.03em] transition ${
               isPrimary
                 ? "border-black bg-black text-white hover:bg-[#1b1b1b]"
                 : "border-black bg-white text-black hover:bg-neutral-50"

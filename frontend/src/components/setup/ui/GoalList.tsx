@@ -11,7 +11,7 @@ function GoalList({ goals, onRemoveGoal }: GoalListProps) {
     return <></>;
   }
   return (
-    <div className="flex flex-1 flex-col pt-6">
+    <div className="min-h-0 flex-1 overflow-y-auto pt-4">
       {goals.map((goal) => {
         return <GoalListItem goal={goal} key={goal.id} onRemoveGoal={onRemoveGoal} />
       })}

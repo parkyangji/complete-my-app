@@ -6,11 +6,9 @@ function Home() {
   const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex min-h-full flex-col">
       <HomeUser />
-      {isLoggedIn && <>
-      <TodayRecord />
-      </>}
+      {isLoggedIn && <TodayRecord />}
     </div>
   )
 }
