@@ -13,7 +13,7 @@ function GoalSection({level} : GoalLevelProps){
   const onRemoveGoal = useGoalSetupStore((state) => state.removeGoal);
 
   return (
-    <div className="self-stretch flex-1">
+    <div className="flex min-h-0 flex-1 flex-col">
       <GoalInput
         onAddGoal={(content) => onAddGoal(level, content)}
       />

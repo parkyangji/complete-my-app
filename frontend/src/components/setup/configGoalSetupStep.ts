@@ -15,7 +15,7 @@ export const goalSetupSteps : GoalSetupStep[] = [
   {
     id: 'intro',
     component: GoalSetupIntroStep,
-    buttons: [{ label: '이해했어요', action: 'next' }],
+    buttons: [{ label: '다음', action: 'next' }],
   },
   {
     id: 'low',

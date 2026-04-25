@@ -7,6 +7,8 @@ import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import type { GoalState } from "../api/types";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -28,20 +30,28 @@ function GoalSetupLayout() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
-  const next = () => setStepIndex((prev) => Math.min(prev + 1, goalSetupSteps.length - 1));
+  const lastStepIndex = goalSetupSteps.length - 1;
+  const next = () => setStepIndex((prev) => Math.min(prev + 1, lastStepIndex));
   const prev = () => setStepIndex((prev) => Math.max(prev - 1, 0));
+  const handleBack = () => {
+    if (stepIndex === 0) {
+      navigate(-1);
+      return;
+    }
+
+    prev();
+  };
   const goHome = () => {
     navigate("/");
   };
   const submit = async () => {
-    console.log("GoalSetupLayout - " , currentGoals);
-
     const isComplited = confirm('저장하시겠습니까?');
     if (isComplited) {
       await user_goals_store(currentGoals);
       
       resetDailyGoals();
-      goHome();
+      next();
+      // goHome();
     }
   };
 
@@ -58,13 +68,25 @@ function GoalSetupLayout() {
   }));
 
   return (
-    <div className='flex flex-col w-full max-w-sm mx-auto min-h-screen'>
-      {/* 컨텐츠 */}
-      <main className='flex-1 flex items-center justify-center'>
+    <div className="mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden">
+      <header className="px-6 pb-2 pt-6">
+        {lastStepIndex !== stepIndex && (
+          <button
+            type="button"
+            onClick={handleBack}
+            aria-label="이전"
+            className="flex items-center justify-center rounded-full text-[1.0rem] text-[#454545] transition hover:bg-neutral-100"
+          >
+            <FontAwesomeIcon icon={faArrowLeft} />
+          </button>
+        )}
+      </header>
+      <main className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
       </main>
-      {/* 버튼 */}
+      <div className="px-6 pb-6 pt-3">
         <GoalSetupButton buttons={buttons}/>
+      </div>
     </div>
   )
 }

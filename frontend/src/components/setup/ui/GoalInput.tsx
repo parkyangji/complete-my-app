@@ -9,23 +9,33 @@ function GoalInput({ onAddGoal } : GoalInputProps) {
 
   const handleAddGoal = () => {
     const trimmedValue = inputValue.trim();
-    if (!trimmedValue) return console.log("handleAddGoal - return");
+    if (!trimmedValue) return;
     onAddGoal(trimmedValue)
     setInputValue("")
   }
 
   return (
-    <div className="self-stretch flex flex-col justify-start items-start gap-2.5">
-      <div className="self-stretch h-14 bg-white inline-flex justify-start items-start gap-2.5">
-        <input type="text" value={inputValue}
-          className="flex-1 self-stretch relative rounded-[10px] border border-stone-500"
-          onChange={(e) => setInputValue(e.target.value)}
-        />
-        <button className="h-full px-5 py-3.5 bg-black rounded-[10px] flex justify-center items-center overflow-hidden"
-          onClick={() => handleAddGoal()}>
-          <span className="text-white text-base font-semibold whitespace-nowrap">추가</span>
-        </button>
-      </div>
+    <div className="flex items-start gap-3">
+      <input
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleAddGoal();
+          }
+        }}
+        aria-label="목표 입력"
+        className="h-14 min-w-0 flex-1 rounded-[10px] border border-[#7A7A7A] bg-white px-4 text-[16px] leading-normal text-[#111111] outline-none transition placeholder:text-[#b4b4b4] focus:border-[#111111]"
+      />
+      <button
+        type="button"
+        className="h-14 flex shrink-0 items-center justify-center rounded-[10px] bg-black px-6 text-[18px] font-bold tracking-[-0.03em] text-white transition hover:bg-[#1b1b1b]"
+        onClick={handleAddGoal}
+      >
+        <span className="whitespace-nowrap">추가</span>
+      </button>
     </div>
   )
 }

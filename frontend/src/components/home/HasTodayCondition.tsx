@@ -1,27 +1,48 @@
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 
 function HasTodayCondition() {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  });
-  const korDate = formatter.format(new Date());
-
-  // const getDailyGoals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals);
-  // const selected_condition_type = getDailyGoals.selected_today_condition;
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
+  const userGoals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.user_goals);
+  const dailyRecordGoals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.daily_record_goals);
+
+  const todayGoalsCount = userGoals.length;
+  const successGoalsCount = dailyRecordGoals.length;
+  const successPercentage = todayGoalsCount > 0 ? Math.round((successGoalsCount / todayGoalsCount) * 100) : 0;
+  const streakCount = 1;
 
   return (
-    <div className="w-80 inline-flex flex-col justify-start items-center gap-7">
-      <div className="self-stretch text-center justify-start text-black text-2xl font-semibold font-['Inter']">오늘의 컨디션은?</div>
-      <div className="size- flex flex-col justify-start items-start gap-5">
-        <div data-condition={selectedTodayCondition} className="w-40 h-20 px-11 py-5 bg-black rounded-[10px] inline-flex justify-center items-center gap-2.5">
-          <div className="justify-start text-white text-3xl font-normal font-['Inter']">{selectedTodayCondition?.toUpperCase()}</div>
+    <>
+      <div className="py-3 grid grid-cols-3 items-center text-center">
+        <div className="border-r border-[#dfdfdf] px-2">
+          <p className="text-[0.875rem] text-[#080808]">오늘의 컨디션</p>
+          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+            {selectedTodayCondition?.toUpperCase()}
+          </p>
+        </div>
+        <div className="border-r border-[#dfdfdf] px-2">
+          <p className="text-[0.875rem] text-[#080808]">오늘의 목표</p>
+          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+            {successGoalsCount}/{todayGoalsCount}
+          </p>
+        </div>
+        <div className="px-2">
+          <p className="text-[0.875rem] text-[#080808]">연속 기록</p>
+          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+            {streakCount}
+          </p>
         </div>
       </div>
-      <div className="text-center justify-start text-black font-['Inter']">{korDate}</div>
-    </div>
+
+      <div className="mt-5 flex items-center gap-4">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#dedede]">
+          <div
+            className="h-full rounded-full bg-[#356ff6] transition-all duration-500"
+            style={{ width: `${successPercentage}%` }}
+          />
+        </div>
+        <span className="text-[0.95rem] font-bold text-[#080808]">{successPercentage}%</span>
+      </div>
+    </>
   )
 }
 
