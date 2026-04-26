@@ -4,6 +4,7 @@ echo "🚀 Dev Environment Starting..."
 
 # 현재 스크립트 위치 기준으로 루트 고정
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+DOCKER_COMPOSE_PROJECT_NAME="complete-my-app"
 
 #################################
 # 1. Docker (MariaDB / Redis)
@@ -18,7 +19,11 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 echo "🐳 Starting Docker containers..."
-docker compose up -d
+docker compose \
+  --project-name "$DOCKER_COMPOSE_PROJECT_NAME" \
+  --file "$ROOT_DIR/docker-compose.yml" \
+  --project-directory "$ROOT_DIR" \
+  up -d
 
 #################################
 # 2. Backend (Laravel)
