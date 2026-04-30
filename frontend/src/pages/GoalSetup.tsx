@@ -7,8 +7,7 @@ import { useAPIRequest } from "../hooks/useAPIRequest";
 import { user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import type { GoalState } from "../api/types";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Header from "../components/Header";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -69,21 +68,10 @@ function GoalSetupLayout() {
 
   return (
     <div className="mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden">
-      <header className="px-6 pb-2 pt-6">
-        {lastStepIndex !== stepIndex && (
-          <button
-            type="button"
-            onClick={handleBack}
-            aria-label="이전"
-            className="flex items-center justify-center rounded-full text-[1.0rem] text-[#454545] transition hover:bg-neutral-100"
-          >
-            <FontAwesomeIcon icon={faArrowLeft} />
-          </button>
-        )}
-      </header>
-      <main className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
+      <Header isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
+      <div className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
-      </main>
+      </div>
       <div className="px-6 pb-6 pt-3">
         <GoalSetupButton buttons={buttons}/>
       </div>

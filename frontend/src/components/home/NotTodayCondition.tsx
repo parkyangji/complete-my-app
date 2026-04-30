@@ -1,9 +1,12 @@
 import { set_daily_condition_api } from "../../api/api";
 import type { ConditionRequest, GoalLevel, UserGoal } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
+import useRequireLogin from "../../hooks/useRequireLogin";
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 
 function NotTodayCondition() {
+  const requireLogin = useRequireLogin();
+
   const setUserGoals = useDailyRecordGoalsStore((state) => state.setUserGoals);
   const setSelectedTodayCondition = useDailyRecordGoalsStore((state) => state.setSelectedTodayCondition);
 
@@ -13,6 +16,10 @@ function NotTodayCondition() {
 
   const conditionClick = async (e : React.MouseEvent) => {
     e.preventDefault();
+    if (!requireLogin()) {
+      return;
+    }
+
     const target = e.currentTarget as HTMLElement;
     const condition_type = target.dataset.condition as GoalLevel;
     const result = await set_daily_condition({condition_type});

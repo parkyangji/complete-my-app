@@ -1,10 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router"
 import Layout from "./pages/Layout"
 import Home from "./pages/Home"
-import RegisterForm from "./components/user/RegisterForm"
 import Login from "./pages/Login"
-import GoalSetupLayout from "./pages/GoalSetupLayout"
 import LoadingSpinner from "./components/LoadingSpinner"
+import Register from "./pages/Register"
+import GoalSetup from "./pages/GoalSetup"
+import MyPage from "./pages/MyPage"
 
 
 function App() {
@@ -12,14 +13,16 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* 네비게이션이 있는 페이지들 */}
-        <Route path="/" element={<Layout />}>
+        <Route path="/" element={<Layout isNavVisible={true} />}>
           <Route index element={<Home />}/>
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<RegisterForm />} />
+          <Route path="mypage" element={<MyPage />} />
         </Route>
-        <Route path="/setup" element={<GoalSetupLayout />} />
         {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}
-        {/* <Route path="info" element={<info />} /> */}
+        <Route path="/" element={<Layout isNavVisible={false} />}>
+          <Route path="register" element={<Register />} />
+          <Route path="setup" element={<GoalSetup />} />
+          <Route path="login" element={<Login />} />
+        </Route>
       </Routes>
       <LoadingSpinner />
     </BrowserRouter>
