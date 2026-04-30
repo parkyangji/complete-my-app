@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { DayPicker, type DayButtonProps } from "react-day-picker";
 import { ko } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 import { get_monthly_success_records_api } from "../../api/api";
 import type { DailyRecord, MonthlySuccessRecordRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
+
+type SuccessDayButtonProps = DayButtonProps & {
+  successRecordMap: Record<string, DailyRecord>;
+};
 
 const toLocalDateKey = (date: Date) => {
   const year = date.getFullYear();
@@ -18,12 +22,36 @@ const getMonthRequest = (date: Date): MonthlySuccessRecordRequest => ({
   month: date.getMonth() + 1,
 });
 
+function SuccessDayButton({ successRecordMap, ...props }: SuccessDayButtonProps) {
+  const { day, modifiers, className, children, ...buttonProps } = props;
+  const dateKey = toLocalDateKey(day.date);
+  const record = successRecordMap[dateKey];
+
+  return (
+    <button
+      {...buttonProps}
+      className={`${className ?? ""} relative flex h-12 w-full flex-col items-center justify-center rounded-xl text-[0.95rem] font-semibold`}
+      data-success={modifiers.success || undefined}
+    >
+      <span>{children}</span>
+      {record && (
+        <span className="mt-1 rounded-full bg-[#DAFBE5] px-2 py-[0.05rem] text-[0.62rem] font-bold text-[#22A447]">
+          성공
+        </span>
+      )}
+    </button>
+  );
+}
+
 function SuccessRecordCalendar() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date());
   const [records, setRecords] = useState<DailyRecord[]>([]);
+  const getMonthlySuccessRecordsApi = useCallback((params: MonthlySuccessRecordRequest) => {
+    return get_monthly_success_records_api(params);
+  }, []);
 
   const { request: getMonthlySuccessRecords } = useAPIRequest<DailyRecord[], MonthlySuccessRecordRequest>(
-    (params) => get_monthly_success_records_api(params)
+    getMonthlySuccessRecordsApi
   );
 
   useEffect(() => {
@@ -52,26 +80,11 @@ function SuccessRecordCalendar() {
     });
   }, [records]);
 
-  const DayButton = (props: DayButtonProps) => {
-    const { day, modifiers, className, children, ...buttonProps } = props;
-    const dateKey = toLocalDateKey(day.date);
-    const record = successRecordMap[dateKey];
-
-    return (
-      <button
-        {...buttonProps}
-        className={`${className ?? ""} relative flex h-12 w-full flex-col items-center justify-center rounded-xl text-[0.95rem] font-semibold`}
-        data-success={modifiers.success || undefined}
-      >
-        <span>{children}</span>
-        {record && (
-          <span className="mt-1 rounded-full bg-[#DAFBE5] px-2 py-[0.05rem] text-[0.62rem] font-bold text-[#22A447]">
-            성공
-          </span>
-        )}
-      </button>
-    );
-  };
+  const components = useMemo(() => ({
+    DayButton: (props: DayButtonProps) => (
+      <SuccessDayButton {...props} successRecordMap={successRecordMap} />
+    ),
+  }), [successRecordMap]);
 
   return (
     <div className="rounded-lg border border-[#eceef4] bg-white p-4 shadow-sm">
@@ -83,7 +96,7 @@ function SuccessRecordCalendar() {
         fixedWeeks
         showOutsideDays
         modifiers={{ success: successDays }}
-        components={{ DayButton }}
+        components={components}
         className="record-calendar"
         classNames={{
           month_caption: "mb-4 flex items-center justify-center",
