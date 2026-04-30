@@ -84,6 +84,7 @@ class DailyRecordGoalTest extends TestCase
 
     public function test_user_has_recent_seven_daily_records_with_four_successes_and_three_failures(): void
     {
+        $today = CarbonImmutable::today();
         $user = User::factory()->create();
 
         foreach (GoalConditionType::cases() as $conditionType) {
@@ -108,7 +109,7 @@ class DailyRecordGoalTest extends TestCase
         ];
 
         foreach ($recentDailyRecordCases as $case) {
-            $recordDate = CarbonImmutable::today()->subDays($case['days_ago']);
+            $recordDate = $today->subDays($case['days_ago']);
             $conditionType = $case['condition_type'];
             $isSuccess = $case['is_success'];
 
@@ -154,7 +155,7 @@ class DailyRecordGoalTest extends TestCase
         $this->assertCount(7, $records);
         $this->assertSame(
             collect(range(6, 0))
-                ->map(fn ($daysAgo) => CarbonImmutable::today()->subDays($daysAgo)->toDateString())
+                ->map(fn ($daysAgo) => $today->subDays($daysAgo)->toDateString())
                 ->all(),
             $recordDates
         );
