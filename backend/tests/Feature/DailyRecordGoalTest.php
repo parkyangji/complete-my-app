@@ -11,6 +11,7 @@ use App\Models\UserGoal;
 use App\Services\DailyRecordGoalService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\TestCase;
 
 class DailyRecordGoalTest extends TestCase
@@ -211,8 +212,15 @@ class DailyRecordGoalTest extends TestCase
         $this->getJson('/api/monthly_success_records?year=2026&month=4')
             ->assertOk()
             ->assertJsonCount(1, 'data.content')
-            ->assertJsonPath('data.content.0.record_date', '2026-04-02')
             ->assertJsonPath('data.content.0.is_success', true)
-            ->assertJsonCount(1, 'data.content.0.daily_record_goals');
+            ->assertJsonMissingPath('data.content.0.daily_record_goals')
+            ->assertJson(fn (AssertableJson $json) =>
+                $json->where(
+                    'data.content.0.record_date',
+                    fn (string $recordDate) => CarbonImmutable::parse($recordDate)
+                        ->setTimezone(config('app.timezone'))
+                        ->toDateString() === '2026-04-02'
+                )->etc()
+            );
     }
 }

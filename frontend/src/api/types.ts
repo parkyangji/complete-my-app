@@ -69,12 +69,10 @@ export interface UserGoal extends UserGoalRequest {
 }
 
 export interface DailyRecord {
-  id : number,
   selected_condition_type : GoalLevel,
   is_success : boolean,
   memo : string,
   record_date : string,
-  daily_record_goals : DailyRecordGoal[]
 }
 
 export interface DailyRecordGoal {

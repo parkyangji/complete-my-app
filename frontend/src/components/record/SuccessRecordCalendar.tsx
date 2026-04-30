@@ -22,6 +22,14 @@ const getMonthRequest = (date: Date): MonthlySuccessRecordRequest => ({
   month: date.getMonth() + 1,
 });
 
+const normalizeRecordDate = (recordDate: string) => {
+  if (!recordDate.includes("T")) {
+    return recordDate.slice(0, 10);
+  }
+
+  return toLocalDateKey(new Date(recordDate));
+};
+
 function SuccessDayButton({ successRecordMap, ...props }: SuccessDayButtonProps) {
   const { day, modifiers, className, children, ...buttonProps } = props;
   const dateKey = toLocalDateKey(day.date);
@@ -68,14 +76,14 @@ function SuccessRecordCalendar() {
 
   const successRecordMap = useMemo(() => {
     return records.reduce<Record<string, DailyRecord>>((acc, record) => {
-      acc[record.record_date] = record;
+      acc[normalizeRecordDate(record.record_date)] = record;
       return acc;
     }, {});
   }, [records]);
 
   const successDays = useMemo(() => {
     return records.map((record) => {
-      const [year, month, day] = record.record_date.split("-").map(Number);
+      const [year, month, day] = normalizeRecordDate(record.record_date).split("-").map(Number);
       return new Date(year, month - 1, day);
     });
   }, [records]);

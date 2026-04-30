@@ -9,7 +9,7 @@ use App\Http\Resources\UserGoalResource;
 use App\Http\Requests\SetDailyGoalRecordRequest;
 use App\Http\Resources\ApiResource;
 use App\Http\Resources\DailyRecordGoalResource;
-use App\Http\Resources\MonthSuccessRecordResource;
+use App\Http\Resources\DailyRecordResource;
 use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
 use App\Support\Helper;
@@ -72,7 +72,7 @@ class DailyRecordGoalController
             $request->month()
         );
 
-        return ApiResource::ok(MonthSuccessRecordResource::collection($records), '월별 성공 기록 조회');
+        return ApiResource::ok(DailyRecordResource::collection($records), '월별 성공 기록 조회');
     }
 
 }

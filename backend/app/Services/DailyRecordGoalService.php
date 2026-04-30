@@ -191,7 +191,6 @@ class DailyRecordGoalService {
     $endDate = $startDate->endOfMonth();
 
     return DailyRecord::query()
-      ->with('dailyRecordGoals')
       ->where('user_id', $user_id)
       ->where('is_success', true)
       ->where('record_status', RecordStatusType::CLOSED->value)
