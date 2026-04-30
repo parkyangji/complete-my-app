@@ -18,7 +18,7 @@ class DailyRecordResource extends JsonResource
             'selected_condition_type' => $this->selected_condition_type,
             'is_success' => $this->is_success,
             'memo' => $this->memo,
-            'record_date' => $this->record_date,
+            'record_date' => $this->record_date?->toDateString(),
         ];
     }
 }
