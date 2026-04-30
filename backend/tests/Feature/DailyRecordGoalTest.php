@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\GoalConditionType;
 use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
+use App\Models\DailyRecordGoal;
 use App\Models\User;
 use App\Models\UserGoal;
 use App\Services\DailyRecordGoalService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -78,5 +80,93 @@ class DailyRecordGoalTest extends TestCase
         ])
             ->assertStatus(422)
             ->assertJsonPath('data.errors.goal_title.0', 'The goal title field is required.');
+    }
+
+    public function test_user_has_recent_seven_daily_records_with_four_successes_and_three_failures(): void
+    {
+        $today = CarbonImmutable::today();
+        $user = User::factory()->create();
+
+        foreach (GoalConditionType::cases() as $conditionType) {
+            foreach (range(1, 3) as $index) {
+                UserGoal::query()->create([
+                    'user_id' => $user->id,
+                    'condition_type' => $conditionType,
+                    'goal_title' => "{$conditionType->value} 목표 {$index}",
+                    'is_active' => true,
+                ]);
+            }
+        }
+
+        $recentDailyRecordCases = [
+            ['days_ago' => 6, 'condition_type' => GoalConditionType::LOW, 'is_success' => true],
+            ['days_ago' => 5, 'condition_type' => GoalConditionType::MID, 'is_success' => true],
+            ['days_ago' => 4, 'condition_type' => GoalConditionType::HIGH, 'is_success' => false],
+            ['days_ago' => 3, 'condition_type' => GoalConditionType::LOW, 'is_success' => true],
+            ['days_ago' => 2, 'condition_type' => GoalConditionType::MID, 'is_success' => false],
+            ['days_ago' => 1, 'condition_type' => GoalConditionType::HIGH, 'is_success' => true],
+            ['days_ago' => 0, 'condition_type' => GoalConditionType::LOW, 'is_success' => false],
+        ];
+
+        foreach ($recentDailyRecordCases as $case) {
+            $recordDate = $today->subDays($case['days_ago']);
+            $conditionType = $case['condition_type'];
+            $isSuccess = $case['is_success'];
+
+            $dailyRecord = DailyRecord::query()->create([
+                'user_id' => $user->id,
+                'selected_condition_type' => $conditionType,
+                'is_success' => $isSuccess,
+                'record_date' => $recordDate->toDateString(),
+                'record_status' => RecordStatusType::CLOSED,
+                'ended_at' => $recordDate->endOfDay(),
+                'day_ends_at' => $recordDate->endOfDay(),
+            ]);
+
+            $userGoals = UserGoal::query()
+                ->where('user_id', $user->id)
+                ->where('condition_type', $conditionType)
+                ->where('is_active', true)
+                ->get();
+
+            $recordedGoals = $isSuccess ? $userGoals : $userGoals->take(1);
+
+            foreach ($recordedGoals as $userGoal) {
+                DailyRecordGoal::query()->create([
+                    'daily_record_id' => $dailyRecord->id,
+                    'user_goal_id' => $userGoal->id,
+                    'goal_title_snapshot' => $userGoal->goal_title,
+                    'condition_type_snapshot' => $userGoal->condition_type,
+                ]);
+            }
+        }
+
+        $records = DailyRecord::query()
+            ->with('dailyRecordGoals')
+            ->where('user_id', $user->id)
+            ->orderBy('record_date')
+            ->get();
+
+        $recordDates = $records
+            ->pluck('record_date')
+            ->map(fn ($recordDate) => $recordDate->toDateString())
+            ->all();
+
+        $this->assertCount(7, $records);
+        $this->assertSame(
+            collect(range(6, 0))
+                ->map(fn ($daysAgo) => $today->subDays($daysAgo)->toDateString())
+                ->all(),
+            $recordDates
+        );
+        $this->assertSame(4, $records->where('is_success', true)->count());
+        $this->assertSame(3, $records->where('is_success', false)->count());
+
+        foreach ($records as $record) {
+            $this->assertSame(
+                $record->is_success ? 3 : 1,
+                $record->dailyRecordGoals->count()
+            );
+        }
     }
 }
