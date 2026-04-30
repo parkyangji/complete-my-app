@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BaseConditionRequest;
+use App\Http\Requests\MonthSuccessRecordRequest;
 use App\Http\Resources\UserDailyGoalSummaryResource;
 use App\Http\Resources\UserGoalResource;
 use App\Http\Requests\SetDailyGoalRecordRequest;
 use App\Http\Resources\ApiResource;
 use App\Http\Resources\DailyRecordGoalResource;
-use App\Http\Resources\DailyRecordResource;
+use App\Http\Resources\MonthSuccessRecordResource;
 use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
 use App\Support\Helper;
@@ -64,19 +65,14 @@ class DailyRecordGoalController
         return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '다 가죠옴');
     }
 
-    public function get_monthly_success_records(Request $request) {
-        $fields = $request->validate([
-            'year' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'month' => ['required', 'integer', 'min:1', 'max:12'],
-        ]);
-
+    public function get_monthly_success_records(MonthSuccessRecordRequest $request) {
         $records = $this->DailyRecordGoalService->get_monthly_success_records(
             $request->user()->id,
-            (int) $fields['year'],
-            (int) $fields['month']
+            $request->year(),
+            $request->month()
         );
 
-        return ApiResource::ok(DailyRecordResource::collection($records), '월별 성공 기록 조회');
+        return ApiResource::ok(MonthSuccessRecordResource::collection($records), '월별 성공 기록 조회');
     }
 
 }

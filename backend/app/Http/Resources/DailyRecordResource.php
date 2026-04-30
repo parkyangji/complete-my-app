@@ -15,12 +15,10 @@ class DailyRecordResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
             'selected_condition_type' => $this->selected_condition_type,
             'is_success' => $this->is_success,
             'memo' => $this->memo,
-            'record_date' => $this->record_date?->toDateString(),
-            'daily_record_goals' => DailyRecordGoalResource::collection($this->whenLoaded('dailyRecordGoals')),
+            'record_date' => $this->record_date,
         ];
     }
 }
