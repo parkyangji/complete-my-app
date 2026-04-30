@@ -16,6 +16,7 @@
     "@fortawesome/react-fontawesome": "^3.2.0",
     "nanoid": "^5.1.7",
     "react": "^19.2.0",
+    "react-day-picker": "^9.14.0",
     "react-dom": "^19.2.0",
     "react-router": "^7.10.1",
     "react-spinners": "^0.17.0",

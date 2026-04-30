@@ -8,6 +8,7 @@ use App\Models\DailyRecord;
 use App\Models\DailyRecordGoal;
 use App\Models\UserGoal;
 use App\Support\Helper;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -183,5 +184,19 @@ class DailyRecordGoalService {
       ];
     });
     return $result;
+  }
+
+  public function get_monthly_success_records(int $user_id, int $year, int $month) {
+    $startDate = CarbonImmutable::create($year, $month, 1)->startOfMonth();
+    $endDate = $startDate->endOfMonth();
+
+    return DailyRecord::query()
+      ->with('dailyRecordGoals')
+      ->where('user_id', $user_id)
+      ->where('is_success', true)
+      ->where('record_status', RecordStatusType::CLOSED->value)
+      ->whereBetween('record_date', [$startDate->toDateString(), $endDate->toDateString()])
+      ->orderBy('record_date')
+      ->get();
   }
 }

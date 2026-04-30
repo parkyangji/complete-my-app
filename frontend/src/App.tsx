@@ -6,6 +6,7 @@ import LoadingSpinner from "./components/LoadingSpinner"
 import Register from "./pages/Register"
 import GoalSetup from "./pages/GoalSetup"
 import MyPage from "./pages/MyPage"
+import Record from "./pages/Record"
 
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
         {/* 네비게이션이 있는 페이지들 */}
         <Route path="/" element={<Layout isNavVisible={true} />}>
           <Route index element={<Home />}/>
+          <Route path="record" element={<Record />} />
           <Route path="mypage" element={<MyPage />} />
         </Route>
         {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}

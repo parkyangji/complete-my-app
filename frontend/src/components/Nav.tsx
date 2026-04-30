@@ -48,14 +48,14 @@ function Nav() {
           </Link>
 
           {/* 기록 내역 */}
-          <button
-            type='button'
-            onClick={handleProtectedMove}
+          <Link
+            to='/record'
+            onClick={(e) => handleProtectedMove(e)}
             className='flex flex-col items-center gap-2 text-[#A1A1A1]'
           >
             <FontAwesomeIcon icon={faSquareCheck} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>기록 내역</span>
-          </button>
+          </Link>
 
           {/* 내 정보 */}
           <Link

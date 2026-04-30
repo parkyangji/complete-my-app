@@ -8,6 +8,7 @@ use App\Http\Resources\UserGoalResource;
 use App\Http\Requests\SetDailyGoalRecordRequest;
 use App\Http\Resources\ApiResource;
 use App\Http\Resources\DailyRecordGoalResource;
+use App\Http\Resources\DailyRecordResource;
 use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
 use App\Support\Helper;
@@ -61,6 +62,21 @@ class DailyRecordGoalController
         $allData = $this->DailyRecordGoalService->get_daily_goals($user_id, $today);
 
         return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '다 가죠옴');
+    }
+
+    public function get_monthly_success_records(Request $request) {
+        $fields = $request->validate([
+            'year' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'month' => ['required', 'integer', 'min:1', 'max:12'],
+        ]);
+
+        $records = $this->DailyRecordGoalService->get_monthly_success_records(
+            $request->user()->id,
+            (int) $fields['year'],
+            (int) $fields['month']
+        );
+
+        return ApiResource::ok(DailyRecordResource::collection($records), '월별 성공 기록 조회');
     }
 
 }
