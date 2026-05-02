@@ -70,9 +70,9 @@ export interface UserGoal extends UserGoalRequest {
 
 export interface DailyRecord {
   selected_condition_type : GoalLevel,
-  is_sucess : boolean,
+  is_success : boolean,
   memo : string,
-  record_date : Date
+  record_date : string,
 }
 
 export interface DailyRecordGoal {
@@ -92,4 +92,9 @@ export interface DailyGoalsSummaryResponse {
   is_success : boolean,
   daily_record_goals : DailyRecordGoal[],
   user_goals : UserGoal[]
+}
+
+export interface MonthlySuccessRecordRequest {
+  year : number,
+  month : number,
 }

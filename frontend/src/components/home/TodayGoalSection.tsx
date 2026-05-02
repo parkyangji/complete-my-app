@@ -9,9 +9,9 @@ function TodayGoalSection() {
   const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   return (
-    <section className="rounded-[15px] bg-white px-5 py-5">
+    <section className="rounded-card bg-white px-5 py-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[1.3rem] font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
+        <h2 className="text-title font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
           오늘의 목표
         </h2>
         {/* 서브 버튼 */}
@@ -22,7 +22,7 @@ function TodayGoalSection() {
                 type="button"
                 disabled={isSuccess}
                 className={`rounded-[10px] px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] ${
-                  isSuccess ? "bg-[#f1f1f1] text-[#a9a9a9]" : "bg-[#dfe8ff] text-[#1d62f0]"
+                  isSuccess ? "bg-[#f1f1f1] text-[#a9a9a9]" : "bg-sub-brand text-brand"
                 }`}
               >
                 조기 마감하기
@@ -34,7 +34,7 @@ function TodayGoalSection() {
               ) : (
                 <Link
                   to="/setup"
-                  className="rounded-[10px] bg-[#dfe8ff] px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-[#1d62f0]"
+                  className="rounded-[10px] bg-sub-brand px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-brand"
                 >
                   목표 재설정
                 </Link>

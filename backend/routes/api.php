@@ -24,6 +24,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store']);
     Route::post('/set_daily_condition', [DailyRecordGoalController::class, 'set_daily_condition']);
     Route::get('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals']);
+    Route::get('/monthly_success_records', [DailyRecordGoalController::class, 'get_monthly_success_records']);
     Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record']);
 });
 

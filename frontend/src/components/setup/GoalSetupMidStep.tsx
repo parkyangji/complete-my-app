@@ -4,8 +4,8 @@ function GoalSetupMidStep() {
   return (
     <>
       <section className="space-y-8 pt-12 text-[#080808]">
-        <h1 className="text-[1.3rem] font-bold leading-[1.35] tracking-[-0.03em]">
-          <span className="text-[#2164F3]">MID</span>는 평범한 날입니다.
+        <h1 className="text-title font-bold leading-[1.35] tracking-[-0.03em]">
+          <span className="text-brand">MID</span>는 평범한 날입니다.
         </h1>
 
         <p className="text-[18px] leading-[1.65] tracking-[-0.03em] text-[#111111]">

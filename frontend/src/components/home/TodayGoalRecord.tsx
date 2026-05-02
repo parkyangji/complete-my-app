@@ -38,7 +38,7 @@ function TodayGoalRecord() {
     <div className="relative mt-5 pb-1">
       {isCompleted && (
         <>
-          <p className="text-[0.875rem] font-bold leading-normal text-[#1d62f0]">
+          <p className="text-[0.875rem] font-bold leading-normal text-brand">
             오늘의 목표를 모두 완료했어요!
           </p>
         </>
@@ -66,7 +66,7 @@ function TodayGoalRecord() {
                 ✓
               </span>
               <span
-                className={`text-[0.95rem] font-semibold leading-normal tracking-[-0.02em] ${
+                className={`text-body font-semibold leading-normal tracking-[-0.02em] ${
                   isSuccess ? "text-[#cdcdcd] line-through" : "text-[#080808]"
                 }`}
               >

@@ -24,3 +24,20 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@theme {
+  /* text-brand, bg-brand, border-brand, fill-brand, stroke-brand, accent-brand */
+  --color-brand: #1d62f0;
+  --color-sub-brand: #E4EDFF;
+  --color-grey-bg: #F5F5F5;
+  --color-grey: #A1A1A1;
+  --color-warning: #E56660;
+
+  /* text-이름 */
+  --text-body: 0.95rem;
+  --text-title: 1.3rem;
+  --text-description: 0.85rem;
+
+  /* rounded-이름 */
+  --radius-card: 15px;
+}

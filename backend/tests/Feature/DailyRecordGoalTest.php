@@ -22,6 +22,7 @@ class DailyRecordGoalTest extends TestCase
         $this->postJson('/api/user_goals_store', [])->assertStatus(401);
         $this->postJson('/api/set_daily_condition', ['condition_type' => GoalConditionType::LOW->value])->assertStatus(401);
         $this->getJson('/api/get_daily_goals')->assertStatus(401);
+        $this->getJson('/api/monthly_success_records?year=2026&month=4')->assertStatus(401);
         $this->postJson('/api/set_daily_goal_record', [
             'condition_type' => GoalConditionType::LOW->value,
             'goal_title' => '물 마시기',
@@ -168,5 +169,50 @@ class DailyRecordGoalTest extends TestCase
                 $record->dailyRecordGoals->count()
             );
         }
+    }
+
+    public function test_monthly_success_records_endpoint_returns_only_success_records_for_requested_month(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user, 'web');
+
+        $userGoal = UserGoal::query()->create([
+            'user_id' => $user->id,
+            'condition_type' => GoalConditionType::LOW,
+            'goal_title' => '물 마시기',
+            'is_active' => true,
+        ]);
+
+        $cases = [
+            ['record_date' => '2026-04-02', 'is_success' => true],
+            ['record_date' => '2026-04-03', 'is_success' => false],
+            ['record_date' => '2026-05-02', 'is_success' => true],
+        ];
+
+        foreach ($cases as $case) {
+            $dailyRecord = DailyRecord::query()->create([
+                'user_id' => $user->id,
+                'selected_condition_type' => GoalConditionType::LOW,
+                'is_success' => $case['is_success'],
+                'record_date' => $case['record_date'],
+                'record_status' => RecordStatusType::CLOSED,
+                'ended_at' => CarbonImmutable::parse($case['record_date'])->endOfDay(),
+                'day_ends_at' => CarbonImmutable::parse($case['record_date'])->endOfDay(),
+            ]);
+
+            DailyRecordGoal::query()->create([
+                'daily_record_id' => $dailyRecord->id,
+                'user_goal_id' => $userGoal->id,
+                'goal_title_snapshot' => $userGoal->goal_title,
+                'condition_type_snapshot' => $userGoal->condition_type,
+            ]);
+        }
+
+        $this->getJson('/api/monthly_success_records?year=2026&month=4')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.content')
+            ->assertJsonPath('data.content.0.record_date', '2026-04-02')
+            ->assertJsonPath('data.content.0.is_success', true)
+            ->assertJsonMissingPath('data.content.0.daily_record_goals');
     }
 }

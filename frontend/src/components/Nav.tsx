@@ -32,7 +32,7 @@ function Nav() {
       <nav className='shrink-0 border-t border-[#d9d9d9] bg-white py-3'>
         <div className='grid grid-cols-4 gap-3 align-items-center'>
           {/* 홈으로 */}
-          <Link to='/' className='flex flex-col items-center gap-2 text-[#1d62f0]'>
+          <Link to='/' className='flex flex-col items-center gap-2 text-brand'>
             <FontAwesomeIcon icon={faHouse} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>홈</span>
           </Link>
@@ -41,27 +41,27 @@ function Nav() {
           <Link
             to='/setup'
             onClick={(e) => handleProtectedMove(e)}
-            className='flex flex-col items-center gap-2 text-[#A1A1A1]'
+            className='flex flex-col items-center gap-2 text-grey'
           >
             <FontAwesomeIcon icon={faFlag} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>목표 설정</span>
           </Link>
 
           {/* 기록 내역 */}
-          <button
-            type='button'
-            onClick={handleProtectedMove}
-            className='flex flex-col items-center gap-2 text-[#A1A1A1]'
+          <Link
+            to='/record'
+            onClick={(e) => handleProtectedMove(e)}
+            className='flex flex-col items-center gap-2 text-grey'
           >
             <FontAwesomeIcon icon={faSquareCheck} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>기록 내역</span>
-          </button>
+          </Link>
 
           {/* 내 정보 */}
           <Link
             to='/mypage'
             onClick={(e) => handleProtectedMove(e)}
-            className='flex flex-col items-center gap-2 text-[#A1A1A1]'
+            className='flex flex-col items-center gap-2 text-grey'
           >
             <FontAwesomeIcon icon={faCircleUser} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>내 정보</span>

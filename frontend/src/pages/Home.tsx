@@ -13,7 +13,7 @@ function Home() {
         {isLoggedIn ?
           <HomeUser /> : <HomeGuest />}
       </div>
-      <div className="flex-1 bg-[#f6f6f4] px-5 pb-5 pt-5">
+      <div className="flex-1 bg-grey-bg px-5 pb-5 pt-5">
         {isLoggedIn ?
           <TodayRecord /> : <TodayGoalSection />}
       </div>

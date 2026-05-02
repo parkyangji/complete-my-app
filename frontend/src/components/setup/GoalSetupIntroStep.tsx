@@ -2,7 +2,7 @@
 function GoalSetupIntroStep() {
   return (<>
       <section className="space-y-8 pt-12 text-[#080808]">
-        <h1 className="text-[1.3rem] font-bold leading-[1.35] tracking-[-0.03em]">
+        <h1 className="text-title font-bold leading-[1.35] tracking-[-0.03em]">
           이 앱은 이렇게 작동합니다.
         </h1>
 
