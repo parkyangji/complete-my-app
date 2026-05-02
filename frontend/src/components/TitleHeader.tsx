@@ -41,7 +41,7 @@ function TitleHeader({
         {title}
       </h1>
       {description && (
-        <p className="mt-2 text-[0.95rem] font-medium leading-normal text-[#b1b1b1]">
+        <p className="mt-2 text-body font-medium leading-normal text-[#b1b1b1]">
           {description}
         </p>
       )}

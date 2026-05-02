@@ -15,19 +15,19 @@ function HasTodayCondition() {
       <div className="py-3 grid grid-cols-3 items-center text-center">
         <div className="border-r border-[#dfdfdf] px-2">
           <p className="text-[0.875rem] text-[#080808]">오늘의 컨디션</p>
-          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+          <p className="mt-2 text-title font-bold leading-none tracking-[-0.04em] text-[#080808]">
             {selectedTodayCondition?.toUpperCase()}
           </p>
         </div>
         <div className="border-r border-[#dfdfdf] px-2">
           <p className="text-[0.875rem] text-[#080808]">오늘의 목표</p>
-          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+          <p className="mt-2 text-title font-bold leading-none tracking-[-0.04em] text-[#080808]">
             {successGoalsCount}/{todayGoalsCount}
           </p>
         </div>
         <div className="px-2">
           <p className="text-[0.875rem] text-[#080808]">연속 기록</p>
-          <p className="mt-2 text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-[#080808]">
+          <p className="mt-2 text-title font-bold leading-none tracking-[-0.04em] text-[#080808]">
             {streakCount}
           </p>
         </div>
@@ -40,7 +40,7 @@ function HasTodayCondition() {
             style={{ width: `${successPercentage}%` }}
           />
         </div>
-        <span className="text-[0.95rem] font-bold text-[#080808]">{successPercentage}%</span>
+        <span className="text-body font-bold text-[#080808]">{successPercentage}%</span>
       </div>
     </>
   )

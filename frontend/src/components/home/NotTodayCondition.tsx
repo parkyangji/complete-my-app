@@ -32,10 +32,10 @@ function NotTodayCondition() {
 
   return (
     <div>
-      <p className="text-[0.85rem] font-bold leading-normal text-[#1d62f0]">
+      <p className="text-description font-bold leading-normal text-brand">
         오늘의 컨디션을 선택해주세요!
       </p>
-      <p className="mt-2 text-[0.85rem] leading-normal text-[#b1b1b1]">
+      <p className="mt-2 text-description leading-normal text-[#b1b1b1]">
         하루 목표를 달성하면 보람찬 하루를 보낼 수 있어요.
       </p>
 
@@ -46,7 +46,7 @@ function NotTodayCondition() {
             type="button"
             onClick={conditionClick}
             data-condition={level}
-            className="flex py-2.5 w-full items-center justify-center rounded-[10px] bg-[#dfe8ff] text-[1.3rem] font-bold tracking-[-0.03em] text-[#1d62f0]"
+            className="flex py-2.5 w-full items-center justify-center rounded-[10px] bg-sub-brand text-title font-bold tracking-[-0.03em] text-brand"
           >
             {level.toUpperCase()}
           </button>

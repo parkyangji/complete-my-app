@@ -4,10 +4,10 @@ function HomeUser() {
   const loginUser = useLoginStore((state) => state.user);
   return (
     <>
-      <h1 className="text-[1.3rem] font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
+      <h1 className="text-title font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
         안녕하세요, {loginUser?.user.nickname ?? "000"}님
       </h1>
-      <p className="mt-2 text-[0.95rem] font-medium leading-normal text-[#b1b1b1]">
+      <p className="mt-2 text-body font-medium leading-normal text-[#b1b1b1]">
         완벽한 하루를 만들어봐요!
       </p>
     </>
