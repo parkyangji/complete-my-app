@@ -22,7 +22,8 @@ class UserResource extends JsonResource
             // 'email' => $this->email,
             'username' => $this->username,
             'nickname' => $this->nickname,
-            'phone' => $this->phone
+            'phone' => $this->phone,
+            'created_at' => $this->created_at?->toDateString(),
         ];
     }
 }

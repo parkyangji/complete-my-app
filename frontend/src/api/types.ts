@@ -27,9 +27,13 @@ export interface CreateOptionsConfig {
 };
 
 export interface RegisterRequest extends LoginRequest{
-  name : string
+  username : string
   nickname : string
-  phone : string
+  phone : string,
+}
+
+export interface UserResponse extends RegisterRequest {
+  created_at : string,
 }
 
 export interface LoginRequest {
@@ -39,7 +43,7 @@ export interface LoginRequest {
 
 export interface LoginDataResponse {
   // token: string;
-  user: RegisterRequest;
+  user: UserResponse;
 }
 
 export interface ConditionRequest {

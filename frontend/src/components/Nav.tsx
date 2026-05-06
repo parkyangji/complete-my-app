@@ -5,22 +5,9 @@ import { faCircleUser, faSquareCheck } from '@fortawesome/free-regular-svg-icons
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 import useRequireLogin from '../hooks/useRequireLogin';
-// import { LogOutAPI } from '../api/api';
-// import { useAPIRequest } from '../hooks/useAPIRequest';
 
 function Nav() {
   const requireLogin = useRequireLogin();
-  // const setLogout = useLoginStore((state) => state.setLogout);
-  // const { request: logout } = useAPIRequest<void>(() => LogOutAPI());
-  // async function logOutFn(e : React.MouseEvent<HTMLButtonElement>) {
-  //   e.preventDefault();
-  //   const response = await logout();
-  //   if (response.success) {
-  //     // localStorage.removeItem('token');
-  //     setLogout();
-  //   }
-  // }
-
   const handleProtectedMove = (e: MouseEvent<HTMLElement>) => {
     if (requireLogin()) {
       return;

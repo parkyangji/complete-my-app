@@ -57,7 +57,8 @@ function SuccessRecordCalendar() {
   useEffect(() => {
     const loadRecords = async () => {
       const result = await getMonthlySuccessRecords(getMonthRequest(currentMonth));
-
+      console.log("월별 성공 기록:", result);
+      
       if (result.success && result.content) {
         setRecords(result.content);
       }
@@ -99,23 +100,26 @@ function SuccessRecordCalendar() {
         components={components}
         className="record-calendar"
         classNames={{
-          month_caption: "mb-4 flex items-center justify-center",
-          caption_label: "text-[1.05rem] font-bold text-[#7B5CD6]",
-          nav: "absolute left-4 right-4 top-4 flex items-center justify-between",
-          button_previous: "flex h-8 w-8 items-center justify-center rounded-full text-[#7B5CD6] hover:bg-[#F1EDFF]",
-          button_next: "flex h-8 w-8 items-center justify-center rounded-full text-[#7B5CD6] hover:bg-[#F1EDFF]",
+          month_caption: "mb-5 flex items-center justify-center",
+          caption_label: "text-[1.05rem] font-bold text-brand",
+          
+          nav: "absolute left-4 right-4 flex items-center justify-between",
+          button_previous: "flex items-center justify-center rounded-full text-brand hover:bg-[#F1EDFF]",
+          button_next: "flex items-center justify-center rounded-full text-brand hover:bg-[#F1EDFF]",
+
           weekdays: "grid grid-cols-7 border-b border-[#f0f0f0] pb-2 text-center",
           weekday: "text-[0.75rem] font-bold text-[#9A9A9A]",
           week: "grid grid-cols-7",
-          day: "min-h-14 p-1 text-center text-[#5E5E5E]",
+
+          day: "p-1 text-center text-[#5E5E5E]",
           outside: "text-[#D0D0D0]",
-          today: "text-[#7B5CD6]",
+          today: "text-brand",
           selected: "text-[#080808]",
         }}
       />
-      <div className="mt-4 flex items-center justify-between rounded-md bg-[#F6F3FF] px-4 py-3">
-        <span className="text-[0.8rem] font-semibold text-[#6E5CA8]">이번 달 성공한 날</span>
-        <strong className="text-[1rem] text-[#7B5CD6]">{records.length}일</strong>
+      <div className="mt-4 flex items-center justify-between rounded-md bg-sub-brand px-4 py-3">
+        <span className="text-[0.8rem] font-semibold text-brand">이번 달 성공한 날</span>
+        <strong className="text-[1rem] text-brand">{records.length}일</strong>
       </div>
     </div>
   );

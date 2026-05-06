@@ -1,6 +1,7 @@
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ReactNode } from "react";
+import Card from "../ui/Card";
 
 interface MyPageCardProps {
   title: string;
@@ -10,7 +11,7 @@ interface MyPageCardProps {
 
 function MyPageCard({ title, children, isReady = true }: MyPageCardProps) {
   return (
-    <section className="rounded-card bg-white px-5 py-5">
+    <Card>
       <div className="flex items-center justify-between gap-4">
         <h2 className="min-w-0 text-title font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
           {title}
@@ -29,7 +30,7 @@ function MyPageCard({ title, children, isReady = true }: MyPageCardProps) {
         </div>
       </div>
       {children}
-    </section>
+    </Card>
   );
 }
 

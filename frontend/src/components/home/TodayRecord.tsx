@@ -17,6 +17,7 @@ function TodayRecord() {
 
   useEffect(()=>{
     const loadData = async () => {
+      // TODO : 2026.05.01 추후 radish로 캐싱된 데이터가 있다면 API 호출을 하지 않고 캐싱된 데이터를 사용하도록 변경
       const result = await get_daily_goals();
       console.log(result)
       if (!result.content) return;

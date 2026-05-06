@@ -3,13 +3,14 @@ import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 import HasTodayCondition from "./HasTodayCondition";
 import NotTodayCondition from "./NotTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
+import Card from "../ui/Card";
 
 function TodayGoalSection() {
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
   const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   return (
-    <section className="rounded-card bg-white px-5 py-5">
+    <Card>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-title font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
           오늘의 목표
@@ -54,7 +55,7 @@ function TodayGoalSection() {
           <NotTodayCondition />
         )}
       </div>
-    </section>
+    </Card>
   );
 }
 

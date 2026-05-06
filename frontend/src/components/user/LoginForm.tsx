@@ -22,13 +22,13 @@ function LoginForm() {
     console.log("login form - ", data);
     const response = await login(data);
     console.log("login response - ", response);
-    if (response.success) {
+    if (response.success && response.content) {
       // const token = response.content?.token;
       // if (token) {
       //   // 로그인 성공 시 반드시 토큰을 브라우저에 저장해야 위 createOptions가 토큰을 찾아낼 수 있습니다.
       //   localStorage.setItem('token', token); 
       // }
-      setLogin(response.content as LoginDataResponse);
+      setLogin(response.content);
       /// replace: true를 설정하면 뒤로가기를 했을 때 로그인 페이지가 다시 나오지 않습니다.
       navigate("/", { replace: true });
     }
