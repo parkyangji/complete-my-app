@@ -46,7 +46,7 @@ function NotTodayCondition() {
             type="button"
             onClick={conditionClick}
             data-condition={level}
-            className="flex py-2.5 w-full items-center justify-center rounded-[10px] bg-sub-brand text-title font-bold tracking-[-0.03em] text-brand"
+            className="app-btn flex w-full items-center justify-center py-2.5 text-title"
           >
             {level.toUpperCase()}
           </button>

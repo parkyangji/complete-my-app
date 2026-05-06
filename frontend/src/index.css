@@ -41,3 +41,21 @@ body {
   /* rounded-이름 */
   --radius-card: 15px;
 }
+
+@layer components {
+  .app-card-ui {
+    @apply rounded-card bg-white px-5 py-5;
+  }
+
+  .app-btn {
+    @apply rounded-[10px] bg-sub-brand px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-brand;
+  }
+
+  .app-btn-outline {
+    @apply rounded-[10px] border border-brand px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-brand;
+  }
+
+  .app-btn-disabled {
+    @apply rounded-[10px] bg-[#f1f1f1] px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-[#a9a9a9];
+  }
+}
