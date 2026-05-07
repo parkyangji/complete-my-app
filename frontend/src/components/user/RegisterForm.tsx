@@ -2,13 +2,58 @@ import { register_api } from "../../api/api";
 import type { LoginDataResponse, RegisterRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 
+const registerFields = [
+  {
+    id: "username",
+    name: "username",
+    label: "아이디",
+    type: "text",
+    autoComplete: "username",
+    hasAction: true,
+  },
+  {
+    id: "nickname",
+    name: "nickname",
+    label: "닉네임",
+    type: "text",
+    autoComplete: "nickname",
+  },
+  {
+    id: "password",
+    name: "password",
+    label: "비밀번호",
+    type: "password",
+    autoComplete: "new-password",
+  },
+  {
+    id: "password-check",
+    name: "password-check",
+    label: "비밀번호 확인",
+    type: "password",
+    autoComplete: "new-password",
+  },
+  {
+    id: "phone",
+    name: "phone",
+    label: "휴대폰 번호",
+    type: "tel",
+    autoComplete: "tel",
+  },
+]
+
 function RegisterForm() {
   const { request: register } = useAPIRequest<LoginDataResponse, RegisterRequest>(
     (params) => register_api(params)
   );
 
   async function formAction(formData : FormData){
-    const data: RegisterRequest = Object.fromEntries(formData) as unknown as RegisterRequest;
+    const rawData = Object.fromEntries(formData);
+    const data: RegisterRequest = {
+      username: String(rawData.username ?? ""),
+      nickname: String(rawData.nickname ?? ""),
+      password: String(rawData.password ?? ""),
+      phone: String(rawData.phone ?? ""),
+    };
     console.log("register form - ", data);
 
     // TODO : 클라이언트 비밀번호 확인 비교 코드 필요
@@ -21,52 +66,35 @@ function RegisterForm() {
   }
 
   return (
-    <form action={formAction} id="register" className="self-stretch inline-flex flex-col justify-center items-center gap-7 overflow-hidden">
-      {/* <div>
-        <label>
-          아이디 
-          <input type="username" name="username" id="username" autoComplete="username"/>
-        </label>
-      </div>
-      <div>
-        <label>
-          비밀번호 
-          <input type="password" name="password" id="password" autoComplete="current-password"/>
-        </label>
-      </div> */}
-        <div className="self-stretch relative flex flex-col justify-start items-start gap-2.5">
-          <div className="self-stretch justify-start text-stone-500 text-base font-normal font-['Inter'] leading-4">아이디</div>
-          <div className="self-stretch h-14 bg-white inline-flex justify-start items-start gap-2.5">
-            <input type="text" name="username" id="username" autoComplete="username" className="flex-1 self-stretch relative rounded-[10px] border border-stone-500" />
-            <div className="w-24 self-stretch relative bg-black rounded-[10px] overflow-hidden">
-              <div className="left-[13px] top-[14px] absolute justify-start text-white text-xl font-semibold font-['Inter'] leading-8">중복확인</div>
-            </div>
+    <form action={formAction} id="register" className="flex w-full flex-col gap-5">
+      <h1 className="mb-4 text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[#080808]">
+        회원 가입
+      </h1>
+      {registerFields.map((field) => (
+        <div key={field.id} className="flex flex-col gap-2">
+          <label htmlFor={field.id} className="text-[1.125rem] font-bold leading-7 text-[#080808]">
+            {field.label} <span className="text-[#ff1d1d]">*</span>
+          </label>
+          <div className="flex h-[3.75rem] gap-2.5">
+            <input
+              id={field.id}
+              type={field.type}
+              name={field.name}
+              required
+              autoComplete={field.autoComplete}
+              className="min-w-0 flex-1 rounded-[10px] border border-[#6c6c6c] bg-white px-4 text-[1rem] font-medium text-[#080808] outline-0 transition focus:border-black"
+            />
+            {field.hasAction && (
+              <button
+                type="button"
+                className="w-[6.25rem] shrink-0 rounded-[10px] bg-black text-[1.125rem] font-bold leading-7 text-white"
+              >
+                중복확인
+              </button>
+            )}
           </div>
-          <div className="w-3.5 h-2.5 left-[45px] top-0 absolute justify-start text-red-600 text-base font-normal font-['Inter'] leading-4">*</div>
         </div>
-        <div className="self-stretch relative flex flex-col justify-start items-start gap-2.5">
-          <div className="self-stretch justify-start text-stone-500 text-base font-normal font-['Inter'] leading-4">닉네임</div>
-          <input type="text" name="nickname" id="nickname" className="self-stretch h-14 relative bg-white rounded-[10px] border border-stone-500" />
-          <div className="w-3.5 h-2.5 left-[49px] top-0 absolute justify-start text-red-600 text-base font-normal font-['Inter'] leading-4">*</div>
-        </div>
-        <div className="self-stretch relative flex flex-col justify-start items-start gap-2.5">
-          <div className="self-stretch justify-start text-stone-500 text-base font-normal font-['Inter'] leading-4">비밀번호</div>
-          <input type="password" name="password" id="password" className="self-stretch h-14 relative bg-white rounded-[10px] border border-stone-500" />
-          <div className="w-3.5 h-2.5 left-[63px] top-0 absolute justify-start text-red-600 text-base font-normal font-['Inter'] leading-4">*</div>
-        </div>
-        <div className="self-stretch relative flex flex-col justify-start items-start gap-2.5">
-          <div className="self-stretch justify-start text-stone-500 text-base font-normal font-['Inter'] leading-4">비밀번호 확인</div>
-          <input type="password" name="password-check" id="password-check" className="self-stretch h-14 relative bg-white rounded-[10px] border border-stone-500" />
-          <div className="w-3.5 h-2.5 left-[93px] top-0 absolute justify-start text-red-600 text-base font-normal font-['Inter'] leading-4">*</div>
-        </div>
-        <div className="self-stretch relative flex flex-col justify-start items-start gap-2.5">
-          <div className="self-stretch justify-start text-stone-500 text-base font-normal font-['Inter'] leading-4">휴대폰 번호</div>
-          <input type="text" name="phone" id="phone" className="self-stretch h-14 relative bg-white rounded-[10px] border border-stone-500" />
-          <div className="w-3.5 h-2.5 left-[79px] top-0 absolute justify-start text-red-600 text-base font-normal font-['Inter'] leading-4">*</div>
-        </div>
-      <button className="self-stretch px-36 py-5 bg-black rounded-[10px] inline-flex flex-col justify-center items-center gap-2.5 overflow-hidden">
-        <div className="justify-start text-white text-xl font-semibold font-['Inter'] leading-8">회원가입</div>
-      </button>
+      ))}
     </form>
   )
 }
