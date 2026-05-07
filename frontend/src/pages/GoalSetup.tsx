@@ -67,7 +67,7 @@ function GoalSetupLayout() {
   }));
 
   return (
-    <div className="mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden">
+    <div className="mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden">
       <Header isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
       <div className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />

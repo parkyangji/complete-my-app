@@ -11,18 +11,25 @@
 }
 
 html {
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
   background-color: #ffffff;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
   background-color: #ffffff;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+  overflow: hidden;
 }
 
 @theme {
@@ -34,9 +41,11 @@ body {
   --color-warning: #E56660;
 
   /* text-이름 */
-  --text-body: 0.95rem;
-  --text-title: 1.3rem;
-  --text-description: 0.85rem;
+  --text-body: 1rem; /* 16px */
+  --text-title: 1.3rem; /* 20px */
+  --text-sub-title: 1.125rem; /* 18px */
+  --text-description: 0.875rem; /* 14px */
+  --text-small: 0.75rem; /* 12px */
 
   /* rounded-이름 */
   --radius-card: 15px;

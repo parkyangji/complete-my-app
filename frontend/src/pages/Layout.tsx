@@ -28,7 +28,7 @@ function Layout({ isNavVisible = true }: LayoutProps) {
   }, []);
 
   return (
-    <div className='mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden'>
+    <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
       <main className='min-h-0 flex-1 overflow-y-auto overscroll-contain overflow-x-hidden'>
         <div className="flex min-h-full flex-col">
           <Outlet/>
