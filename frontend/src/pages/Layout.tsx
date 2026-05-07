@@ -1,5 +1,5 @@
-import { Outlet } from 'react-router'
-import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { connect_cores_test_api, get_csrf_token_api } from '../api/api';
 import { useAPIRequest } from '../hooks/useAPIRequest';
 // import { useLoginStore } from '../store/useUserStore';
@@ -11,10 +11,16 @@ interface LayoutProps {
 }
 
 function Layout({ isNavVisible = true }: LayoutProps) {
+  const location = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
   // const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
   const { request: token } = useAPIRequest<void>(() => get_csrf_token_api());
   const { request: cors } = useAPIRequest<void>(() => connect_cores_test_api());
   // const { runAutoLogin } = useAutoLogin();
+
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [location.pathname]);
 
   useEffect(()=>{
     const loadData = async () => {
@@ -29,7 +35,7 @@ function Layout({ isNavVisible = true }: LayoutProps) {
 
   return (
     <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
-      <main className='min-h-0 flex-1 overflow-y-auto overscroll-contain overflow-x-hidden'>
+      <main ref={mainRef} className='min-h-0 flex-1 overflow-y-auto overscroll-contain overflow-x-hidden'>
         <div className="flex min-h-full flex-col">
           <Outlet/>
         </div>

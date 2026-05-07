@@ -7,7 +7,7 @@ function Register() {
     <>
       <Header />
       <div className="flex-1 px-5 pb-8 pt-7">
-        <div className="mx-auto flex w-full max-w-[22.5rem] flex-col">
+        <div className="mx-auto flex w-full flex-col">
           <RegisterForm />
           <RegisterServiceAgree />
         </div>

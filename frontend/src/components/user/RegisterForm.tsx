@@ -1,6 +1,7 @@
 import { register_api } from "../../api/api";
 import type { LoginDataResponse, RegisterRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
+import type { FormEvent } from "react";
 
 const registerFields = [
   {
@@ -46,6 +47,19 @@ function RegisterForm() {
     (params) => register_api(params)
   );
 
+  function validateForm(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const requiredInputs = Array.from(
+      form.querySelectorAll<HTMLInputElement>("input[required]")
+    );
+    const hasEmptyInput = requiredInputs.some((input) => !input.value.trim());
+
+    if (hasEmptyInput) {
+      event.preventDefault();
+      alert("필수 정보를 모두 입력해 주세요.");
+    }
+  }
+
   async function formAction(formData : FormData){
     const rawData = Object.fromEntries(formData);
     const data: RegisterRequest = {
@@ -66,13 +80,13 @@ function RegisterForm() {
   }
 
   return (
-    <form action={formAction} id="register" className="flex w-full flex-col gap-5">
-      <h1 className="mb-4 text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[#080808]">
+    <form action={formAction} id="register" noValidate onSubmit={validateForm} className="flex w-full flex-col gap-5">
+      <h1 className="mb-4 text-title font-bold leading-tight tracking-[-0.01em]">
         회원 가입
       </h1>
       {registerFields.map((field) => (
         <div key={field.id} className="flex flex-col gap-2">
-          <label htmlFor={field.id} className="text-[1.125rem] font-bold leading-7 text-[#080808]">
+          <label htmlFor={field.id} className="text-description font-bold leading-7 text-[#080808]">
             {field.label} <span className="text-[#ff1d1d]">*</span>
           </label>
           <div className="flex h-[3.75rem] gap-2.5">
@@ -87,7 +101,7 @@ function RegisterForm() {
             {field.hasAction && (
               <button
                 type="button"
-                className="w-[6.25rem] shrink-0 rounded-[10px] bg-black text-[1.125rem] font-bold leading-7 text-white"
+                className="w-[6.25rem] shrink-0 rounded-[10px] bg-black font-medium leading-7 text-white"
               >
                 중복확인
               </button>
