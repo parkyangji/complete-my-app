@@ -18,6 +18,7 @@ Route::get('/test-cors', function (Request $request) {
 
 // Laravel에서 세션은 보통 web 미들웨어 그룹에만 붙어 api에서 사용하려면 middleware('web') 적용 필요
 Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
+Route::post('/check_username', [AuthController::class, 'checkUsername']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

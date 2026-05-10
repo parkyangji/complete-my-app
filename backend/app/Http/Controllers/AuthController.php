@@ -34,6 +34,20 @@ class AuthController extends Controller
             // 'token' => $result['token'],
         ]);  
     }
+
+    public function checkUsername(Request $request) {
+        $fields = $request->validate([
+            'username' => 'required|string|max:255',
+        ]);
+
+        $exists = $this->authService->usernameExists($fields['username']);
+
+        return ApiResource::ok([
+            'exists' => $exists,
+            'available' => !$exists,
+        ], $exists ? '이미 사용 중인 아이디입니다.' : '사용 가능한 아이디입니다.');
+    }
+
     public function login(AuthLoginRequest $request){
         $fields = $request->validated();
         $user = $this->authService->login($fields);

@@ -35,6 +35,11 @@ class AuthService
             // 'token' => $token
         ];
     }
+
+    public function usernameExists(string $username): bool
+    {
+        return User::where('username', $username)->exists();
+    }
     
     public function login(array $data): ?User 
     {
