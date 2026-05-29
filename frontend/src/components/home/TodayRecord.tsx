@@ -13,7 +13,7 @@ function TodayRecord() {
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
   const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
 
-  const { request: get_daily_goals } = useAPIRequest<DailyGoalsSummaryResponse, void>(() => get_daily_goals_api());
+  const { request: get_daily_goals } = useAPIRequest<DailyGoalsSummaryResponse, void>(get_daily_goals_api);
 
   useEffect(()=>{
     const loadData = async () => {

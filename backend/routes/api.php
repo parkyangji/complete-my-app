@@ -16,10 +16,13 @@ Route::get('/test-cors', function (Request $request) {
     return ApiResource::ok(null, 'CORS 테스트 성공! Laravel API에서 응답을 받았습니다.');
 });
 
-// Laravel에서 세션은 보통 web 미들웨어 그룹에만 붙어 api에서 사용하려면 middleware('web') 적용 필요
+// Laravel에서 routes/api.php는 기본적으로 이런 식의 stateless API 용도로 설계되어 있지만, Sanctum을 사용하여 세션 기반 인증도 충분히 구현할 수 있습니다.
+// stateless = 서버가 이전 요청을 기억하지 않음, stateful = 서버가 세션 등을 통해 이전 요청 상태를 기억함
+
 Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
-Route::post('/check_username', [AuthController::class, 'checkUsername']);
+Route::post('/check_username', [AuthController::class, 'check_username']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
+
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store']);

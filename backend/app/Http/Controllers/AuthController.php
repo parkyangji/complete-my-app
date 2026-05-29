@@ -35,17 +35,17 @@ class AuthController extends Controller
         ]);  
     }
 
-    public function checkUsername(Request $request) {
+    public function check_username(Request $request) {
         $fields = $request->validate([
             'username' => 'required|string|max:255',
         ]);
 
         $exists = $this->authService->usernameExists($fields['username']);
 
-        return ApiResource::ok([
-            'exists' => $exists,
-            'available' => !$exists,
-        ], $exists ? '이미 사용 중인 아이디입니다.' : '사용 가능한 아이디입니다.');
+        if ($exists) {
+            return ApiResource::fail('이미 사용 중인 아이디입니다.');
+        }
+        return ApiResource::ok(null, '사용 가능한 아이디입니다.');
     }
 
     public function login(AuthLoginRequest $request){

@@ -1,4 +1,4 @@
-import { register_api } from "../../api/api";
+import { check_username_api, register_api } from "../../api/api";
 import type { LoginDataResponse, RegisterRequest } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import type { FormEvent } from "react";
@@ -44,8 +44,12 @@ const registerFields = [
 
 function RegisterForm() {
   const { request: register } = useAPIRequest<LoginDataResponse, RegisterRequest>(
-    (params) => register_api(params)
+    register_api
   );
+  const { request: checkUsername } = useAPIRequest<{ available: boolean }, { username: string }>(
+    check_username_api
+  );
+
 
   function validateForm(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
@@ -57,6 +61,29 @@ function RegisterForm() {
     if (hasEmptyInput) {
       event.preventDefault();
       alert("필수 정보를 모두 입력해 주세요.");
+    }
+  }
+
+  async function handleCheckUsername(event: React.MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+
+    const form = event.currentTarget.closest("form") as HTMLFormElement;
+
+    const username = form.querySelector("input[name='username']") as HTMLInputElement;
+
+    // 특수문자 제거, 최소 글자 등 추가 필요
+
+    const data = username.value;
+    if (!data.trim()) {
+      alert("아이디를 입력해 주세요.");
+      return;
+    }
+
+    try {
+      const result = await checkUsername({ username : data });
+      console.log("username check - ", result);
+    } catch (error) {
+      console.log(error);
     }
   }
 
@@ -81,7 +108,7 @@ function RegisterForm() {
 
   return (
     <form action={formAction} id="register" noValidate onSubmit={validateForm} className="flex w-full flex-col gap-5">
-      <h1 className="mb-4 text-title font-bold leading-tight tracking-[-0.01em]">
+      <h1 className="mb-4 text-sub-title font-bold leading-tight tracking-[-0.01em]">
         회원 가입
       </h1>
       {registerFields.map((field) => (
@@ -96,12 +123,13 @@ function RegisterForm() {
               name={field.name}
               required
               autoComplete={field.autoComplete}
-              className="min-w-0 flex-1 rounded-[10px] border border-[#6c6c6c] bg-white px-4 text-[1rem] font-medium text-[#080808] outline-0 transition focus:border-black"
+              className="min-w-0 flex-1 rounded-[10px] border border-grey focus:border-[#646464] bg-white px-4 text-body font-medium text-[#080808] outline-0 transition"
             />
             {field.hasAction && (
               <button
                 type="button"
                 className="w-[6.25rem] shrink-0 rounded-[10px] bg-black font-medium leading-7 text-white"
+                onClick={handleCheckUsername}
               >
                 중복확인
               </button>

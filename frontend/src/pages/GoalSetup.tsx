@@ -15,7 +15,7 @@ function GoalSetupLayout() {
   const resetGoals = useGoalSetupStore((state) => state.resetGoals);
   const currentGoals = useGoalSetupStore((state) => state.goals);
   const { request: user_goals_store } = useAPIRequest<void, GoalState>(
-    (params) => user_goals_store_api(params)
+    user_goals_store_api
   );
   
   // TODO : 목표 설정이 바뀐다면 기존 목표들 초기화 필요 => 변경 전에 초기화 안내 모달

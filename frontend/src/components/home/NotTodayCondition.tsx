@@ -11,7 +11,7 @@ function NotTodayCondition() {
   const setSelectedTodayCondition = useDailyRecordGoalsStore((state) => state.setSelectedTodayCondition);
 
   const { request: set_daily_condition } = useAPIRequest<UserGoal[], ConditionRequest>(
-    (params) => set_daily_condition_api(params)
+    set_daily_condition_api
   );
 
   const conditionClick = async (e : React.MouseEvent) => {

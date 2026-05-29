@@ -6,8 +6,8 @@ function Register() {
   return (
     <>
       <Header />
-      <div className="flex-1 px-5 pb-8 pt-7">
-        <div className="mx-auto flex w-full flex-col">
+      <div className="flex-1 px-5 pb-8 pt-7  overflow-y-auto">
+        <div className="mx-auto flex w-full flex-col" >
           <RegisterForm />
           <RegisterServiceAgree />
         </div>

@@ -79,6 +79,12 @@ export const login_api = async (params : LoginRequest): Promise<ApiResponse<Logi
   return data.data;
 };
 
+export const check_username_api = async (params : { username: string }): Promise<ApiResponse<{ available: boolean }>> => {
+  const response : Response = await http.post(`${API_PATH}/check_username`, { data : params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<{ available: boolean }> = await response.json();
+  return data.data;
+};
+
 export const register_api = async (params : RegisterRequest): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.post(`${API_PATH}/register`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();

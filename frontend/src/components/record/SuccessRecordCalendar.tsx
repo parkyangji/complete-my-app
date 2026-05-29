@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DayPicker, type DayButtonProps } from "react-day-picker";
 import { ko } from "react-day-picker/locale";
 import "react-day-picker/style.css";
@@ -46,12 +46,9 @@ function SuccessDayButton({ successRecordMap, ...props }: SuccessDayButtonProps)
 function SuccessRecordCalendar() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date());
   const [records, setRecords] = useState<DailyRecord[]>([]);
-  const getMonthlySuccessRecordsApi = useCallback((params: MonthlySuccessRecordRequest) => {
-    return get_monthly_success_records_api(params);
-  }, []);
 
   const { request: getMonthlySuccessRecords } = useAPIRequest<DailyRecord[], MonthlySuccessRecordRequest>(
-    getMonthlySuccessRecordsApi
+    get_monthly_success_records_api
   );
 
   useEffect(() => {

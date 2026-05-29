@@ -5,6 +5,7 @@ import TitleHeader from "../components/TitleHeader"
 import MyPageCard from "../components/user/MyPageCard"
 import UserProfileSummary from "../components/user/UserProfileSummary"
 import { useAPIRequest } from "../hooks/useAPIRequest";
+import { resetUserSessionStores } from "../store/resetUserSessionStores";
 import { useLoginStore } from "../store/useUserStore"
 
 function MyPage() {
@@ -13,15 +14,14 @@ function MyPage() {
   const nickname = loginUser?.user.nickname ?? "";
   const joinedAt = loginUser?.user.created_at ?? "";
 
-  const setLogout = useLoginStore((state) => state.setLogout);
-  const { request: logout } = useAPIRequest<void>(() => LogOutAPI());
+  const { request: logout } = useAPIRequest<void>(LogOutAPI);
 
   async function logOutFn(e : React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     const response = await logout();
     if (response.success) {
       // localStorage.removeItem('token');
-      setLogout();
+      resetUserSessionStores();
       navigate('/');
     }
   }

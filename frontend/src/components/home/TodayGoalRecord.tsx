@@ -9,7 +9,7 @@ function TodayGoalRecord() {
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
 
   const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
-    (param) => set_daily_goal_record_api(param)
+    set_daily_goal_record_api
   ); 
 
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);

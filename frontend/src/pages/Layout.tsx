@@ -14,8 +14,8 @@ function Layout({ isNavVisible = true }: LayoutProps) {
   const location = useLocation();
   const mainRef = useRef<HTMLElement | null>(null);
   // const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
-  const { request: token } = useAPIRequest<void>(() => get_csrf_token_api());
-  const { request: cors } = useAPIRequest<void>(() => connect_cores_test_api());
+  const { request: token } = useAPIRequest<void>(get_csrf_token_api);
+  const { request: cors } = useAPIRequest<void>(connect_cores_test_api);
   // const { runAutoLogin } = useAutoLogin();
 
   useLayoutEffect(() => {
@@ -35,7 +35,7 @@ function Layout({ isNavVisible = true }: LayoutProps) {
 
   return (
     <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
-      <main ref={mainRef} className='min-h-0 flex-1 overflow-y-auto overscroll-contain overflow-x-hidden'>
+      <main ref={mainRef} className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
         <div className="flex min-h-full flex-col">
           <Outlet/>
         </div>
