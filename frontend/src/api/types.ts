@@ -30,6 +30,7 @@ export interface RegisterRequest extends LoginRequest{
   username : string
   nickname : string
   phone : string,
+  passwordCheck: string;
 }
 
 export interface UserResponse extends RegisterRequest {

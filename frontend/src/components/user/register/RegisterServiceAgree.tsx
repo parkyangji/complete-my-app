@@ -1,5 +1,5 @@
 import { useState } from "react";
-import InputCheckbox from "../common/InputCheckbox";
+import InputCheckbox from "../../common/InputCheckbox";
 
 const agreementItems = {
   'service-agreement' : "[필수] 서비스 이용약관 동의",

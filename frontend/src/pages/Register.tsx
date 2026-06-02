@@ -1,6 +1,6 @@
 import Header from "../components/Header"
-import RegisterForm from "../components/user/RegisterForm"
-import RegisterServiceAgree from "../components/user/RegisterServiceAgree"
+import RegisterForm from "../components/user/register/RegisterForm"
+import RegisterServiceAgree from "../components/user/register/RegisterServiceAgree"
 
 function Register() {
   return (

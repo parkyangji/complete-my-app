@@ -39,6 +39,7 @@ body {
   --color-grey-bg: #F5F5F5;
   --color-grey: #A1A1A1;
   --color-warning: #E56660;
+  --color-error: #DE2828;
 
   /* text-이름 */
   --text-body: 1rem; /* 16px */
