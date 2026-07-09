@@ -7,6 +7,7 @@ use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
 use App\Models\UserGoal;
 use App\Support\Helper;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class GoalSetupService {
@@ -19,7 +20,7 @@ class GoalSetupService {
             'ended_at' => now()
         ]);
         // 현재 true인 것들만 비활성화 후
-        UserGoal::where(['user_id' => $user_id, 'is_active' => true])->update([
+        $this->get_all_user_goals_query($user_id)->update([
             'is_active' => false,
         ]);
         // 추가 등록 
@@ -38,5 +39,38 @@ class GoalSetupService {
         }
     });
   }
-  
+
+  private function get_all_user_goals_query(int $user_id) : Builder {
+    return UserGoal::where(['user_id' => $user_id, 'is_active' => true]);
+  }
+
+  /**
+   * 사용자의 모든 목표값들
+  */
+  public function get_all_user_goals(int $user_id) {
+    return $this->get_all_user_goals_query($user_id)->get();
+  }
+
+  /**
+   * 사용자의 컨디션에 따른 목표값들
+   */
+  public function get_user_condition_goals(int $user_id, GoalConditionType $selected_condition_type)  {
+    return UserGoal::where([
+      'user_id' => $user_id,
+      'condition_type' => $selected_condition_type->value,
+      'is_active' => true
+    ])->get();
+  }
+
+  /**
+   * 사용자의 컨디션에 따른 목표값들 중 특정 목표값 찾기
+   */
+  public function find_user_condition_goal(int $user_id, GoalConditionType $condition_type, string $goal_title) {
+    return UserGoal::where([
+        'user_id' => $user_id,
+        'condition_type' => $condition_type->value,
+        'goal_title' => $goal_title,
+        'is_active' => true
+    ])->first();
+  }
 }

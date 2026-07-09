@@ -23,10 +23,10 @@ function TodayRecord() {
       if (!result.content) return;
       setSelectedTodayCondition(result.content.selected_today_condition);
       setIsSuccess(result.content.is_success);
+      setUserGoals(result.content.user_goals);
 
       if (result.content.selected_today_condition) {
         setDailyRecord(result.content.daily_record_goals);
-        setUserGoals(result.content.user_goals);
       } else {
         resetDailyGoals();
       }

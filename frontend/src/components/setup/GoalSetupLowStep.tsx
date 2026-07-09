@@ -15,7 +15,7 @@ function GoalSetupLowStep() {
         </p>
       </section>
 
-      <div className="mt-10 flex flex-1 flex-col">
+      <div className="mt-10 flex min-h-0 flex-1 flex-col overflow-hidden">
         <GoalSection level="low" />
         <p className="mt-auto pt-5 text-[15px] leading-[1.55] tracking-[-0.02em] text-[#111111]">
           <span className="mr-2">💡</span>

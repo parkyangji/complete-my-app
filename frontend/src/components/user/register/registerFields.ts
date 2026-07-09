@@ -12,33 +12,14 @@ export const REGISTER_FIELD_NAMES = {
 // } as const satisfies Record<string, keyof RegisterRequest>; 
 // API 요청 타입과 일치하도록 필드 이름을 정의. as const로 각 필드 이름이 리터럴 타입이 되도록 함. satisfies Record<string, keyof RegisterRequest>로 REGISTER_FIELD_NAMES 객체가 RegisterRequest의 키 중 하나인 값만 가지도록 타입 검증. / RegisterRequest가 없는 경우 필드 상수를 원본으로 두고 타입을 거기서 만들 수 있음.
 
-// 회원 가입 필드에서 추가 버튼이 필요한 필드를 정의함.
-export type RegisterFieldAction = typeof REGISTER_FIELD_NAMES.username; // 액션이 늘어나면 | 로 추가
-export type RegisterFieldFeedback = "usernameChecked";
-
-interface RegisterFieldFeedbackContext {
-  username: string;
-  checkedUsername: string;
-}
-
 export interface RegisterField {
   name: keyof RegisterRequest;
   label: string;
   type: HTMLInputTypeAttribute;
   autoComplete?: string;
-  action?: RegisterFieldAction;
-  feedback?: RegisterFieldFeedback;
 };
 
-export const registerFields : RegisterField[] = [
-  {
-    name: REGISTER_FIELD_NAMES.username,
-    label: "아이디",
-    type: "text",
-    autoComplete: "username",
-    action: REGISTER_FIELD_NAMES.username,
-    feedback: "usernameChecked",
-  },
+export const basicRegisterFields : RegisterField[] = [
   {
     name: REGISTER_FIELD_NAMES.nickname,
     label: "닉네임",
@@ -64,10 +45,6 @@ export const registerFields : RegisterField[] = [
     autoComplete: "tel",
   },
 ] 
-
-export const registerFieldActionLabels: Record<RegisterFieldAction, string> = {
-  [REGISTER_FIELD_NAMES.username]: "중복확인",
-};
 
 type RegisterFieldValidations = {
   [FieldName in keyof RegisterRequest]: RegisterOptions<RegisterRequest, FieldName>;
@@ -103,18 +80,16 @@ export function createRegisterFieldValidations(
   };
 }
 
-export const registerFieldFeedbacks: Record<
-  RegisterFieldFeedback,
-  {
-    activeMessage: string;
-    inactiveMessage: string;
-    isActive: (context: RegisterFieldFeedbackContext) => boolean;
-  }
-> = {
-  usernameChecked: {
-    activeMessage: "중복 검사를 완료했습니다.",
-    inactiveMessage: "중복 검사를 완료해 주세요.",
-    isActive: ({ username, checkedUsername }) =>
-      Boolean(username) && username === checkedUsername,
-  },
-};
+export const requiredAgreementItems = {
+  "service-agreement": "[필수] 서비스 이용약관 동의",
+  "privacy-agreement": "[필수] 개인정보 수집 및 이용 동의",
+  "age-agreement": "[필수] 만 14세 이상입니다.",
+} as const;
+
+export function createInitialRequiredAgreementChecks() {
+  return Object.values(requiredAgreementItems).map(() => false);
+}
+
+export function areAllRequiredAgreementsChecked(checkedItems: boolean[]) {
+  return checkedItems.every(Boolean);
+} 

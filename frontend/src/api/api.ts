@@ -132,3 +132,9 @@ export const get_monthly_success_records_api = async (params : MonthlySuccessRec
   const data : ApiNormalizedResponse<DailyRecord[]> = await response.json();
   return data.data;
 };
+
+export const get_all_user_goals_api = async (): Promise<ApiResponse<UserGoal[]>> => {
+  const response : Response = await http.get(`${API_PATH}/get_all_user_goals`, { credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<UserGoal[]> = await response.json();
+  return data.data;
+};

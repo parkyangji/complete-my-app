@@ -4,6 +4,7 @@ import type { GoalState, GoalLevel, GoalItem } from "../api/types"
 
 interface GoalSetupStore {
   goals: GoalState
+  isEmptyGoals: () => boolean
   addGoal: (level: GoalLevel, content: string) => void
   removeGoal: (level: GoalLevel, id: string) => void
   setGoals: (goals: GoalState) => void
@@ -16,8 +17,14 @@ const initialGoals: GoalState = {
   high: [],
 }
 
-export const useGoalSetupStore = create<GoalSetupStore>((set) => ({
+// set: store 값을 변경할 때 사용 , get: store의 현재 값을 읽을 때 사용
+export const useGoalSetupStore = create<GoalSetupStore>((set, get) => ({
   goals: initialGoals,
+
+  isEmptyGoals: (): boolean => {
+    const { low, mid, high } = get().goals;
+    return low.length === 0 && mid.length === 0 && high.length === 0;
+  },
 
   addGoal: (level, content) =>
     set((state) => {
