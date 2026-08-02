@@ -32,10 +32,21 @@ body {
   overflow: hidden;
 }
 
+/* background-color와 텍스트 color를 제어하는 방법은  font color는 text-fill-color (비표준)을 이용, background-color는 box-shadow와 transition을 이용하는 것입니다. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    transition: background-color 5000s ease-in-out 0s;
+    -webkit-transition: background-color 9999s ease-out;
+    -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+}
+
 @theme {
   /* text-brand, bg-brand, border-brand, fill-brand, stroke-brand, accent-brand */
   --color-brand: #1d62f0;
   --color-sub-brand: #E4EDFF;
+  --color-grey-dark: #4B4B4B;
   --color-grey-bg: #F5F5F5;
   --color-grey: #A1A1A1;
   --color-warning: #E56660;
@@ -68,5 +79,9 @@ body {
 
   .app-btn-disabled {
     @apply rounded-[10px] bg-[#f1f1f1] px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-[#a9a9a9];
+  }
+
+  .disabled-btn-style {
+    @apply disabled:!bg-[#f1f1f1] disabled:!text-[#a9a9a9]
   }
 }

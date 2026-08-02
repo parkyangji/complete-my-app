@@ -50,17 +50,18 @@ type RegisterFieldValidations = {
   [FieldName in keyof RegisterRequest]: RegisterOptions<RegisterRequest, FieldName>;
 };
 
+export function isValidUsernameInput(username?: string) {
+  return Boolean(username?.trim());
+}
+
 export function createRegisterFieldValidations(
   getValues: UseFormGetValues<RegisterRequest>,
 ): RegisterFieldValidations {
   return {
     [REGISTER_FIELD_NAMES.username]: {
       required: "아이디를 입력해 주세요.",
-      validate: (value) => {
-        if (!value.trim()) {
-          return "아이디를 입력해 주세요.";
-        }
-      }
+      validate: (value) =>
+        isValidUsernameInput(value) || "아이디를 입력해 주세요.",
     },
     [REGISTER_FIELD_NAMES.nickname]: {
       required: "닉네임을 입력해 주세요.",

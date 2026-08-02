@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { check_username_api, register_api } from "../../../api/api";
+import { register_api } from "../../../api/api";
 import type { LoginDataResponse, RegisterRequest } from "../../../api/types";
 import { useAPIRequest } from "../../../hooks/useAPIRequest";
 import {
@@ -13,14 +13,12 @@ import RegisterUsernameField from "./RegisterUsernameField";
 
 interface RegisterFormProps {
   onValidateAgreements: () => boolean;
+  handleRegisterSuccess: () => void;
 }
 
-function RegisterForm({ onValidateAgreements }: RegisterFormProps) {
+function RegisterForm({ onValidateAgreements, handleRegisterSuccess }: RegisterFormProps) {
   const { request: registerUser } = useAPIRequest<LoginDataResponse, RegisterRequest>(
     register_api
-  );
-  const { request: checkUsername } = useAPIRequest<{ available: boolean }, { username: string }>(
-    check_username_api, false
   );
 
   const {
@@ -31,44 +29,17 @@ function RegisterForm({ onValidateAgreements }: RegisterFormProps) {
     setError, // 특정 필드에 에러를 설정하는 함수
     // clearErrors,
     formState: { errors }, // 폼의 현재 상태 정보,
-    // control // 폼 컨트롤 객체, useWatch와 같은 다른 훅에서 폼 상태를 구독하는 데 사용
+    control // 폼 컨트롤 객체, useWatch와 같은 다른 훅에서 폼 상태를 구독하는 데 사용
   } = useForm<RegisterRequest>({
     mode: "onChange", // 입력값이 변경될 때마다 유효성 검사를 실행하도록 설정 => deps: ["password"] 옵션과 함께 사용하여 password 필드가 변경될 때마다 passwordCheck 필드의 유효성 검사도 실행되도록 함.
   });
 
   const registerFieldValidations = createRegisterFieldValidations(getValues);
-  // // useWatch를 사용하여 username이 변경될 때마다 checkedUsername과 비교하여 피드백 메시지의 활성 상태를 결정하는 데 사용.
-  // const [username = ""] = useWatch({
-  //   control,
-  //   name: [
-  //     REGISTER_FIELD_NAMES.username,
-  //   ],
-  // });
 
   // TODO : 2026.06.20 중복확인 체크 됐는지 input hidden 필드로 관리하여, 아이디 관련 필드는 모두 RegisterUsernameField에서 관리할 수 있도록 수정 고려
   const [passedUsername, setPassedUsername] = useState(false);
-  
-  async function handleCheckUsername(username: string) {
-    const validate = await trigger(REGISTER_FIELD_NAMES.username);
-    if (!validate) {
-      return;
-    }
 
-    try {
-      const result = await checkUsername({ username });
-      if (result.success) {
-        setPassedUsername(true);
-      } else {
-        setPassedUsername(false);
-      }
-      console.log("username check - ", result);
-    } catch (error) {
-      console.log(error);
-    }
-
-  }
-
-  function setErrorPassedUserName() : boolean {
+  const setErrorPassedUserName = () : boolean => {
     if (!passedUsername) {
       setError(REGISTER_FIELD_NAMES.username, {
         type: "manual",
@@ -93,7 +64,12 @@ function RegisterForm({ onValidateAgreements }: RegisterFormProps) {
     }
 
     try {
-      await registerUser(formValues);
+      const result = await registerUser(formValues);
+      if (result.success) {
+        alert("회원가입이 완료되었습니다.");
+
+        handleRegisterSuccess();
+      }
     } catch (error) {
       console.log(error);
     }
@@ -109,8 +85,13 @@ function RegisterForm({ onValidateAgreements }: RegisterFormProps) {
       <RegisterUsernameField
         register={register}
         validation={registerFieldValidations[REGISTER_FIELD_NAMES.username]}
+        trigger={trigger}
+        getValues={getValues}
+        control={control}
         error={errors.username}
-        onCheckUsername={() => handleCheckUsername(getValues(REGISTER_FIELD_NAMES.username))}
+        setError={setError}
+        passedUsername={passedUsername}
+        setPassedUsername={setPassedUsername}
       />
 
       {basicRegisterFields.map((field) => (
