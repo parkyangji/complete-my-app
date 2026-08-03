@@ -9,13 +9,13 @@ function HomeGuest() {
       <div className="mt-2 flex gap-3">
         <Link
           to="/login"
-          className="rounded-[10px] border border-brand px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-brand"
+          className="app-btn-outline"
         >
           로그인
         </Link>
         <Link
           to="/register"
-          className="rounded-[10px] bg-sub-brand px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-brand"
+          className="app-btn"
         >
           회원가입
         </Link>

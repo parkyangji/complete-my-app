@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GoalSetupRequest;
 use App\Http\Resources\ApiResource;
+use App\Http\Resources\UserGoalResource;
 use App\Services\GoalSetupService;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class GoalSetupController extends Controller
@@ -23,5 +25,11 @@ class GoalSetupController extends Controller
         $this->GoalSetupService->register($userId, $fields);
 
         return ApiResource::ok(null, '목표 설정이 완료되었습니다.');
+    }
+
+    public function get_all_user_goals(Request $request) {
+        $user_id = $request->user()->id;
+        $user_goals = $this->GoalSetupService->get_all_user_goals($user_id);
+        return ApiResource::ok(UserGoalResource::collection($user_goals));
     }
 }

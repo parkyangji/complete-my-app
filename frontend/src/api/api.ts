@@ -79,6 +79,12 @@ export const login_api = async (params : LoginRequest): Promise<ApiResponse<Logi
   return data.data;
 };
 
+export const check_username_api = async (params : { username: string }): Promise<ApiResponse<{ available: boolean }>> => {
+  const response : Response = await http.post(`${API_PATH}/check_username`, { data : params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<{ available: boolean }> = await response.json();
+  return data.data;
+};
+
 export const register_api = async (params : RegisterRequest): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.post(`${API_PATH}/register`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
@@ -124,5 +130,11 @@ export const get_monthly_success_records_api = async (params : MonthlySuccessRec
   });
   const response : Response = await http.get(`${API_PATH}/monthly_success_records?${query.toString()}`, { credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<DailyRecord[]> = await response.json();
+  return data.data;
+};
+
+export const get_all_user_goals_api = async (): Promise<ApiResponse<UserGoal[]>> => {
+  const response : Response = await http.get(`${API_PATH}/get_all_user_goals`, { credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<UserGoal[]> = await response.json();
   return data.data;
 };

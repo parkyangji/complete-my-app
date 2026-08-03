@@ -12,15 +12,19 @@ function GoalSection({level} : GoalLevelProps){
   const onAddGoal = useGoalSetupStore((state) => state.addGoal);
   const onRemoveGoal = useGoalSetupStore((state) => state.removeGoal);
 
+  const addGoal = (content: string) => {
+    onAddGoal(level, content);
+  }
+
+  const removeGoal = (id: string) => {
+    onRemoveGoal(level, id);
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <GoalInput
-        onAddGoal={(content) => onAddGoal(level, content)}
-      />
+      <GoalInput onAddGoal={addGoal} />
   
-      <GoalList
-        goals={goals}
-        onRemoveGoal={(id) => onRemoveGoal(level, id)}
+      <GoalList goals={goals} onRemoveGoal={removeGoal}
       />
     </div>
   )

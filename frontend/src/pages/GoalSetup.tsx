@@ -1,36 +1,60 @@
 import { useEffect, useState } from "react";
-import { goalSetupSteps } from "../components/setup/configGoalSetupStep";
+import { goalSetupSteps, toGoalState } from "../components/setup/configGoalSetupStep";
 import GoalSetupButton from "../components/setup/ui/GoalSetupButton";
 import { useNavigate } from "react-router";
 import { useGoalSetupStore } from "../store/useGoalSetupStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
-import { user_goals_store_api } from "../api/api";
+import { get_all_user_goals_api, user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
-import type { GoalState } from "../api/types";
+import type { GoalState, UserGoal } from "../api/types";
 import Header from "../components/Header";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
 
   const resetGoals = useGoalSetupStore((state) => state.resetGoals);
+  const setGoals = useGoalSetupStore((state) => state.setGoals);
   const currentGoals = useGoalSetupStore((state) => state.goals);
+  const isEmptyGoals = useGoalSetupStore((state) => state.isEmptyGoals);
   const { request: user_goals_store } = useAPIRequest<void, GoalState>(
-    (params) => user_goals_store_api(params)
+    user_goals_store_api
+  );
+  const { request: get_all_user_goals } = useAPIRequest<UserGoal[], void>(
+    get_all_user_goals_api
   );
   
   // TODO : 목표 설정이 바뀐다면 기존 목표들 초기화 필요 => 변경 전에 초기화 안내 모달
   const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
+  const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   // 최초 1회시 목표값 리셋
   useEffect(() => {
     resetGoals();
     // 배열에 넣었을 때 [resetGoals]: "resetGoals라는 함수가 혹시라도 (메모리 주소가) 바뀌면, 리셋 로직을 다시 안전하게 실행해줘."라는 뜻입니다.
+    const allUserGoals = async () => {
+      const result = await get_all_user_goals();
+      console.log(result);
+      if (!result.content) return;
+      setGoals(toGoalState(result.content));
+    }
+    allUserGoals();
+
   }, [resetGoals]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
   const lastStepIndex = goalSetupSteps.length - 1;
-  const next = () => setStepIndex((prev) => Math.min(prev + 1, lastStepIndex));
+  const next = () => {
+    if (stepIndex === 0 && !isEmptyGoals()) {
+      // TODO : 모달을 띄운 후 '초기화' 버튼을 누르면 초기화, '취소' 버튼을 누르면 그대로 유지, '확인' 버튼을 누르면 다음 단계로 이동
+      const isConfirmed = confirm("기존 목표가 있습니다. 수정하시려면 확인 버튼을 눌러주세요.");
+      if (!isConfirmed) {
+        return;
+      }
+    }
+
+    setStepIndex((prev) => Math.min(prev + 1, lastStepIndex))
+  };
   const prev = () => setStepIndex((prev) => Math.max(prev - 1, 0));
   const handleBack = () => {
     if (stepIndex === 0) {
@@ -40,15 +64,20 @@ function GoalSetupLayout() {
 
     prev();
   };
+
+  // 버튼 이벤트
   const goHome = () => {
     navigate("/");
   };
   const submit = async () => {
     const isComplited = confirm('저장하시겠습니까?');
     if (isComplited) {
+      // TODO : 기존 목표와 바꾼 것이 없는지 체크 후 바뀐 것이 없으면 alert('바뀐 것이 없습니다.') 후 return
       await user_goals_store(currentGoals);
       
-      resetDailyGoals();
+      if (!isSuccess) {
+        resetDailyGoals();
+      }
       next();
       // goHome();
     }
@@ -67,8 +96,8 @@ function GoalSetupLayout() {
   }));
 
   return (
-    <div className="mx-auto max-w-md flex h-screen min-h-screen w-full flex-col overflow-hidden">
-      <Header isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
+    <div className="mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden">
+      <Header title="목표 설정" isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
       <div className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
       </div>

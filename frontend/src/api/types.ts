@@ -27,9 +27,14 @@ export interface CreateOptionsConfig {
 };
 
 export interface RegisterRequest extends LoginRequest{
-  name : string
+  username : string
   nickname : string
-  phone : string
+  phone : string,
+  passwordCheck: string;
+}
+
+export interface UserResponse extends RegisterRequest {
+  created_at : string,
 }
 
 export interface LoginRequest {
@@ -39,7 +44,7 @@ export interface LoginRequest {
 
 export interface LoginDataResponse {
   // token: string;
-  user: RegisterRequest;
+  user: UserResponse;
 }
 
 export interface ConditionRequest {
@@ -47,6 +52,8 @@ export interface ConditionRequest {
 }
 
 export type GoalLevel = "low" | "mid" | "high"
+
+export type RecordStatus = "active" | "closed" | "reset";
 
 export interface GoalItem {
   id: string // nanoid 로 생성한 id
@@ -90,6 +97,7 @@ export interface setDailyGoalSummaryResponse {
 export interface DailyGoalsSummaryResponse {
   selected_today_condition : GoalLevel | null,
   is_success : boolean,
+  record_status : RecordStatus | null,
   daily_record_goals : DailyRecordGoal[],
   user_goals : UserGoal[]
 }

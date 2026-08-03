@@ -4,6 +4,8 @@ import GoalSetupHighStep from "./GoalSetupHighStep";
 import GoalSetupIntroStep from "./GoalSetupIntroStep";
 import GoalSetupLowStep from "./GoalSetupLowStep";
 import GoalSetupMidStep from "./GoalSetupMidStep";
+import type { GoalState, UserGoal } from "../../api/types";
+import { nanoid } from "nanoid";
 
 export type GoalSetupStep = {
   id: string,
@@ -44,3 +46,24 @@ export const goalSetupSteps : GoalSetupStep[] = [
     buttons: [{ label: '홈으로', action: 'home' }],
   },
 ];
+
+export const toGoalState = (userGoals: UserGoal[]): GoalState => ({
+  low: userGoals
+    .filter((goal) => goal.condition_type === "low")
+    .map((goal) => ({
+      id: nanoid(),
+      content: goal.goal_title,
+    })),
+  mid: userGoals
+    .filter((goal) => goal.condition_type === "mid")
+    .map((goal) => ({
+      id: nanoid(),
+      content: goal.goal_title,
+    })),
+  high: userGoals
+    .filter((goal) => goal.condition_type === "high")
+    .map((goal) => ({
+      id: nanoid(),
+      content: goal.goal_title,
+    })),
+});

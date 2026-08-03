@@ -4,12 +4,15 @@ import { useAPIRequest } from "../../hooks/useAPIRequest";
 import { useDailyRecordGoalsStore} from "../../store/useDailyRecordGoalStore";
 import { createUniqueKey } from "../../utils/utils";
 
+/**
+ * 오늘의 목표 목록을 표시하는 컴포넌트
+ */
 function TodayGoalRecord() {
   const setDailyRecordGoals = useDailyRecordGoalsStore((state) => state.setDailyRecordGoals);
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
 
   const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
-    (param) => set_daily_goal_record_api(param)
+    set_daily_goal_record_api
   ); 
 
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
@@ -44,7 +47,7 @@ function TodayGoalRecord() {
         </>
       )}
 
-      <div className={isCompleted ? "mt-5 space-y-3" : "mt-4 space-y-3"}>
+      <div className={`space-y-3 ${isCompleted ? "mt-5" : "mt-4"}`}>
         {userGoals.map((goal, index) => {
           const uniqueKey = createUniqueKey(goal.goal_title, index);
           const isSuccess = successGoalSet.has(goal.goal_title);
@@ -76,6 +79,7 @@ function TodayGoalRecord() {
           );
         })}
       </div>
+
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { useAPIRequest } from "./useAPIRequest";
 function useAutoLogin() {
   const setLogin = useLoginStore((state) => state.setLogin);
   const { request: init_auto_login } = useAPIRequest<LoginDataResponse, LoginRequest>(
-    (params) => login_api(params)
+    login_api
   );
 
   const runAutoLogin = async () => {

@@ -6,21 +6,31 @@ use App\Enums\GoalConditionType;
 use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
 use App\Models\DailyRecordGoal;
-use App\Models\UserGoal;
 use App\Support\Helper;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class DailyRecordGoalService {
+  public function __construct(
+      private DailyRecordManager $DailyRecordManager
+  ) {}
 
+  /**
+   * 오늘의 컨디션 설정
+   * @param int $user_id
+   * @param GoalConditionType $condition_type
+   */
   public function set_daily_condition(int $user_id, GoalConditionType $condition_type) {
     $result = DB::transaction(function () use ($user_id, $condition_type) {
         $today = Helper::getNowDate();
-        $todayRecords = $this->get_today_records_for_update($user_id, $today);
 
-        $this->reset_daily_records($todayRecords);
+        // active 중인 기록이 없다는 가정하에 목표 설정이 가능함.)
+        // 이미 active인 기록이 있다면 reset 처리 후 새로 생성
+        $todayRecords = $this->DailyRecordManager->get_record_lock_for_update($user_id, $today);
+        $this->DailyRecordManager->reset_daily_records($todayRecords);
 
         DailyRecord::create([
           'user_id' => $user_id,
@@ -30,41 +40,48 @@ class DailyRecordGoalService {
           'is_success' => false,
           'ended_at' => null,
         ]);
-        $user_goals = $this->get_user_condition_goals($user_id, $condition_type);
+        $user_goals = $this->DailyRecordManager->get_user_condition_goals($user_id, $condition_type);
         return $user_goals;
     });
     return $result;
   }
 
+  /**
+   * 오늘 수행한 목표 기록
+   * @param int $user_id
+   * @param string $record_date
+   * @param GoalConditionType $condition_type
+   * @param string $goal_title
+   */
   public function set_daily_goal_record(int $user_id, string $record_date, GoalConditionType $condition_type, string $goal_title) {
     // 나의 컨디션의 리스트에서 일치하는 것을 찾아서 DailyRecordGoal에 복사해서 db 넣기
     $result = DB::transaction(function () use ($user_id, $record_date, $condition_type, $goal_title) {
-      $findUserGoal = UserGoal::where([
-        'user_id' => $user_id,
-        'condition_type' => $condition_type->value,
-        'goal_title' => $goal_title,
-        'is_active' => true
-      ])->first();
-      $findDailyRecord = $this->get_active_daily_record($user_id, $record_date, $condition_type);
+      $findUserGoal = $this->DailyRecordManager->find_user_condition_goal($user_id, $condition_type, $goal_title);
+      // 목표를 기록했다면 반드시 active 상태의 오늘 기록이 존재해야 한다.
+      $findDailyRecord = $this->DailyRecordManager->get_daily_record($user_id, $record_date, [RecordStatusType::ACTIVE->value])->first(); // DailyRecord|null
 
-      if (!$findUserGoal) {
-        throw ValidationException::withMessages([
-          'set_daily_goal_record' => ['선택한 목표를 찾을 수 없습니다.'],
-        ]);
+      // 이 메서드가 호출되는 시점에는 반드시 active DailyRecord가 있어야 한다. 없으면 앞선 서비스 로직/DB 상태가 깨진 것이다. => 확실한 서버 오류임.
+      if (!$findDailyRecord || !$findUserGoal) {
+          throw new RuntimeException('Invariant violation: active daily record must exist before recording a daily goal.');
       }
+      // if (!$findUserGoal) {
+      //   throw ValidationException::withMessages([
+      //     'set_daily_goal_record' => ['선택한 목표를 찾을 수 없습니다.'],
+      //   ]);
+      // }
 
-      if (!$findDailyRecord) {
-        throw ValidationException::withMessages([
-          'set_daily_goal_record' => ['오늘 진행 중인 컨디션 기록이 없습니다.'],
-        ]);
-      }
+      // if (!$findDailyRecord) {
+      //   throw ValidationException::withMessages([
+      //     'set_daily_goal_record' => ['오늘 진행 중인 컨디션 기록이 없습니다.'],
+      //   ]);
+      // }
 
       /**
        * firstOrCreate : 먼저(first) 찾고 → 없으면(create) 생성 
        * firstOrNew : 객체만 생성하고 DB 저장은 안함
        * updateOrCreate : 있으면 update, 없으면 create
        */ 
-      DailyRecordGoal::firstOrCreate( 
+      DailyRecordGoal::firstOrCreate(
           [
               'daily_record_id' => $findDailyRecord->id,
               'user_goal_id' => $findUserGoal->id,
@@ -78,7 +95,7 @@ class DailyRecordGoalService {
       // FIXED : dailyRecordGoals 모두 마쳤다면 (UserGoal와 DailyRecordGoal 개수가 동일 할 때!) !!! -> DailyRecord에 is_success 값 변경 !!!
       $dailyRecordGoals = $this->get_daily_goals_record($findDailyRecord->id);
       $completedGoalCount = $dailyRecordGoals->count();
-      $userGoalCount = $this->get_user_condition_goals($user_id, $condition_type)->count();
+      $userGoalCount =  $this->DailyRecordManager->get_user_condition_goals($user_id, $condition_type)->count();
       $is_success = $userGoalCount > 0 && $userGoalCount === $completedGoalCount;
       if ($findDailyRecord && $is_success) {
           // created_at : insert 시 자동 , updated_at : update 시 자동
@@ -105,80 +122,36 @@ class DailyRecordGoalService {
   }
 
   /**
-   * 
-   * 
-   * lockForUpdate() 는 today record 상태 전이를 직렬화하려는 목적입니다. (“이 조회 결과 행들에 배타 락을 걸어라”)
-   * 재선택 요청이 동시에 들어와도 기존 하루 기록 reset과 새 active record 생성이 한 번에 하나씩만 처리되도록 해서, 
-   * 같은 날 유효 record가 중복 생성되는 race condition을 줄이기 위해 추가했습니다.
+   * 오늘 선택한 컨디션, 성공여부, 오늘 수행한 목표값들, 오늘 컨디션에 따른 목표값들
    */
-  private function get_today_records_for_update(int $user_id, string $record_date) {
-    return DailyRecord::where('user_id', $user_id)
-      ->whereDate('record_date', $record_date)
-      ->lockForUpdate() // lockForUpdate() 는 현재 트랜잭션이 끝날 때까지만 유지됩니다. 
-      ->get();
-  }
-
-  private function reset_daily_records($todayRecords): void {
-    $todayRecords
-      ->whereIn('record_status', [RecordStatusType::ACTIVE, RecordStatusType::CLOSED])
-      ->each(function (DailyRecord $dailyRecord) {
-        $dailyRecord->update([
-          'record_status' => RecordStatusType::RESET->value,
-          'ended_at' => now(),
-          'is_success' => false,
-        ]);
-      });
-  }
-
-  private function get_active_daily_record(int $user_id, string $record_date, GoalConditionType $condition_type): ?DailyRecord {
-    return DailyRecord::where('user_id', $user_id)
-      ->whereDate('record_date', $record_date)
-      ->where('selected_condition_type', $condition_type->value)
-      ->where('record_status', RecordStatusType::ACTIVE->value)
-      ->latest('id')
-      ->first();
-  }
-
-  private function get_daily_record(int $user_id, string $record_date): ?DailyRecord {
-    return DailyRecord::where('user_id', $user_id)
-      ->whereDate('record_date', $record_date)
-      ->whereIn('record_status', [RecordStatusType::ACTIVE->value, RecordStatusType::CLOSED->value])
-      ->latest('id')
-      ->first();
-  }
-
-  /**
-   * 사용자의 컨디션에 따른 목표값들
-   */
-  private function get_user_condition_goals(int $user_id, GoalConditionType $selected_condition_type)  {
-    $userGoals = UserGoal::where([
-      'user_id' => $user_id,
-      'condition_type' => $selected_condition_type->value,
-      'is_active' => true
-    ])->get();
-    return $userGoals;
-  }
-
   public function get_daily_goals(int $user_id, string $record_date) {
-    $result = DB::transaction(function () use ($user_id, $record_date) {
-      $dailyRecord = $this->get_daily_record($user_id, $record_date);
+    $result = DB::transaction(function () use ($user_id, $record_date) {  
+      // 오늘의 기록
+      $dailyRecord = $this->DailyRecordManager->get_daily_record($user_id, $record_date, [RecordStatusType::ACTIVE->value, RecordStatusType::CLOSED->value])->first(); // DailyRecord|null
       $selected_today_condition = $dailyRecord?->selected_condition_type;
+      $record_status = $dailyRecord?->record_status;
       $is_success = $dailyRecord?->is_success ?? false;
       if (!$dailyRecord) {
           return [
               'selected_today_condition' => $selected_today_condition,
               'is_success' => $is_success,
+              'record_status' => $record_status,
               'daily_record_goals' => [],
               'user_goals' => [],
           ];
       }
+
+      // 오늘 수행한 목표값들
       $daily_record_id = $dailyRecord->id;
       $dailyRecordGoals = $this->get_daily_goals_record($daily_record_id);
       // Log::debug("get_daily_goals - $user_id,  $record_date", ['get_daily_goals' => $dailyRecordGoals]);
-      $userGoals = $this->get_user_condition_goals($user_id, $selected_today_condition);
+
+      // 해당 컨디션에 목표값들
+      $userGoals = $this->DailyRecordManager->get_user_condition_goals($user_id, $selected_today_condition);
       return [
           'selected_today_condition' => $selected_today_condition,
           'is_success' => $is_success,
+          'record_status' => $record_status,
           'daily_record_goals' => $dailyRecordGoals,
           'user_goals' => $userGoals,
       ];
@@ -186,6 +159,9 @@ class DailyRecordGoalService {
     return $result;
   }
 
+  /**
+   * 월간 성공 기록을 가져오는 메서드
+   */
   public function get_monthly_success_records(int $user_id, int $year, int $month) {
     $startDate = CarbonImmutable::create($year, $month, 1)->startOfMonth();
     $endDate = $startDate->endOfMonth();
@@ -198,4 +174,5 @@ class DailyRecordGoalService {
       ->orderBy('record_date')
       ->get();
   }
+
 }

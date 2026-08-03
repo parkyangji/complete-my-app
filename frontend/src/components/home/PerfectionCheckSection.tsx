@@ -4,7 +4,7 @@ function PerfectionCheckSection() {
   const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   return (
-    <section className="mt-5 rounded-card bg-white px-5 py-5">
+    <section className="app-card-ui mt-5">
       <h2 className="text-title font-bold leading-[1.3] tracking-[-0.03em] text-[#080808]">
         완벽주의 점검
       </h2>
