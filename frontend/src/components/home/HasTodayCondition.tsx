@@ -1,5 +1,8 @@
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 
+/**
+ * 오늘의 컨디션이 선택된 경우 보여지는 컴포넌트
+ */
 function HasTodayCondition() {
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
   const userGoals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.user_goals);

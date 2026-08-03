@@ -32,6 +32,17 @@ body {
   overflow: hidden;
 }
 
+.loading-spinner-layer {
+  opacity: 0;
+  animation: show-loading-spinner 0s linear 0.3s forwards;
+}
+
+@keyframes show-loading-spinner {
+  to {
+    opacity: 1;
+  }
+}
+
 /* background-color와 텍스트 color를 제어하는 방법은  font color는 text-fill-color (비표준)을 이용, background-color는 box-shadow와 transition을 이용하는 것입니다. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

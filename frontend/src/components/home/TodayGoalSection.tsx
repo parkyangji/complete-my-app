@@ -1,12 +1,37 @@
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 import HasTodayCondition from "./HasTodayCondition";
 import NotTodayCondition from "./NotTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
+import { useConfirmGoalSetupMove } from "../../hooks/useConfirmGoalSetup";
 
+/**
+ * 오늘의 목표 섹션을 표시하는 컴포넌트
+ */
 function TodayGoalSection() {
+  const navigate = useNavigate();
+  const confirmGoalSetupMove = useConfirmGoalSetupMove();
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
-  const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
+  // 선택한 컨디션이 있지만 이미 성공 처리된 경우 버튼 비활성화
+  // FIXME : 2026.07.11 by yang 목표 설정은 언제든 가능하지만, 성공 전까지는 오늘의 목표 초기화 안내, 이미 성공 처리된 경우 목표 재설정 시 내일부터 새로운 목표를 시작하도록 안내하도록 변경
+  // const isBtnDisabled = !!selectedTodayCondition && isSuccess;
+
+  // 목표 재설정 버튼
+  const reSetupClick = async () => {
+    if (!confirmGoalSetupMove()) return;
+    navigate("/setup");
+  }
+
+  const renderTodayGoal = () => {
+    if (selectedTodayCondition) {
+      return <>
+        <HasTodayCondition />
+        <TodayGoalRecord />
+      </>;
+    } else {
+      return <NotTodayCondition />;
+    }
+  };
 
   return (
     <section className="app-card-ui">
@@ -15,42 +40,23 @@ function TodayGoalSection() {
           오늘의 목표
         </h2>
         {/* 서브 버튼 */}
-        {selectedTodayCondition && (
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex gap-3">
-              <button
-                type="button"
-                disabled={isSuccess}
-                className={isSuccess ? "app-btn-disabled" : "app-btn"}
-              >
-                조기 마감하기
-              </button>
-              {isSuccess ? (
-                <span className="app-btn-disabled">
-                  목표 재설정
-                </span>
-              ) : (
-                <Link
-                  to="/setup"
-                  className="app-btn"
-                >
-                  목표 재설정
-                </Link>
-              )}
-            </div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={reSetupClick}
+              // disabled={isBtnDisabled}
+              // className={isBtnDisabled ? "app-btn-disabled" : "app-btn"}
+              className="app-btn"
+            >
+              목표 설정하기
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
       <div className="mt-5">
-        {selectedTodayCondition ? (
-          <>
-            <HasTodayCondition />
-            <TodayGoalRecord />
-          </>
-        ) : (
-          <NotTodayCondition />
-        )}
+        {renderTodayGoal()}
       </div>
     </section>
   );

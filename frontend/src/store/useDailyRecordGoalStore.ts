@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { DailyGoalsSummaryResponse, DailyRecordGoal, GoalLevel, UserGoal } from "../api/types";
+import type { DailyGoalsSummaryResponse, DailyRecordGoal, GoalLevel, RecordStatus, UserGoal } from "../api/types";
 
 interface DailyRecordGoalsStore {
   dailyRecordGoals : DailyGoalsSummaryResponse;
@@ -7,12 +7,14 @@ interface DailyRecordGoalsStore {
   setDailyRecordGoals: (daily_record_goals: DailyRecordGoal[]) => void; // 오늘 기록
   setUserGoals: (user_goals: UserGoal[]) => void; // 해당 컨디션 목표값
   setIsSuccess : (is_success: boolean) => void;
+  setRecordStatus: (record_status: RecordStatus | null) => void;
   resetDailyGoals: () => void;
 }
 
 const initialState: DailyGoalsSummaryResponse = {
   selected_today_condition: null,
   is_success : false,
+  record_status : null,
   daily_record_goals: [],
   user_goals: [],
 };
@@ -38,9 +40,16 @@ export const useDailyRecordGoalsStore = create<DailyRecordGoalsStore>((set) => (
       dailyRecordGoals: { ...state.dailyRecordGoals, user_goals },
     })),
 
+  // 오늘 성공 여부
   setIsSuccess: (is_success) =>  
     set((state) => ({
       dailyRecordGoals: { ...state.dailyRecordGoals, is_success },
+    })),
+
+  // 오늘 기록 상태
+  setRecordStatus: (record_status) =>
+    set((state) => ({
+      dailyRecordGoals: { ...state.dailyRecordGoals, record_status },
     })),
 
   // 전체 리셋

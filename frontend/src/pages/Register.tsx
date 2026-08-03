@@ -38,12 +38,9 @@ function Register() {
   } else {
     return (
       <>
-        <Header />
+        <Header title="회원 가입" />
         <div className="flex-1 px-5 pb-8 pt-7  overflow-y-auto">
           <div className="mx-auto flex w-full flex-col" >
-            <h1 className="mb-7 text-sub-title font-bold leading-tight tracking-[-0.01em]">
-              회원 가입
-            </h1>
             <RegisterForm
               onValidateAgreements={validateAgreements}
               handleRegisterSuccess={() => setIsRegisterComplete(true)}

@@ -30,7 +30,7 @@ function SuccessDayButton({ successRecordMap, ...props }: SuccessDayButtonProps)
   return (
     <button
       {...buttonProps}
-      className={`${className ?? ""} relative flex h-12 w-full flex-col items-center justify-center rounded-xl text-body font-semibold`}
+      className={`${className ?? ""} relative flex w-full flex-col items-center justify-start! rounded-xl text-body font-semibold`}
       data-success={modifiers.success || undefined}
     >
       <span>{children}</span>

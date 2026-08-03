@@ -3,12 +3,12 @@ import GoalSection from "./ui/GoalSection"
 function GoalSetupMidStep() {
   return (
     <>
-      <section className="space-y-8 pt-12 text-[#080808]">
+      <section className="space-y-8 pt-12 text-black">
         <h1 className="text-title font-bold leading-[1.35] tracking-[-0.03em]">
           <span className="text-brand">MID</span>는 평범한 날입니다.
         </h1>
 
-        <p className="text-[18px] leading-[1.65] tracking-[-0.03em] text-[#111111]">
+        <p className="text-[18px] leading-[1.65] tracking-[-0.03em] text-black">
           LOW보다 조금 더 해볼 수 있는 날. <br />
           스스로에게 부담 없는 확장입니다.
         </p>

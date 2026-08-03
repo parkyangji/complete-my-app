@@ -25,6 +25,7 @@ function GoalSetupLayout() {
   
   // TODO : 목표 설정이 바뀐다면 기존 목표들 초기화 필요 => 변경 전에 초기화 안내 모달
   const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
+  const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   // 최초 1회시 목표값 리셋
   useEffect(() => {
@@ -74,7 +75,9 @@ function GoalSetupLayout() {
       // TODO : 기존 목표와 바꾼 것이 없는지 체크 후 바뀐 것이 없으면 alert('바뀐 것이 없습니다.') 후 return
       await user_goals_store(currentGoals);
       
-      resetDailyGoals();
+      if (!isSuccess) {
+        resetDailyGoals();
+      }
       next();
       // goHome();
     }
@@ -94,7 +97,7 @@ function GoalSetupLayout() {
 
   return (
     <div className="mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden">
-      <Header isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
+      <Header title="목표 설정" isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
       <div className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
       </div>

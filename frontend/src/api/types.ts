@@ -53,6 +53,8 @@ export interface ConditionRequest {
 
 export type GoalLevel = "low" | "mid" | "high"
 
+export type RecordStatus = "active" | "closed" | "reset";
+
 export interface GoalItem {
   id: string // nanoid 로 생성한 id
   content: string
@@ -95,6 +97,7 @@ export interface setDailyGoalSummaryResponse {
 export interface DailyGoalsSummaryResponse {
   selected_today_condition : GoalLevel | null,
   is_success : boolean,
+  record_status : RecordStatus | null,
   daily_record_goals : DailyRecordGoal[],
   user_goals : UserGoal[]
 }
