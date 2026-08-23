@@ -11,6 +11,7 @@ use App\Models\UserGoal;
 use App\Services\DailyRecordGoalService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class DailyRecordGoalTest extends TestCase
@@ -27,6 +28,86 @@ class DailyRecordGoalTest extends TestCase
             'condition_type' => GoalConditionType::LOW->value,
             'goal_title' => '물 마시기',
         ])->assertStatus(401);
+    }
+
+    public function test_close_expired_daily_records_command_closes_only_expired_active_records(): void
+    {
+        $user = User::factory()->create();
+        $expiredEndAt = now()->subMinute();
+        $futureEndAt = now()->addMinute();
+
+        $expiredRecord = DailyRecord::query()->create([
+            'user_id' => $user->id,
+            'selected_condition_type' => GoalConditionType::LOW,
+            'is_success' => false,
+            'record_date' => now()->toDateString(),
+            'record_status' => RecordStatusType::ACTIVE,
+            'scheduled_day_ends_at' => $expiredEndAt,
+        ]);
+
+        $futureRecord = DailyRecord::query()->create([
+            'user_id' => $user->id,
+            'selected_condition_type' => GoalConditionType::MID,
+            'is_success' => false,
+            'record_date' => now()->toDateString(),
+            'record_status' => RecordStatusType::ACTIVE,
+            'scheduled_day_ends_at' => $futureEndAt,
+        ]);
+
+        Artisan::call('daily-records:close-expired');
+
+        $expiredRecord->refresh();
+        $futureRecord->refresh();
+
+        $this->assertEquals(RecordStatusType::CLOSED, $expiredRecord->record_status);
+        $this->assertEquals(
+            $expiredEndAt->toDateTimeString(),
+            $expiredRecord->ended_at->toDateTimeString()
+        );
+        $this->assertFalse($expiredRecord->is_success);
+
+        $this->assertEquals(RecordStatusType::ACTIVE, $futureRecord->record_status);
+        $this->assertNull($futureRecord->ended_at);
+    }
+
+    public function test_close_expired_daily_records_command_does_not_touch_non_active_records(): void
+    {
+        $user = User::factory()->create();
+        $scheduledEndAt = now()->subMinute();
+        $alreadyClosedEndAt = now()->subHour();
+        $resetEndAt = now()->subHours(2);
+
+        $closedRecord = DailyRecord::query()->create([
+            'user_id' => $user->id,
+            'selected_condition_type' => GoalConditionType::LOW,
+            'is_success' => true,
+            'record_date' => now()->toDateString(),
+            'record_status' => RecordStatusType::CLOSED,
+            'scheduled_day_ends_at' => $scheduledEndAt,
+            'ended_at' => $alreadyClosedEndAt,
+        ]);
+
+        $resetRecord = DailyRecord::query()->create([
+            'user_id' => $user->id,
+            'selected_condition_type' => GoalConditionType::MID,
+            'is_success' => false,
+            'record_date' => now()->toDateString(),
+            'record_status' => RecordStatusType::RESET,
+            'scheduled_day_ends_at' => $scheduledEndAt,
+            'ended_at' => $resetEndAt,
+        ]);
+
+        Artisan::call('daily-records:close-expired');
+
+        $closedRecord->refresh();
+        $resetRecord->refresh();
+
+        $this->assertEquals(RecordStatusType::CLOSED, $closedRecord->record_status);
+        $this->assertEquals($alreadyClosedEndAt->toDateTimeString(), $closedRecord->ended_at->toDateTimeString());
+        $this->assertTrue($closedRecord->is_success);
+
+        $this->assertEquals(RecordStatusType::RESET, $resetRecord->record_status);
+        $this->assertEquals($resetEndAt->toDateTimeString(), $resetRecord->ended_at->toDateTimeString());
     }
 
     public function test_reselecting_condition_resets_previous_active_record_and_reads_latest_active_record(): void
