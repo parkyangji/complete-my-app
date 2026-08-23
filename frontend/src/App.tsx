@@ -7,6 +7,8 @@ import Register from "./pages/Register"
 import GoalSetup from "./pages/GoalSetup"
 import MyPage from "./pages/MyPage"
 import Record from "./pages/Record"
+import DeadlineSetting from "./pages/DeadlineSetting"
+import { ROUTES } from "./constants/routes"
 
 
 function App() {
@@ -14,16 +16,17 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* 네비게이션이 있는 페이지들 */}
-        <Route path="/" element={<Layout isNavVisible={true} />}>
-          <Route index element={<Home />}/>
-          <Route path="record" element={<Record />} />
-          <Route path="mypage" element={<MyPage />} />
+        <Route path={ROUTES.HOME} element={<Layout isNavVisible={true} />}>
+          <Route index element={<Home />} />
+          <Route path={ROUTES.RECORD} element={<Record />} />
+          <Route path={ROUTES.MY_PAGE} element={<MyPage />} />
         </Route>
         {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}
-        <Route path="/" element={<Layout isNavVisible={false} />}>
-          <Route path="register" element={<Register />} />
-          <Route path="setup" element={<GoalSetup />} />
-          <Route path="login" element={<Login />} />
+        <Route path={ROUTES.HOME} element={<Layout isNavVisible={false} />}>
+          <Route path={ROUTES.REGISTER} element={<Register />} />
+          <Route path={ROUTES.SETUP} element={<GoalSetup />} />
+          <Route path={ROUTES.LOGIN} element={<Login />} />
+          <Route path={ROUTES.DEADLINE_SETTING} element={<DeadlineSetting />} />
         </Route>
       </Routes>
       <LoadingSpinner />

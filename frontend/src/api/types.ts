@@ -91,6 +91,7 @@ export interface DailyRecordGoal {
 
 export interface setDailyGoalSummaryResponse {
   is_success : boolean,
+  record_status : RecordStatus,
   daily_record_goals : DailyRecordGoal[],
 }
 
@@ -98,6 +99,7 @@ export interface DailyGoalsSummaryResponse {
   selected_today_condition : GoalLevel | null,
   is_success : boolean,
   record_status : RecordStatus | null,
+  scheduled_day_ends_at : string | null,
   daily_record_goals : DailyRecordGoal[],
   user_goals : UserGoal[]
 }
@@ -105,4 +107,8 @@ export interface DailyGoalsSummaryResponse {
 export interface MonthlySuccessRecordRequest {
   year : number,
   month : number,
+}
+
+export interface UserMyPageSummaryResponse {
+  day_ends_at : string,
 }

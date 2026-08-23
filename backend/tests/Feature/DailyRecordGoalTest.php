@@ -54,16 +54,15 @@ class DailyRecordGoalTest extends TestCase
             'scheduled_day_ends_at' => $futureEndAt,
         ]);
 
+        $executedAt = now();
         Artisan::call('daily-records:close-expired');
 
         $expiredRecord->refresh();
         $futureRecord->refresh();
 
         $this->assertEquals(RecordStatusType::CLOSED, $expiredRecord->record_status);
-        $this->assertEquals(
-            $expiredEndAt->toDateTimeString(),
-            $expiredRecord->ended_at->toDateTimeString()
-        );
+        $this->assertGreaterThanOrEqual($executedAt->timestamp, $expiredRecord->ended_at->timestamp);
+        $this->assertLessThanOrEqual(now()->timestamp, $expiredRecord->ended_at->timestamp);
         $this->assertFalse($expiredRecord->is_success);
 
         $this->assertEquals(RecordStatusType::ACTIVE, $futureRecord->record_status);

@@ -3,11 +3,14 @@ import type { DailyGoalsSummaryResponse, DailyRecordGoal, GoalLevel, RecordStatu
 
 interface DailyRecordGoalsStore {
   dailyRecordGoals : DailyGoalsSummaryResponse;
+  hasLoadedDailyGoals: boolean;
   setSelectedTodayCondition: (selected_today_condition: GoalLevel | null) => void;
   setDailyRecordGoals: (daily_record_goals: DailyRecordGoal[]) => void; // 오늘 기록
   setUserGoals: (user_goals: UserGoal[]) => void; // 해당 컨디션 목표값
   setIsSuccess : (is_success: boolean) => void;
   setRecordStatus: (record_status: RecordStatus | null) => void;
+  setDailyGoalsSummary: (dailyRecordGoals: DailyGoalsSummaryResponse) => void;
+  setHasLoadedDailyGoals: (hasLoadedDailyGoals: boolean) => void;
   resetDailyGoals: () => void;
 }
 
@@ -15,12 +18,14 @@ const initialState: DailyGoalsSummaryResponse = {
   selected_today_condition: null,
   is_success : false,
   record_status : null,
+  scheduled_day_ends_at : null,
   daily_record_goals: [],
   user_goals: [],
 };
 
 export const useDailyRecordGoalsStore = create<DailyRecordGoalsStore>((set) => ({
   dailyRecordGoals: initialState,
+  hasLoadedDailyGoals: false,
 
   // 사용자 컨디션 선택 여부
   setSelectedTodayCondition: (selected_today_condition) =>
@@ -52,10 +57,23 @@ export const useDailyRecordGoalsStore = create<DailyRecordGoalsStore>((set) => (
       dailyRecordGoals: { ...state.dailyRecordGoals, record_status },
     })),
 
+  // 하루 목표 요약 전체 반영
+  setDailyGoalsSummary: (dailyRecordGoals) =>
+    set({
+      dailyRecordGoals,
+    }),
+
+  // 로그인 세션 기준 하루 목표 조회 여부
+  setHasLoadedDailyGoals: (hasLoadedDailyGoals) =>
+    set({
+      hasLoadedDailyGoals,
+    }),
+
   // 전체 리셋
   resetDailyGoals: () =>
     set({
       dailyRecordGoals: initialState,
+      hasLoadedDailyGoals: false,
   }),
 }));
 

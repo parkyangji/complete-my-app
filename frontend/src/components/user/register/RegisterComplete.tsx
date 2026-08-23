@@ -10,7 +10,7 @@ function RegisterComplete() {
           <button
             type="submit"
             form="register"
-            className=" h-16 w-full rounded-[10px] bg-black text-title font-bold leading-8 text-white"
+            className="app-submit-btn"
           >
             가입하기
           </button>

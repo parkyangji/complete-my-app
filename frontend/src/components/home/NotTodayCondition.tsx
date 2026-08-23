@@ -1,5 +1,5 @@
 import { set_daily_condition_api } from "../../api/api";
-import type { ConditionRequest, GoalLevel, UserGoal } from "../../api/types";
+import type { ConditionRequest, DailyGoalsSummaryResponse, GoalLevel } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import useRequireLogin from "../../hooks/useRequireLogin";
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
@@ -10,10 +10,10 @@ import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 function NotTodayCondition() {
   const requireLogin = useRequireLogin();
 
-  const setUserGoals = useDailyRecordGoalsStore((state) => state.setUserGoals);
-  const setSelectedTodayCondition = useDailyRecordGoalsStore((state) => state.setSelectedTodayCondition);
+  const setDailyGoalsSummary = useDailyRecordGoalsStore((state) => state.setDailyGoalsSummary);
+  const setHasLoadedDailyGoals = useDailyRecordGoalsStore((state) => state.setHasLoadedDailyGoals);
 
-  const { request: set_daily_condition } = useAPIRequest<UserGoal[], ConditionRequest>(
+  const { request: set_daily_condition } = useAPIRequest<DailyGoalsSummaryResponse, ConditionRequest>(
     set_daily_condition_api
   );
 
@@ -28,8 +28,8 @@ function NotTodayCondition() {
     const result = await set_daily_condition({condition_type});
     console.log("conditionClick - ", result);
     if (result.content) {
-      setSelectedTodayCondition(condition_type);
-      setUserGoals(result.content);
+      setDailyGoalsSummary(result.content);
+      setHasLoadedDailyGoals(true);
     }
   }
 

@@ -4,6 +4,7 @@ import HasTodayCondition from "./HasTodayCondition";
 import NotTodayCondition from "./NotTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
 import { useConfirmGoalSetupMove } from "../../hooks/useConfirmGoalSetup";
+import { ROUTES } from "../../constants/routes";
 
 /**
  * 오늘의 목표 섹션을 표시하는 컴포넌트
@@ -19,7 +20,7 @@ function TodayGoalSection() {
   // 목표 재설정 버튼
   const reSetupClick = async () => {
     if (!confirmGoalSetupMove()) return;
-    navigate("/setup");
+    navigate(ROUTES.SETUP);
   }
 
   const renderTodayGoal = () => {

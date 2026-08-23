@@ -26,7 +26,7 @@ class ErrorHandler
     public static function handleApiError(Throwable $e, $request)
     {
         if ($e instanceof ValidationException) {
-            // Log::debug('handleApiError - ', $e->errors());
+            Log::debug('handleApiError - ', $e->errors());
 
             // 1. $e->getMessage()를 사용하면 FormRequest에서 정의한 메시지가 우선적으로 잡힙니다.
             // 2. 만약 상세 에러 배열 전체가 필요하면 세 번째 인자로 $e->errors()를 넘깁니다.

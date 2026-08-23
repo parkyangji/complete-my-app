@@ -35,13 +35,16 @@ return new class extends Migration
             $table->boolean('is_success')->default(false);
             $table->string('memo', 255)->nullable();
             
-            // TODO : 26.04.11 마감 시간을 동적으로 하려면 insert시 record_date 일자 계산 및 day_ends_at 필드 추가가 필요하다. 우선 하루 자정기준으로 작업한다
+            // FIXME : 26.04.11 마감 시간을 동적으로 하려면 insert시 record_date 일자 계산 및 scheduled_day_ends_at 필드 추가가 필요하다. 우선 하루 자정기준으로 작업한다
             $table->date('record_date')->default(DB::raw('(CURRENT_DATE)'));
             $table->enum('record_status', array_column(RecordStatusType::cases(), 'value'))->default(RecordStatusType::ACTIVE);
             $table->timestamp('ended_at')->nullable(); // reset 또는 closed된 실제 시각
-            $table->timestamp('day_ends_at')->nullable(); // 해당 record의 마감 예정 시각
+            $table->timestamp('scheduled_day_ends_at')->nullable(); // 해당 record의 마감 예정 시각
 
             $table->timestamps();
+
+            // 기록 일자와 기록 마감 예정 일자의 조합으로 인덱스 생성 (검색 최적화)
+            $table->index(['record_status', 'scheduled_day_ends_at']);
         });
 
         Schema::create('daily_record_goals', function (Blueprint $table) {

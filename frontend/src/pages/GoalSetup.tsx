@@ -8,6 +8,7 @@ import { get_all_user_goals_api, user_goals_store_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import type { GoalState, UserGoal } from "../api/types";
 import Header from "../components/Header";
+import { ROUTES } from "../constants/routes";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ function GoalSetupLayout() {
 
   // 버튼 이벤트
   const goHome = () => {
-    navigate("/");
+    navigate(ROUTES.HOME);
   };
   const submit = async () => {
     const isComplited = confirm('저장하시겠습니까?');

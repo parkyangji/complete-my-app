@@ -10,6 +10,7 @@ import { createUniqueKey } from "../../utils/utils";
 function TodayGoalRecord() {
   const setDailyRecordGoals = useDailyRecordGoalsStore((state) => state.setDailyRecordGoals);
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
+  const setRecordStatus = useDailyRecordGoalsStore((state) => state.setRecordStatus);
 
   const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
     set_daily_goal_record_api
@@ -33,6 +34,7 @@ function TodayGoalRecord() {
 
     if (result.content) {
       setIsSuccess(result.content.is_success);
+      setRecordStatus(result.content.record_status);
       setDailyRecordGoals(result.content.daily_record_goals);
     }
   }

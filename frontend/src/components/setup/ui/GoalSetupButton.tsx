@@ -17,10 +17,10 @@ const GoalSetupButton = ({ buttons }: GoalSetupButtonProps) => {
             key={uniqueKey}
             type="button"
             onClick={btn.onClick}
-            className={`flex-1 rounded-[10px] border-1 py-5 text-[18px] font-bold leading-none tracking-[-0.03em] transition ${
+            className={` ${
               isPrimary
-                ? "border-black bg-black text-white hover:bg-[#1b1b1b]"
-                : "border-black bg-white text-black hover:bg-neutral-50"
+                ? "app-submit-btn"
+                : "app-submit-btn app-submit-btn-border"
             }`}
           >
             {btn.label}

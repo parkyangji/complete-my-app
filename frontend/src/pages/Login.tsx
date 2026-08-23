@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import LoginForm from "../components/user/LoginForm"
 import Header from "../components/Header"
+import { ROUTES } from "../constants/routes"
 
 function Login() {
   return (
@@ -11,7 +12,7 @@ function Login() {
           <LoginForm />
           <div className="self-stretch h-5 inline-flex justify-start items-start gap-12">
             <div className="flex-1 flex justify-center items-center gap-2.5">
-              <Link to={"/register"} className="justify-start text-maintext text-sm font-normal leading-5">회원가입</Link>
+              <Link to={ROUTES.REGISTER} className="justify-start text-maintext text-sm font-normal leading-5">회원가입</Link>
             </div>
           </div>
           <div className="self-stretch outline-[0.5px] outline-stone-300" />

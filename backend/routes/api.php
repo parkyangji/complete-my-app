@@ -31,6 +31,8 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::get('/get_all_user_goals', [GoalSetupController::class, 'get_all_user_goals']);
     Route::get('/monthly_success_records', [DailyRecordGoalController::class, 'get_monthly_success_records']);
     Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record']);
+    Route::get('/get_my_page_summary', [AuthController::class, 'get_my_page_summary']);
+    Route::post('/set_user_day_ends_at', [AuthController::class, 'set_user_day_ends_at']);
 });
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.

@@ -13,6 +13,7 @@ function HasTodayCondition() {
   const successPercentage = todayGoalsCount > 0 ? Math.round((successGoalsCount / todayGoalsCount) * 100) : 0;
   const streakCount = 1;
 
+  // TODO : 연속 기록(streak) 계산 로직 필요
   return (
     <>
       <div className="py-3 grid grid-cols-3 items-center text-center">

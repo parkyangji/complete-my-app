@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Auth;
 class AuthService
 {
 
-    public function register(array $data){
+    public function register(array $data) {
         $user = User::create([
             // 'name' => $name,
             // 'email' => $email,
@@ -60,9 +60,21 @@ class AuthService
         return Auth::user();
     }
 
-    public function logout(){
+    public function logout() {
         // $user->tokens()->delete();
         // Auth::logout();
         Auth::guard('web')->logout();
+    }
+
+    public function get_my_page_summary(User $user) {
+        $summary = [
+            'day_ends_at' => $user->day_ends_at,
+        ];
+        return $summary;
+    }
+
+    public function set_user_day_ends_at(User $user, string $day_ends_at) {
+        $user->day_ends_at = $day_ends_at;
+        $user->save();
     }
 }

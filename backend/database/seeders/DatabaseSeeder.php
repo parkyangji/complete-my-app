@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 'record_date' => $recordDate->toDateString(),
                 'record_status' => $isSuccess ? RecordStatusType::CLOSED : RecordStatusType::ACTIVE,
                 'ended_at' => $isSuccess ? $recordDate->endOfDay() : null,
-                'day_ends_at' => $recordDate->endOfDay(),
+                'scheduled_day_ends_at' => $recordDate->endOfDay(),
             ]);
 
             $userGoals = UserGoal::query()

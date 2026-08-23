@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { ROUTES } from "../../constants/routes"
 
 function HomeGuest() {
   return (
@@ -8,13 +9,13 @@ function HomeGuest() {
       </h1>
       <div className="mt-2 flex gap-3">
         <Link
-          to="/login"
+          to={ROUTES.LOGIN}
           className="app-btn-outline"
         >
           로그인
         </Link>
         <Link
-          to="/register"
+          to={ROUTES.REGISTER}
           className="app-btn"
         >
           회원가입

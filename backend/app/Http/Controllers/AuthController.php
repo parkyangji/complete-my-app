@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AuthLoginRequest;
 use App\Http\Requests\AuthRegisterRequest;
 use App\Http\Resources\ApiResource;
+use App\Http\Resources\UserMyPageSummaryResource;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
@@ -74,5 +75,23 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return ApiResource::ok(null, '로그아웃 되었습니다.');
+    }
+
+    public function get_my_page_summary(Request $request) {
+        $user = $request->user();
+        $summary = $this->authService->get_my_page_summary($user);
+
+        return ApiResource::ok(new UserMyPageSummaryResource($summary));
+    }
+
+    public function set_user_day_ends_at(Request $request) {
+        $fields = $request->validate([
+            'day_ends_at' => 'required|string|date_format:H:i:s',
+        ]);
+
+        $user = $request->user();
+        $this->authService->set_user_day_ends_at($user, $fields['day_ends_at']);
+
+        return ApiResource::ok(null, '하루 마감 시간이 성공적으로 설정되었습니다.');
     }
 }

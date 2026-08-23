@@ -20,14 +20,16 @@ class DailyRecord extends Model
         'record_date',
         'record_status',
         'ended_at',
-        'day_ends_at'
+        'scheduled_day_ends_at'
     ];
 
     protected $casts = [
         'selected_condition_type' => GoalConditionType::class,
         'is_success' => 'boolean',
         'record_date' => 'date',
-        'record_status' => RecordStatusType::class
+        'record_status' => RecordStatusType::class,
+        'scheduled_day_ends_at' => 'datetime',
+        'ended_at' => 'datetime'
     ];
 
     /**

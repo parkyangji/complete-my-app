@@ -6,6 +6,7 @@ import type { MouseEvent } from 'react';
 import { NavLink } from 'react-router';
 import useRequireLogin from '../hooks/useRequireLogin';
 import { useConfirmGoalSetupMove } from '../hooks/useConfirmGoalSetup';
+import { ROUTES } from '../constants/routes';
 
 function Nav() {
   const requireLogin = useRequireLogin();
@@ -32,14 +33,14 @@ function Nav() {
         <h2 className='sr-only'>하단 네비게이션</h2>
         <div className='grid grid-cols-4 gap-3 align-items-center'>
           {/* 홈으로 */}
-          <NavLink to='/' className={({ isActive }) => getNavClassName(isActive)}>
+          <NavLink to={ROUTES.HOME} className={({ isActive }) => getNavClassName(isActive)}>
             <FontAwesomeIcon icon={faHouse} className='text-[1.2rem]' />
             <span className='text-[0.625rem]'>홈</span>
           </NavLink>
           
           {/* 목표 설정 */}
           <NavLink
-            to='/setup'
+            to={ROUTES.SETUP}
             onClick={(e) => handleSetupMove(e)}
             className={({ isActive }) => getNavClassName(isActive)}
           >
@@ -49,7 +50,7 @@ function Nav() {
 
           {/* 기록 내역 */}
           <NavLink
-            to='/record'
+            to={ROUTES.RECORD}
             onClick={(e) => handleNavMove(e)}
             className={({ isActive }) => getNavClassName(isActive)}
           >
@@ -59,7 +60,7 @@ function Nav() {
 
           {/* 내 정보 */}
           <NavLink
-            to='/mypage'
+            to={ROUTES.MY_PAGE}
             onClick={(e) => handleNavMove(e)}
             className={({ isActive }) => getNavClassName(isActive)}
           >

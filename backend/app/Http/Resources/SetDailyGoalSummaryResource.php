@@ -16,6 +16,7 @@ class SetDailyGoalSummaryResource extends JsonResource
     {
         return [
             'is_success' => $this['is_success'],
+            'record_status' => $this['record_status'],
             'daily_record_goals' => DailyRecordGoalResource::collection($this['daily_record_goals']),
         ];
     }

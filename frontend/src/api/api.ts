@@ -1,4 +1,4 @@
-import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest} from "./types";
+import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse} from "./types";
 
 const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
@@ -105,9 +105,9 @@ export const user_goals_store_api = async (params : GoalState ): Promise<ApiResp
   return data.data;
 };
 
-export const set_daily_condition_api = async (params : ConditionRequest ): Promise<ApiResponse<UserGoal[]>> => {
+export const set_daily_condition_api = async (params : ConditionRequest ): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
   const response : Response = await http.post(`${API_PATH}/set_daily_condition`, { data: params, credentials: true, xsrftoken: true });
-  const data : ApiNormalizedResponse<UserGoal[]> = await response.json();
+  const data : ApiNormalizedResponse<DailyGoalsSummaryResponse> = await response.json();
   return data.data;
 };
 
@@ -138,3 +138,15 @@ export const get_all_user_goals_api = async (): Promise<ApiResponse<UserGoal[]>>
   const data : ApiNormalizedResponse<UserGoal[]> = await response.json();
   return data.data;
 };
+
+export const get_my_page_summary_api = async (): Promise<ApiResponse<UserMyPageSummaryResponse>> => {
+  const response : Response = await http.get(`${API_PATH}/get_my_page_summary`, { credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<UserMyPageSummaryResponse> = await response.json();
+  return data.data;
+}
+
+export const set_user_day_ends_at_api = async (params : { day_ends_at: string }): Promise<ApiResponse<void>> => {
+  const response : Response = await http.post(`${API_PATH}/set_user_day_ends_at`, { data: params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+}

@@ -32,16 +32,24 @@ class DailyRecordGoalService {
         $todayRecords = $this->DailyRecordManager->get_record_lock_for_update($user_id, $today);
         $this->DailyRecordManager->reset_daily_records($todayRecords);
 
-        DailyRecord::create([
+        $dailyRecord = DailyRecord::create([
           'user_id' => $user_id,
           'selected_condition_type' => $condition_type->value,
           'record_date' => $today,
           'record_status' => RecordStatusType::ACTIVE->value,
           'is_success' => false,
+          'scheduled_day_ends_at' => Helper::getDailyRecordScheduledDayEndsAt($user_id, $today),
           'ended_at' => null,
         ]);
         $user_goals = $this->DailyRecordManager->get_user_condition_goals($user_id, $condition_type);
-        return $user_goals;
+        return [
+          'selected_today_condition' => $dailyRecord->selected_condition_type,
+          'is_success' => $dailyRecord->is_success,
+          'record_status' => $dailyRecord->record_status,
+          'scheduled_day_ends_at' => $dailyRecord->scheduled_day_ends_at,
+          'daily_record_goals' => [],
+          'user_goals' => $user_goals,
+        ];
     });
     return $result;
   }
@@ -100,10 +108,12 @@ class DailyRecordGoalService {
       if ($findDailyRecord && $is_success) {
           // created_at : insert 시 자동 , updated_at : update 시 자동
           $findDailyRecord->update(['is_success' => true, 'record_status' => RecordStatusType::CLOSED, 'ended_at' => now()]);
+          $findDailyRecord->refresh();
       }
       // return $dailyRecordGoals;
       return [
           'is_success' => $is_success,
+          'record_status' => $findDailyRecord->record_status,
           'daily_record_goals' => $dailyRecordGoals
       ];
     });
@@ -136,6 +146,7 @@ class DailyRecordGoalService {
               'selected_today_condition' => $selected_today_condition,
               'is_success' => $is_success,
               'record_status' => $record_status,
+              'scheduled_day_ends_at' => null,
               'daily_record_goals' => [],
               'user_goals' => [],
           ];
@@ -152,6 +163,7 @@ class DailyRecordGoalService {
           'selected_today_condition' => $selected_today_condition,
           'is_success' => $is_success,
           'record_status' => $record_status,
+          'scheduled_day_ends_at' => $dailyRecord->scheduled_day_ends_at,
           'daily_record_goals' => $dailyRecordGoals,
           'user_goals' => $userGoals,
       ];

@@ -27,14 +27,14 @@ function GoalInput({ onAddGoal } : GoalInputProps) {
           }
         }}
         aria-label="목표 입력"
-        className="h-14 min-w-0 flex-1 rounded-[10px] border border-[#7A7A7A] bg-white px-4 text-[16px] leading-normal text-[#111111] outline-none transition placeholder:text-[#b4b4b4] focus:border-[#111111]"
+        className="h-14 min-w-0 flex-2 rounded-[10px] border border-[#7A7A7A] bg-white px-4 text-[16px] leading-normal text-[#111111] outline-none transition placeholder:text-[#b4b4b4] focus:border-[#111111]"
       />
       <button
         type="button"
-        className="h-14 flex shrink-0 items-center justify-center rounded-[10px] bg-black px-6 text-[18px] font-bold tracking-[-0.03em] text-white transition hover:bg-[#1b1b1b]"
+        className="app-submit-btn"
         onClick={handleAddGoal}
       >
-        <span className="whitespace-nowrap">추가</span>
+        추가
       </button>
     </div>
   )

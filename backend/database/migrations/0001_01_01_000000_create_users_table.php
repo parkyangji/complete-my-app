@@ -40,6 +40,7 @@ return new class extends Migration
             $table->string('password');
             $table->string('nickname');
             $table->string('phone');
+            $table->time('day_ends_at')->default('00:00:00'); // 사용자 하루 마감 시간 (기본값: 자정)
             $table->rememberToken();
             $table->timestamps();
         });
