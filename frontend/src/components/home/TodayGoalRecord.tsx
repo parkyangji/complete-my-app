@@ -1,5 +1,6 @@
 import { set_daily_goal_record_api } from "../../api/api";
 import type { setDailyGoalSummaryResponse, UserGoalRequest } from "../../api/types";
+import GoalSuccessCheckbox from "../common/GoalSuccessCheckbox";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import { useDailyRecordGoalsStore} from "../../store/useDailyRecordGoalStore";
 import { createUniqueKey } from "../../utils/utils";
@@ -11,6 +12,7 @@ function TodayGoalRecord() {
   const setDailyRecordGoals = useDailyRecordGoalsStore((state) => state.setDailyRecordGoals);
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
   const setRecordStatus = useDailyRecordGoalsStore((state) => state.setRecordStatus);
+  const setStreakCount = useDailyRecordGoalsStore((state) => state.setStreakCount);
 
   const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
     set_daily_goal_record_api
@@ -36,6 +38,7 @@ function TodayGoalRecord() {
       setIsSuccess(result.content.is_success);
       setRecordStatus(result.content.record_status);
       setDailyRecordGoals(result.content.daily_record_goals);
+      setStreakCount(result.content.streak_count);
     }
   }
 
@@ -53,7 +56,8 @@ function TodayGoalRecord() {
         {userGoals.map((goal, index) => {
           const uniqueKey = createUniqueKey(goal.goal_title, index);
           const isSuccess = successGoalSet.has(goal.goal_title);
-
+          
+          // TODO : goal_title 기준이 아닌 goal_id 기준으로 변경 필요
           return (
             <button
               key={uniqueKey}
@@ -61,22 +65,7 @@ function TodayGoalRecord() {
               onClick={() => onGoalItemClick(goal.goal_title, isSuccess)}
               className="flex w-full items-center gap-3 text-left"
             >
-              <span
-                className={`flex h-4 w-4 items-center justify-center rounded-[3px] border-2 text-[0.875rem] font-bold ${
-                  isSuccess
-                    ? "border-[#d7d7d7] bg-white text-[#d7d7d7]"
-                    : "border-[#2d2d2d] bg-white text-transparent"
-                }`}
-              >
-                ✓
-              </span>
-              <span
-                className={`text-body font-semibold leading-normal tracking-[-0.02em] ${
-                  isSuccess ? "text-[#cdcdcd] line-through" : "text-[#080808]"
-                }`}
-              >
-                {goal.goal_title}
-              </span>
+              <GoalSuccessCheckbox isSuccess={isSuccess} goal_title={goal.goal_title} />
             </button>
           );
         })}

@@ -21,6 +21,7 @@ class UserDailyGoalSummaryResource extends JsonResource
             'scheduled_day_ends_at' => $this['scheduled_day_ends_at'],
             'daily_record_goals' => DailyRecordGoalResource::collection($this['daily_record_goals']),
             'user_goals' => UserGoalResource::collection($this['user_goals']),
+            'streak_count' => $this['streak_count'],
         ];
     }
 }

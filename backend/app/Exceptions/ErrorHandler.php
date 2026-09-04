@@ -25,6 +25,7 @@ class ErrorHandler
     // 1. API 요청(Postman, 앱, JS fetch 등)인 경우 --> app.php에서 정의
     public static function handleApiError(Throwable $e, $request)
     {
+        /*
         if ($e instanceof ValidationException) {
             Log::debug('handleApiError - ', $e->errors());
 
@@ -33,57 +34,73 @@ class ErrorHandler
             return ApiResource::fail('올바른 형식이 아닙니다.', 422, $e->errors());
         }
         // ... 나머지 match 문이나 if 문 로직들
+        */
+        if ($e instanceof AppException) {
+            Log::debug('handleApiError - AppException', ['errors' => $e->errors()]);
+            
+            return ApiResource::fail($e->getMessage(), $e->status(), $e->errors());
+        }
+
+        $debug = (bool) config('app.debug');
+
+        $message = $debug && $e->getMessage()
+            ? $e->getMessage()
+            : '서버 오류가 발생했습니다.';
+
+        if ($e instanceof ValidationException) {
+            return ApiResource::fail($message, 422, $e->errors());
+        }
+
+        if ($e instanceof AuthenticationException) {
+            return ApiResource::fail($message, 401);
+        }
+
+        if ($e instanceof AuthorizationException) {
+            return ApiResource::fail($message, 403);
+        }
+
+        if ($e instanceof ModelNotFoundException) {
+            return ApiResource::fail($message, 404);
+        }
+
+        return ApiResource::fail($message, 500);
     }
 
     // 2. 그 외 일반 웹 요청(브라우저 접속 등)인 경우
     // 별도의 return이 없으면 라라벨 기본 에러 핸들러가 실행됩니다.
     public function render($request, Throwable $e)
     {
+        if ($e instanceof AppException) {
+            Log::debug('handleApiError - AppException', ['errors' => $e->errors()]);
+            
+            return ApiResource::fail($e->getMessage(), $e->status(), $e->errors());
+        }
         /**
          * $request->validated()시 실행되는 순간(정확히는 그 전에) 자동으로 던져지는 예외
          * HTTP Request -> AuthLoginRequest 생성 -> authorize() 실행 -> rules() 기반 Validation 실행 -> (성공 시에만) Controller 진입
          */
+        $debug = (bool) config('app.debug');
+
+        $message = $debug && $e->getMessage()
+            ? $e->getMessage()
+            : '서버 오류가 발생했습니다.';
+
         if ($e instanceof ValidationException) {
-            return ApiResource::fail('요청 값이 올바르지 않습니다.',422, $e->errors());
+            return ApiResource::fail($message, 422, $e->errors());
         }
 
         if ($e instanceof AuthenticationException) {
-            return ApiResource::fail('로그인이 필요합니다.', 401);
+            return ApiResource::fail($message, 401);
         }
 
         if ($e instanceof AuthorizationException) {
-            return ApiResource::fail('권한이 없습니다.', 403);
+            return ApiResource::fail($message, 403);
         }
 
         if ($e instanceof ModelNotFoundException) {
-            return ApiResource::fail('리소스를 찾을 수 없습니다.', 404);
+            return ApiResource::fail($message, 404);
         }
 
-        // HttpException(404/429 등) 일반 처리
-        if ($e instanceof HttpExceptionInterface) {
-            $status = $e->getStatusCode();
-            $msg = match ($status) {
-                404 => '페이지를 찾을 수 없습니다.',
-                429 => '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
-                default => '요청을 처리할 수 없습니다.',
-            };
-            return ApiResource::fail($msg, $status);
-        }
-
-        // ✅ 여기서부터가 500 통일
-        // APP_DEBUG=true면 개발 중엔 에러를 보여주고,
-        // 운영(APP_DEBUG=false)에서는 내부 메시지를 숨기는 게 일반적
-        $debug = (bool) config('app.debug');
-
-        return ApiResource::fail(
-            $debug ? $e->getMessage() : '서버 오류가 발생했습니다.', // 운영으로 갈 때는 message는 무조건 일반 문구로 고정하고, 상세는 로그로만 남기는 형태로 바꾸면 됨.
-            500,
-            $debug ? [
-                'exception' => class_basename($e),
-                // 파일/라인 노출은 운영에선 위험하니 디버그에서만
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-            ] : null
-        );
+        return ApiResource::fail($message, 500);
     }
 }

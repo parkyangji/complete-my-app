@@ -34,6 +34,7 @@ function LoginForm() {
       navigate(ROUTES.HOME, { replace: true });
     }
   }
+  // TODO : 카카오 로그인 구현
   return (
     <form action={formAction} id="login" className="flex flex-col self-stretch space-y-6">
       <div className="flex flex-col outline outline-1 outline-offset-[-1px] outline-stone-500 rounded-[10px]">

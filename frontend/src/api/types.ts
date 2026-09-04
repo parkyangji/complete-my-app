@@ -71,6 +71,11 @@ export interface UserGoalRequest {
   goal_title : string,
 }
 
+export interface DailyGoalsRequest {
+  record_date : string,
+  include_streak : boolean,
+}
+
 export interface UserGoal extends UserGoalRequest {
   is_active: string
 }
@@ -93,6 +98,7 @@ export interface setDailyGoalSummaryResponse {
   is_success : boolean,
   record_status : RecordStatus,
   daily_record_goals : DailyRecordGoal[],
+  streak_count : number | null,
 }
 
 export interface DailyGoalsSummaryResponse {
@@ -101,7 +107,8 @@ export interface DailyGoalsSummaryResponse {
   record_status : RecordStatus | null,
   scheduled_day_ends_at : string | null,
   daily_record_goals : DailyRecordGoal[],
-  user_goals : UserGoal[]
+  user_goals : UserGoal[],
+  streak_count : number | null,
 }
 
 export interface MonthlySuccessRecordRequest {

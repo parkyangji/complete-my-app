@@ -14,6 +14,7 @@ class DailyRecord extends Model
 
     protected $fillable = [
         'user_id',
+        'user_goal_set_id',
         'selected_condition_type',
         'is_success',
         'memo',
@@ -24,6 +25,7 @@ class DailyRecord extends Model
     ];
 
     protected $casts = [
+        'user_goal_set_id' => 'int',
         'selected_condition_type' => GoalConditionType::class,
         'is_success' => 'boolean',
         'record_date' => 'date',
@@ -46,5 +48,11 @@ class DailyRecord extends Model
     public function dailyRecordGoals(): HasMany
     {
         return $this->hasMany(DailyRecordGoal::class);
+    }
+
+    // belongsTo()는 메서드명을 기준으로 FK를 추론합니다. 메서드명이 userGoalSets면 Laravel이 user_goal_sets_id를 찾을 수 있어요.
+    // public function userGoalSets() : BelongsTo {
+    public function userGoalSet() : BelongsTo {
+        return $this->belongsTo(UserGoalSet::class);
     }
 }

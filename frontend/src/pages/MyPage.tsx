@@ -53,13 +53,13 @@ function MyPage() {
         <MyPageCard>
           <UserProfileSummary nickname={nickname} joinedAt={joinedAt} />
         </MyPageCard>
-        <MyPageCard title="사용자 기본 정보" isReady={true} >
-          <MyPageCardItem title="완벽주의 점검" description="나의 완벽주의는 어느 정도인지 테스트 해볼 수 있어요!" onClick={() => {}} />
-        </MyPageCard>
-        <MyPageCard title="앱 사용 방식 설정" isReady={true} >
+        {/* <MyPageCard title="사용자 기본 정보" >
+          <MyPageCardItem title="완벽주의 점검" description="나의 완벽주의는 어느 정도인지 테스트 해볼 수 있어요!" onClick={() => {}} isReady={false}  />
+        </MyPageCard> */}
+        <MyPageCard title="앱 사용 방식 설정" >
           <MyPageCardItem title="하루 마감 시간 설정" value={formatToMeridiemTime(mypageSummary.day_ends_at)} description="마감 시간을 설정할 수 있어요!" onClick={() => navigate(ROUTES.DEADLINE_SETTING)} />
         </MyPageCard>
-        <MyPageCard title="데이터 관리" isReady={true}>
+        <MyPageCard title="데이터 관리" >
           <MyPageCardItem title="전체 기록 초기화" description="모든 기록이 삭제됩니다." onClick={() => {}} />
           <MyPageCardItem title="회원 탈퇴" description="계정이 삭제됩니다." onClick={() => {}} />
         </MyPageCard>

@@ -17,7 +17,7 @@ const GoalSetupButton = ({ buttons }: GoalSetupButtonProps) => {
             key={uniqueKey}
             type="button"
             onClick={btn.onClick}
-            className={` ${
+            className={`${
               isPrimary
                 ? "app-submit-btn"
                 : "app-submit-btn app-submit-btn-border"

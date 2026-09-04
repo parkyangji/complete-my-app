@@ -1,4 +1,4 @@
-import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse} from "./types";
+import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest as MonthlyRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
 
 const BASE_PATH = "http://localhost:8000";
 const API_PATH = BASE_PATH + "/api";
@@ -117,18 +117,14 @@ export const set_daily_goal_record_api = async (params : UserGoalRequest): Promi
   return data.data;
 };
 
-export const get_daily_goals_api = async (): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
-  const response : Response = await http.get(`${API_PATH}/get_daily_goals`, { credentials: true, xsrftoken: true });
+export const get_daily_goals_api = async (params : DailyGoalsRequest): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
+  const response : Response = await http.post(`${API_PATH}/get_daily_goals`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<DailyGoalsSummaryResponse> = await response.json();
   return data.data;
 };
 
-export const get_monthly_success_records_api = async (params : MonthlySuccessRecordRequest): Promise<ApiResponse<DailyRecord[]>> => {
-  const query = new URLSearchParams({
-    year: String(params.year),
-    month: String(params.month),
-  });
-  const response : Response = await http.get(`${API_PATH}/monthly_success_records?${query.toString()}`, { credentials: true, xsrftoken: true });
+export const get_monthly_records_api = async (params : MonthlyRecordRequest): Promise<ApiResponse<DailyRecord[]>> => {
+  const response : Response = await http.post(`${API_PATH}/get_monthly_records`, { data : params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<DailyRecord[]> = await response.json();
   return data.data;
 };

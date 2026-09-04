@@ -14,7 +14,7 @@ class DailyRecordResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
+        return [ // 모델로 전달 받으면 ->
             'selected_condition_type' => $this->selected_condition_type,
             'is_success' => $this->is_success,
             'memo' => $this->memo,

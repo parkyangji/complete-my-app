@@ -27,9 +27,9 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/user_goals_store', [GoalSetupController::class, 'user_goals_store']);
     Route::post('/set_daily_condition', [DailyRecordGoalController::class, 'set_daily_condition']);
-    Route::get('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals']);
+    Route::post('/get_daily_goals', [DailyRecordGoalController::class, 'get_daily_goals']);
     Route::get('/get_all_user_goals', [GoalSetupController::class, 'get_all_user_goals']);
-    Route::get('/monthly_success_records', [DailyRecordGoalController::class, 'get_monthly_success_records']);
+    Route::post('/get_monthly_records', [DailyRecordGoalController::class, 'get_monthly_records']);
     Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record']);
     Route::get('/get_my_page_summary', [AuthController::class, 'get_my_page_summary']);
     Route::post('/set_user_day_ends_at', [AuthController::class, 'set_user_day_ends_at']);

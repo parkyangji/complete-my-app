@@ -3,6 +3,7 @@ import type { ConditionRequest, DailyGoalsSummaryResponse, GoalLevel } from "../
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import useRequireLogin from "../../hooks/useRequireLogin";
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
+import { formatGoalLevelLabel } from "../../utils/utils";
 
 /**
  * 오늘의 컨디션이 선택되지 않은 경우 보여지는 컴포넌트
@@ -51,7 +52,7 @@ function NotTodayCondition() {
             data-condition={level}
             className="app-btn flex w-full items-center justify-center py-2.5 text-title"
           >
-            {level.toUpperCase()}
+            {formatGoalLevelLabel(level)}
           </button>
         ))}
       </div>

@@ -14,6 +14,7 @@ function Home() {
   useDailyGoalsExpiry(isLoggedIn);
 
   const dailyRecordGoals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals); // dailyRecordGoals를 구독하여 상태 변경 시 컴포넌트가 리렌더링되도록 함.
+  
   useEffect(() => {
     console.log("dailyRecordGoals :", dailyRecordGoals);
   }, [dailyRecordGoals]);

@@ -8,7 +8,7 @@ interface UserProfileSummaryProps {
 
 function UserProfileSummary({ nickname, joinedAt }: UserProfileSummaryProps) {
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex items-center gap-4">
       <div
         className="h-15 w-15 shrink-0 rounded-full bg-sub-brand"
         aria-hidden="true"
@@ -19,12 +19,12 @@ function UserProfileSummary({ nickname, joinedAt }: UserProfileSummaryProps) {
             {nickname}
           </p>
           <p className="mt-2 flex items-center gap-2 text-description leading-none text-[#181818]">
-            <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />
+            <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true"/>
             <span className="whitespace-nowrap">가입일 {joinedAt}</span>
           </p>
         </div>
         <div className="shrink-0 self-center py-2 px-3 bg-neutral-100 rounded-[5px] inline-flex justify-center items-center">
-          <span className="text-[10px] whitespace-nowrap">닉네임 변경</span>
+          <span className="text-small whitespace-nowrap">닉네임 변경</span>
         </div>
       </div>
     </div>
