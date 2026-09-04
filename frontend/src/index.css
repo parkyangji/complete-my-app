@@ -29,6 +29,7 @@ body {
 
 #root {
   height: 100%;
+  min-height: 100vh;
   overflow: hidden;
 }
 
@@ -76,6 +77,22 @@ input:-webkit-autofill:active {
 }
 
 @layer components {
+  .app-submit-btn {
+    @apply bg-black py-4 rounded-[10px] text-white text-sub-title font-semibold flex flex-1 justify-center;
+  }
+
+  .app-submit-btn-border {
+    @apply border border-black bg-white text-black;
+  }
+
+  .app-submit-btn-brand {
+    @apply bg-brand text-white;
+  }
+
+  .app-submit-sub-btn-brand {
+    @apply bg-sub-brand text-brand;
+  }
+
   .app-card-ui {
     @apply rounded-card bg-white px-5 py-5;
   }

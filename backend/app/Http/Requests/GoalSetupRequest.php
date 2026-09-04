@@ -27,7 +27,7 @@ class GoalSetupRequest extends FormRequest
         foreach (GoalConditionType::cases() as $type) {
             $key = $type->value;
             // 배열인지
-            $rules[$key] = ['required', 'array'];
+            $rules[$key] = ['required', 'array', 'min:1'];
             // 각 요소에 id 있는지 확인
             $rules["$key.*.id"] = ['required', 'string', 'max:50'];
             // 각 요소에 content 있는지 확인

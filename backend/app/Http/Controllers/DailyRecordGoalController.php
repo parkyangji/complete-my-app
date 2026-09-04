@@ -3,17 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BaseConditionRequest;
-use App\Http\Requests\MonthSuccessRecordRequest;
+use App\Http\Requests\GetDailyGoalsRequest;
+use App\Http\Requests\MonthRecordRequest;
 use App\Http\Resources\UserDailyGoalSummaryResource;
-use App\Http\Resources\UserGoalResource;
 use App\Http\Requests\SetDailyGoalRecordRequest;
 use App\Http\Resources\ApiResource;
-use App\Http\Resources\DailyRecordGoalResource;
 use App\Http\Resources\DailyRecordResource;
 use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
 use App\Support\Helper;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class DailyRecordGoalController
@@ -40,8 +38,8 @@ class DailyRecordGoalController
 
         $user_id = $request->user()->id;
 
-        $user_goals = $this->DailyRecordGoalService->set_daily_condition($user_id, $request->condition_type());
-        return ApiResource::ok(UserGoalResource::collection($user_goals), '오늘의 컨디션이 설정되었습니다. 컨디션에 따른 목표값 반환');
+        $allData = $this->DailyRecordGoalService->set_daily_condition($user_id, $request->condition_type());
+        return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '오늘의 컨디션이 설정되었습니다. 컨디션에 따른 목표값 반환');
     }
 
     public function set_daily_goal_record(SetDailyGoalRecordRequest $request) {
@@ -56,17 +54,18 @@ class DailyRecordGoalController
         return ApiResource::ok(new SetDailyGoalSummaryResource($allData), '오늘의 목표 추가');
     }
 
-    public function get_daily_goals(Request $request) {
+    public function get_daily_goals(GetDailyGoalsRequest $request) {
         $user_id = $request->user()->id;
-        $today = Helper::getNowDate();
+        $date = $request->record_date(); // js에서 넘기는 걸로 변경한다. (달력 조회시에도 사용을 위함.)
+        $include_streak = $request->include_streak();
     
-        $allData = $this->DailyRecordGoalService->get_daily_goals($user_id, $today);
+        $allData = $this->DailyRecordGoalService->get_daily_goals($user_id, $date, $include_streak);
 
         return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '다 가죠옴');
     }
 
-    public function get_monthly_success_records(MonthSuccessRecordRequest $request) {
-        $records = $this->DailyRecordGoalService->get_monthly_success_records(
+    public function get_monthly_records(MonthRecordRequest $request) {
+        $records = $this->DailyRecordGoalService->get_monthly_records(
             $request->user()->id,
             $request->year(),
             $request->month()

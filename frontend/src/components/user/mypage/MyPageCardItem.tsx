@@ -6,15 +6,24 @@ interface MyPageCardItemProps {
   title: string;
   description?: string;
   value?: string;
+  onClick: () => void;
+  isReady?: boolean;
 }
 
-function MyPageCardItem({ title, description, value }: MyPageCardItemProps) {
+function MyPageCardItem({ title, description, value, onClick, isReady = true }: MyPageCardItemProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3">
+      <div onClick={onClick} className="flex items-center justify-between gap-3">
         <span className="font-bold text-[#080808]">{title}</span>
         {value && (
           <span className="flex-1 text-end text-description text-brand font-bold">{value}</span>
+        )}
+        {!isReady && (
+          <div className='flex-1 text-end'>
+            <span className="rounded-[10px] bg-[#fff5f5] px-2 py-1 text-[0.65rem] font-bold leading-none tracking-[-0.03em] text-warning">
+              준비중
+            </span>
+          </div>
         )}
         <FontAwesomeIcon
             icon={faChevronRight}

@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class MonthSuccessRecordRequest extends FormRequest
+class GetDailyGoalsRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -22,18 +22,18 @@ class MonthSuccessRecordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'year' => ['required', 'integer', 'min:2000', 'max:2100'],
-            'month' => ['required', 'integer', 'min:1', 'max:12'],
+            'record_date' => ['required', 'date_format:Y-m-d'],
+            'include_streak' => ['boolean'], 
         ];
     }
 
-    public function year(): int
+    public function record_date(): string
     {
-        return (int) $this->input('year');
+        return $this->input('record_date');
     }
 
-    public function month(): int
+    public function include_streak(): bool
     {
-        return (int) $this->input('month');
+        return $this->boolean('include_streak');
     }
 }

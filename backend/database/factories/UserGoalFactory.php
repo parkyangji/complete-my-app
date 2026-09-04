@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class UserGoalFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * UserGoal::factory()->create(); 시 기본적으로 넣을 것
      *
      * @return array<string, mixed>
      */
@@ -28,7 +28,8 @@ class UserGoalFactory extends Factory
             //     '명상 10분 하기',
             //     '스트레칭 하기'
             // ]),
-            'is_active' => true
+            'is_active' => true,
+            'user_goal_set_id' => 1
         ];
     }
 

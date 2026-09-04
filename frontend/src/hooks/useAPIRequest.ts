@@ -17,7 +17,7 @@ export function useAPIRequest<T, P = void>(
   const request = useCallback(
     async (params?: P): Promise<ApiResponse<T>> => {
       // setIsLoading(true);
-      // TODO : 로딩 스피너 고도화 하기 => React Query에서 전역 로딩
+      // TODO : 로딩 스피너 고도화 하기 => React Query에서 전역 로딩 + 쿼리 캐시 적용 invalidate query
       const loadingSpennerEl = document.getElementById('loading-spinner') as HTMLElement;
       loadingSpennerEl.style.display = 'block';
       

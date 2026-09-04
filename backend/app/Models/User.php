@@ -30,7 +30,8 @@ class User extends Authenticatable
         'username',
         'password',
         'nickname',
-        'phone'
+        'phone',
+        'day_ends_at'
     ];
 
     // protected $guarded = ['id']; // 빠른 개발 / 내부 관리자
@@ -61,7 +62,7 @@ class User extends Authenticatable
     /**
      * 사용자가 미리 설정한 목표들
      */
-    public function userGoals(): HasMany
+    public function userGoals(): HasMany // User 한 명은 여러 UserGoal 가진다.
     {
         return $this->hasMany(UserGoal::class);
     }
@@ -73,4 +74,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(DailyRecord::class);
     }
+
+    public function userGoalSets() : HasMany {
+        return $this->hasMany(UserGoalSet::class);
+    }
 }
+

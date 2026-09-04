@@ -5,6 +5,7 @@ import type { LoginRequest, LoginDataResponse } from "../../api/types";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import { useNavigate } from "react-router";
 import { useLoginStore } from "../../store/useUserStore";
+import { ROUTES } from "../../constants/routes";
 
 function LoginForm() {
   const navigate = useNavigate();
@@ -30,9 +31,10 @@ function LoginForm() {
       // }
       setLogin(response.content);
       /// replace: true를 설정하면 뒤로가기를 했을 때 로그인 페이지가 다시 나오지 않습니다.
-      navigate("/", { replace: true });
+      navigate(ROUTES.HOME, { replace: true });
     }
   }
+  // TODO : 카카오 로그인 구현
   return (
     <form action={formAction} id="login" className="flex flex-col self-stretch space-y-6">
       <div className="flex flex-col outline outline-1 outline-offset-[-1px] outline-stone-500 rounded-[10px]">
@@ -40,8 +42,8 @@ function LoginForm() {
         <input id="password" type="password" name="password" required placeholder="비밀번호" autoComplete="current-password"  className="border-t border-stone-500 outline-0 h-20 px-3 text-lg" />
       </div>
       {/* 로그인 버튼 */}
-      <button className="self-stretch bg-black py-5 rounded-[10px]">
-        <div className="justify-start text-white text-xl font-semibold leading-8">로그인</div>
+      <button className="app-submit-btn">
+        로그인
       </button>
     </form> 
   )
