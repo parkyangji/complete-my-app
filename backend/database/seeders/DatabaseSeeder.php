@@ -33,7 +33,8 @@ class DatabaseSeeder extends Seeder
             'nickname' => 'test',
             'phone' => '01000000000',
             'username' => 'test',
-            'password' => '1234'
+            'password' => '1234',
+            'profile_url' => url(config('app.default_profile_image_path')),
         ]);
 
         UserGoalSet::query()->create([

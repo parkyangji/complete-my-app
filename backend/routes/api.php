@@ -18,10 +18,11 @@ Route::get('/test-cors', function (Request $request) {
 
 // Laravel에서 routes/api.php는 기본적으로 이런 식의 stateless API 용도로 설계되어 있지만, Sanctum을 사용하여 세션 기반 인증도 충분히 구현할 수 있습니다.
 // stateless = 서버가 이전 요청을 기억하지 않음, stateful = 서버가 세션 등을 통해 이전 요청 상태를 기억함
-
 Route::post('/register', [AuthController::class, 'register'])->middleware('web'); 
 Route::post('/check_username', [AuthController::class, 'check_username']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('web'); 
+Route::get('/oauth/kakao/redirect', [AuthController::class, 'kakao_redirect'])->middleware('web');
+Route::get('/get_init_user', [AuthController::class, 'get_init_user'])->middleware('web');
 
 Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -33,6 +34,7 @@ Route::middleware(['web', 'auth:sanctum'])->group(function () {
     Route::post('/set_daily_goal_record', [DailyRecordGoalController::class, 'set_daily_goal_record']);
     Route::get('/get_my_page_summary', [AuthController::class, 'get_my_page_summary']);
     Route::post('/set_user_day_ends_at', [AuthController::class, 'set_user_day_ends_at']);
+    Route::post('/update_profile', [AuthController::class, 'update_profile']);
 });
 
 // 🛡️ 보호된 라우트: 'auth:sanctum' 미들웨어는 세션 인증을 자동으로 처리합니다.

@@ -15,7 +15,7 @@ function NotTodayCondition() {
   const setHasLoadedDailyGoals = useDailyRecordGoalsStore((state) => state.setHasLoadedDailyGoals);
 
   const { request: set_daily_condition } = useAPIRequest<DailyGoalsSummaryResponse, ConditionRequest>(
-    set_daily_condition_api
+    set_daily_condition_api, true
   );
 
   const conditionClick = async (e : React.MouseEvent) => {
@@ -27,7 +27,7 @@ function NotTodayCondition() {
     const target = e.currentTarget as HTMLElement;
     const condition_type = target.dataset.condition as GoalLevel;
     const result = await set_daily_condition({condition_type});
-    console.log("conditionClick - ", result);
+    // console.log("conditionClick - ", result);
     if (result.content) {
       setDailyGoalsSummary(result.content);
       setHasLoadedDailyGoals(true);
@@ -50,7 +50,7 @@ function NotTodayCondition() {
             type="button"
             onClick={conditionClick}
             data-condition={level}
-            className="app-btn flex w-full items-center justify-center py-2.5 text-title"
+            className="app-btn flex w-full items-center justify-center text-title"
           >
             {formatGoalLevelLabel(level)}
           </button>

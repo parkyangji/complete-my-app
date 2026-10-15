@@ -34,15 +34,26 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             // $table->string('name');
-            $table->string('username')->unique(); // user_id로 변경
+            $table->string('username')->unique(); // 아이디임
             // $table->string('email')->unique();
             // $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable(); // 소셜 로그인 시 비밀번호가 없을 수 있으므로 nullable
             $table->string('nickname');
-            $table->string('phone');
+            $table->string('phone')->nullable();
             $table->time('day_ends_at')->default('00:00:00'); // 사용자 하루 마감 시간 (기본값: 자정)
+            $table->string('profile_url')->nullable(); // 프로필 이미지 경로
             $table->rememberToken();
             $table->timestamps();
+        });
+
+        Schema::create('social_accounts', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade'); // users 테이블의 id를 참조
+            $table->string('provider_name'); // 예: 'kakao'
+            $table->string('provider_id'); // 소셜 로그인 제공자의 고유 ID
+            $table->timestamps();
+
+            $table->unique(['provider_name', 'provider_id']); // provider_name과 provider_id의 조합이 유일해야 함
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -74,5 +85,6 @@ return new class extends Migration
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('social_accounts');
     }
 };

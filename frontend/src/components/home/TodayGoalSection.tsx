@@ -1,16 +1,13 @@
-import { useNavigate } from "react-router";
 import { useDailyRecordGoalsStore } from "../../store/useDailyRecordGoalStore";
 import HasTodayCondition from "./HasTodayCondition";
 import NotTodayCondition from "./NotTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
 import { useConfirmGoalSetupMove } from "../../hooks/useConfirmGoalSetup";
-import { ROUTES } from "../../constants/routes";
 
 /**
  * 오늘의 목표 섹션을 표시하는 컴포넌트
  */
 function TodayGoalSection() {
-  const navigate = useNavigate();
   const confirmGoalSetupMove = useConfirmGoalSetupMove();
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
   // 선택한 컨디션이 있지만 이미 성공 처리된 경우 버튼 비활성화
@@ -19,8 +16,7 @@ function TodayGoalSection() {
 
   // 목표 재설정 버튼
   const reSetupClick = async () => {
-    if (!confirmGoalSetupMove()) return;
-    navigate(ROUTES.SETUP);
+    await confirmGoalSetupMove();
   }
 
   const renderTodayGoal = () => {

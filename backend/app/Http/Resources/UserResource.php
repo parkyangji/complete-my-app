@@ -24,6 +24,8 @@ class UserResource extends JsonResource
             'nickname' => $this->nickname,
             'phone' => $this->phone,
             'created_at' => $this->created_at?->toDateString(),
+            'profile_url' => $this->profile_url,
+            'default_profile_url' => url(config('app.default_profile_image_path')),
         ];
     }
 }

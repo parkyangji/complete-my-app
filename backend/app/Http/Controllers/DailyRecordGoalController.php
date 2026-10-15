@@ -39,7 +39,7 @@ class DailyRecordGoalController
         $user_id = $request->user()->id;
 
         $allData = $this->DailyRecordGoalService->set_daily_condition($user_id, $request->condition_type());
-        return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '오늘의 컨디션이 설정되었습니다. 컨디션에 따른 목표값 반환');
+        return ApiResource::ok(new UserDailyGoalSummaryResource($allData), '오늘의 컨디션이 설정되었습니다.');
     }
 
     public function set_daily_goal_record(SetDailyGoalRecordRequest $request) {

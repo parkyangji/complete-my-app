@@ -5,6 +5,8 @@ import { faLightbulb } from "@fortawesome/free-regular-svg-icons";
 import { useMypageSummaryStore } from "../store/useMypageSummaryStore";
 import { set_user_day_ends_at_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
+import { useAPIRequest } from "../hooks/useAPIRequest";
+import { useModalStore } from "../store/useModalStore";
 
 const DEADLINE_TIME_OPTIONS = [
   { value: "00:00:00", label: "AM 12:00", descriptionLabel: "새벽 12:00", hour: 12, minute: 0 },
@@ -14,9 +16,11 @@ const DEADLINE_TIME_OPTIONS = [
 ];
 
 function DeadlineSetting() {
+  const { request: set_user_day_ends_at } = useAPIRequest(set_user_day_ends_at_api, true);
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals).selected_today_condition;
   const dayEndsAt = useMypageSummaryStore((state) => state.getDayEndsAt());
   const setDayEndsAt = useMypageSummaryStore((state) => state.setDayEndsAt);
+  const confirmModal = useModalStore((state) => state.confirmModal);
   const savedDeadlineTime = DEADLINE_TIME_OPTIONS.find((timeOption) => timeOption.value === dayEndsAt);
   if (!savedDeadlineTime) {
     throw new Error(`지원하지 않는 하루 마감 시간입니다: dayEndsAt = ${dayEndsAt} savedDeadlineTime = ${savedDeadlineTime}`);
@@ -24,16 +28,19 @@ function DeadlineSetting() {
 
   const [selectedTime, setSelectedTime] = useState(savedDeadlineTime);
   const handleSave = async () => {
+    console.log("handleSave - selectedTime.value:", selectedTime.value, "savedDeadlineTime.value:", savedDeadlineTime.value, selectedTodayCondition);
     if (selectedTodayCondition) {
-      const isConfirmed = confirm(`현재 진행중인 목표가 있습니다. 하루 마감 시간 변경은 오늘이 아닌 내일부터 적용됩니다. 계속 진행하시겠습니까?`);
+      const isConfirmed = await confirmModal({
+        title: '현재 진행중인 목표가 있습니다.',
+        message: '하루 마감 시간 변경은 오늘이 아닌 내일부터 적용됩니다. 계속 진행하시겠습니까?',
+      });
       if (!isConfirmed) {
         return;
       }
     }
 
-    const result = await set_user_day_ends_at_api({ day_ends_at: selectedTime.value });
+    const result = await set_user_day_ends_at({ day_ends_at: selectedTime.value });
     if (result.success) {
-      alert(result.message);
       setDayEndsAt(selectedTime.value);
     }
   };
@@ -47,7 +54,7 @@ function DeadlineSetting() {
           <p>설정한 시간이 지나면 새로운 하루가 시작됩니다.</p>
         </div>
 
-        <div className="mt-4 rounded-card bg-white px-5 py-7 text-center shadow-[0_10px_28px_rgba(0,0,0,0.04)]">
+        <div className="mt-4 rounded-card bg-white px-5 py-7 text-center">
           <p className="mb-4 text-description font-medium tracking-[-0.03em] text-grey">
             현재 마감 시간
           </p>
@@ -63,7 +70,7 @@ function DeadlineSetting() {
             시간 선택
           </h2>
 
-          <div className="rounded-card bg-white px-5 pb-6 pt-8 shadow-[0_10px_28px_rgba(0,0,0,0.04)]">
+          <div className="rounded-card bg-white px-5 pb-6 pt-8">
             <fieldset className="grid grid-cols-2 gap-3">
               <legend className="sr-only">하루 마감 시간 선택</legend>
               {DEADLINE_TIME_OPTIONS.map((timeOption) => {
@@ -127,13 +134,15 @@ function DeadlineSetting() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSave}
-          className="app-submit-btn app-submit-btn-brand"
-        >
-          저장
-        </button>
+        <div>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="app-submit-btn app-submit-btn-brand"
+          >
+            저장
+          </button>
+        </div>
 
         
       </section>

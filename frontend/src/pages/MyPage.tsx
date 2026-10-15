@@ -18,6 +18,7 @@ function MyPage() {
   const loginUser = useLoginStore((state) => state.user);
   const nickname = loginUser?.user.nickname ?? "";
   const joinedAt = loginUser?.user.created_at ?? "";
+  const defaultProfileUrl = loginUser?.user.default_profile_url ?? "";
   const mypageSummary = useMypageSummaryStore((state) => state.mypageSummary);
   const setMypageSummary = useMypageSummaryStore((state) => state.setMypageSummary);
 
@@ -51,9 +52,15 @@ function MyPage() {
       <Header title="내 정보" />
       <section className="flex flex-1 flex-col gap-5 bg-grey-bg px-5 pb-5 pt-5 overflow-y-auto">
         <MyPageCard>
-          <UserProfileSummary nickname={nickname} joinedAt={joinedAt} />
+          <UserProfileSummary
+            nickname={nickname}
+            joinedAt={joinedAt}
+            profileUrl={mypageSummary.profile_url ?? defaultProfileUrl}
+            onClick={() => navigate(ROUTES.PROFILE_EDIT)}
+          />
         </MyPageCard>
-        {/* <MyPageCard title="사용자 기본 정보" >
+        {/* 2026.07.11 by yang 우선 기본 기능에 집중하기 위해 완벽주의 점검 기능은 제거. 추후 필요 시 다시 추가 가능.
+         <MyPageCard title="사용자 기본 정보" >
           <MyPageCardItem title="완벽주의 점검" description="나의 완벽주의는 어느 정도인지 테스트 해볼 수 있어요!" onClick={() => {}} isReady={false}  />
         </MyPageCard> */}
         <MyPageCard title="앱 사용 방식 설정" >

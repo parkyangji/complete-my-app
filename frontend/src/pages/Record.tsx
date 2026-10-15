@@ -3,9 +3,10 @@ import { get_daily_goals_api, get_monthly_records_api } from "../api/api";
 import type { DailyGoalsRequest, DailyGoalsSummaryResponse, DailyRecord, MonthlySuccessRecordRequest } from "../api/types";
 import Header from "../components/Header";
 import RecordCalendar from "../components/record/RecordCalendar";
-import RecordDetailModal from "../components/record/RecordDetailModal";
+import RecordDetail from "../components/record/RecordDetailModal";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { toLocalDateKey } from "../utils/utils";
+import ModalBackground from "../components/common/ModalBackground";
 
 function Record() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date()); // 현재 조회할 달
@@ -69,7 +70,7 @@ function Record() {
   return (
     <>
       <Header title="기록 내역" />
-      <section className="relative flex gap-7 flex-1 flex-col px-5 py-6 overflow-y-auto">
+      <section className="flex gap-7 flex-1 flex-col px-5 py-6 overflow-y-auto">
         <RecordCalendar
           selectedDate={selectedDate}
           currentMonth={currentMonth}
@@ -85,11 +86,13 @@ function Record() {
         </div>
 
         {selectedDate && selectedDailyData && (
-          <RecordDetailModal
-            dailyData={selectedDailyData}
-            selectedDate={selectedDate}
-            onClose={closeDetailModal}
-          />
+          <ModalBackground isOpen={true} onClose={closeDetailModal}>
+            <RecordDetail
+              dailyData={selectedDailyData}
+              selectedDate={selectedDate}
+              onClose={closeDetailModal}
+            />
+          </ModalBackground>
         )}
       </section>
     </>

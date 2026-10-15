@@ -124,4 +124,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'default_profile_image_path' => '/storage/images/default_image.png',
+
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
 ];

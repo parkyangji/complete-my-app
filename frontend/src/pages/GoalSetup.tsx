@@ -9,6 +9,7 @@ import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import type { GoalState, UserGoal } from "../api/types";
 import Header from "../components/Header";
 import { ROUTES } from "../constants/routes";
+import { useModalStore } from "../store/useModalStore";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -24,9 +25,10 @@ function GoalSetupLayout() {
     get_all_user_goals_api
   );
   
-  // TODO : 목표 설정이 바뀐다면 기존 목표들 초기화 필요 => 변경 전에 초기화 안내 모달
   const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
   const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
+
+  const confirmModal = useModalStore((state) => state.confirmModal);
 
   // 최초 1회시 목표값 리셋
   useEffect(() => {
@@ -45,10 +47,14 @@ function GoalSetupLayout() {
   const [stepIndex, setStepIndex] = useState(0);
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
   const lastStepIndex = goalSetupSteps.length - 1;
-  const next = () => {
+  const next = async () => {
     if (stepIndex === 0 && !isEmptyGoals()) {
-      // TODO : 모달을 띄운 후 '초기화' 버튼을 누르면 초기화, '취소' 버튼을 누르면 그대로 유지, '확인' 버튼을 누르면 다음 단계로 이동
-      const isConfirmed = confirm("기존 목표가 있습니다. 수정하시려면 확인 버튼을 눌러주세요.");
+      // FIXME : 모달을 띄운 후 '취소' 버튼을 누르면 그대로 유지, '확인' 버튼을 누르면 다음 단계로 이동
+      // const isConfirmed = confirm("기존 목표가 있습니다. 수정하시려면 확인 버튼을 눌러주세요.");
+      const isConfirmed = await confirmModal({
+        title: '기존 목표가 있습니다.',
+        message: '수정하시려면 확인 버튼을 눌러주세요.',
+      });
       if (!isConfirmed) {
         return;
       }
@@ -71,7 +77,10 @@ function GoalSetupLayout() {
     navigate(ROUTES.HOME);
   };
   const submit = async () => {
-    const isComplited = confirm('저장하시겠습니까?');
+    // const isComplited = confirm('저장하시겠습니까?');
+    const isComplited = await confirmModal({
+        title: '저장하시겠습니까?',
+    });
     if (isComplited) {
       // TODO : 기존 목표와 바꾼 것이 없는지 체크 후 바뀐 것이 없으면 alert('바뀐 것이 없습니다.') 후 return
       await user_goals_store(currentGoals);

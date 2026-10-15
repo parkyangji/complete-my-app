@@ -26,6 +26,10 @@ interface LoginState {
   setLogin: (data: LoginDataResponse) => void;
 }
 
+/**
+ * 1. 로그인 폼에서 로그인 성공시
+ * 2. SNS 로그인 후 홈으로 리다이렉션될 때, 새로고침할 때 (최초 1회만 실행)
+ */
 export const useLoginStore = create<LoginState>((set) => ({
   user: null,
   isLoggedIn: false,
