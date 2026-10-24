@@ -1,6 +1,10 @@
 import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
 
-const BASE_PATH = "http://localhost:8000";
+const BASE_PATH = import.meta.env.VITE_API_URL;
+
+if (!BASE_PATH) {
+  throw new Error("VITE_API_URL 환경변수가 설정되지 않았습니다.");
+}
 const API_PATH = BASE_PATH + "/api";
 const CSRF = "/sanctum/csrf-cookie";  
 

@@ -126,5 +126,10 @@ return [
 
     'default_profile_image_path' => '/storage/images/default_image.png',
 
-    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+    'web_frontend_url' => env('WEB_FRONTEND_URL', 'http://localhost:5173'),
+
+    'mobile_deep_link_url' => env(
+        'MOBILE_DEEP_LINK_URL',
+        'com.complete.myapp://oauth/kakao/complete'
+    ),
 ];

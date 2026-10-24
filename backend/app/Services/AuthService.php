@@ -96,12 +96,16 @@ class AuthService
 
     public function send_kakao_login_code(string $code): ?array
     {
-        $response = Http::asForm()->post(getenv('KAKAO_REQUEST_TOKEN_URI'), [
+        if (!$code) {
+            return null;
+        }
+
+        $response = Http::asForm()->post(config('services.kakao.request_token_uri'), [
             'grant_type' => 'authorization_code',
-            'client_id' => getenv('KAKAO_REST_API_KEY'),
-            'redirect_uri' => getenv('KAKAO_REDIRECT_URI'),
+            'client_id' => config('services.kakao.rest_api_key'),
+            'redirect_uri' => config('services.kakao.redirect_uri'),
             'code' => $code,
-            'client_secret' => getenv('KAKAO_CLIENT_SECRET'),
+            'client_secret' => config('services.kakao.client_secret'),
         ]);
 
         if ($response->failed()) {
@@ -113,17 +117,17 @@ class AuthService
 
     public function login_kakao_user(array $tokenData)
     {
-        $accessToken = $tokenData['access_token'];
+        $accessToken = $tokenData['access_token']; // 실제 인증 토큰
         if (!$accessToken) {
             throw new Exception('Access token is missing.');
         }
-        logger()->info("Kakao access token: {$accessToken} tokenData: " . json_encode($tokenData));
+        // logger()->info("Kakao access token: {$accessToken} tokenData: " . json_encode($tokenData));
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $accessToken,
             'Content-Type' => 'application/x-www-form-urlencoded;charset=utf-8',
             'property' => ['kakao_account'],
-        ])->get(getenv('KAKAO_USER_INFO_URI'));
+        ])->get(config('services.kakao.user_info_uri'));
 
         if ($response->failed()) {
             throw new Exception('Failed to fetch user info from Kakao.');
@@ -134,7 +138,7 @@ class AuthService
             throw new Exception('Invalid user info received from Kakao.');
         }
 
-        $kakaoUserId = $userInfo['id'];
+        $kakaoUserId = $userInfo['id']; // 카카오 서비스 회원번호
         $userNickname = $userInfo['kakao_account']['profile']['nickname'] ?? '카카오 사용자';
         $profile_image_url = $userInfo['kakao_account']['profile']['profile_image_url'] ?? url(config('app.default_profile_image_path'));
 

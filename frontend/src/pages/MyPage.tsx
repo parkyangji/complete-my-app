@@ -37,6 +37,7 @@ function MyPage() {
 
   useEffect(() => {
     const loadData = async () => {
+      // TODO : 장크/프레임 드랍에 따른 처리 필요, Chrome DevTools의 Performance(성능) 탭을 이용한 디버깅 필요
       const result = await getMyPageSummary();
       console.log("getMyPageSummary - ", result);
       if (!result.content) return;

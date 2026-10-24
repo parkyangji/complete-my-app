@@ -37,8 +37,8 @@ function Layout({ isNavVisible = true }: LayoutProps) {
   // }, []);
 
   return (
-    <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden relative'>
-      <main ref={mainRef} className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
+    <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden relative notch-safe-area'>
+      <main ref={mainRef} className='mx-auto flex flex-1 min-h-0 w-full max-w-md flex-col overflow-hidden'>
         <div className="flex min-h-full flex-col">
           <Outlet/>
         </div>

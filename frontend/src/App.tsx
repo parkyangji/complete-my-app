@@ -36,8 +36,7 @@ function App() {
         await connect_cores_test_api();
 
         const response = await getLoginUser();
-        
-        if (response.content?.user) {
+        if (response.success && response.content?.user) {
           setLogin(response.content);
         }
         

@@ -118,25 +118,17 @@ class AuthController extends Controller
     public function kakao_redirect(Request $request)
     {
         $code = $request->query('code');
-        // PENDING: 카카오 로그인 리디렉션 에러 처리 로직 추가 필요 및 사용자 정보 보안 강화
-        if (!$code) {
-            
-        }
-
         // 토큰 발급 요청
         $result = $this->authService->send_kakao_login_code($code);
-        if (!$result) {
-            
-        }
-
         // 토큰으로 사용자 정보 가져오기 및 로그인 처리
         $this->authService->login_kakao_user($result);
 
         $request->session()->regenerate();
 
+        // TODO : 앱 리다이랙트 주소는 별개임, 또한, 앱 방식에서는 세션이 아닌 토큰 기반이 안전함.
         // home 페이지로 리디렉션 => 앱 최초 로드시 세션 로그인 정보를 가져옴
         return redirect()->away(
-            rtrim(config('app.frontend_url'), '/')
+            rtrim(config('app.web_frontend_url'), '/')
         );
     }
 }

@@ -118,6 +118,10 @@ input:-webkit-autofill:active {
     @apply overflow-hidden whitespace-nowrap text-ellipsis;
   }
 
+  .notch-safe-area {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 @keyframes alert-slide {

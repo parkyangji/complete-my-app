@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'kakao' => [ // 카카오 로그인 관련 설정
+        'rest_api_key' => env('KAKAO_REST_API_KEY'),
+        'client_secret' => env('KAKAO_CLIENT_SECRET'),
+        'redirect_uri' => env('KAKAO_REDIRECT_URI'),
+        'request_token_uri' => 'https://kauth.kakao.com/oauth/token',
+        'user_info_uri' => 'https://kapi.kakao.com/v2/user/me',
+    ],
+
 ];
