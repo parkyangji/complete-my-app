@@ -31,7 +31,8 @@ class User extends Authenticatable
         'password',
         'nickname',
         'phone',
-        'day_ends_at'
+        'day_ends_at',
+        'profile_url',
     ];
 
     // protected $guarded = ['id']; // 빠른 개발 / 내부 관리자

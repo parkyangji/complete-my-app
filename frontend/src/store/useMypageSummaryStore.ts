@@ -5,12 +5,15 @@ interface MypageSummaryStore {
   mypageSummary: UserMyPageSummaryResponse;
   getDayEndsAt: () => string;
   setDayEndsAt: (dayEndsAt: string) => void;
+  getProfileUrl: () => string | null;
+  setProfileUrl: (url: string | null) => void;
   setMypageSummary: (mypageSummary: UserMyPageSummaryResponse) => void;
   resetMypageSummary: () => void;
 }
 
 const initialState: UserMyPageSummaryResponse = {
   day_ends_at: "",
+  profile_url: null,
 };
 
 export const useMypageSummaryStore = create<MypageSummaryStore>((set, get) => ({
@@ -24,6 +27,18 @@ export const useMypageSummaryStore = create<MypageSummaryStore>((set, get) => ({
       mypageSummary: {
         ...state.mypageSummary,
         day_ends_at: dayEndsAt,
+      },
+    }));
+  },
+  getProfileUrl: (): string | null => {
+    const mypageSummary = get().mypageSummary;
+    return mypageSummary.profile_url;
+  },
+  setProfileUrl: (url: string | null) => {
+    set((state) => ({
+      mypageSummary: {
+        ...state.mypageSummary,
+        profile_url: url,
       },
     }));
   },

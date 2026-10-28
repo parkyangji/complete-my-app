@@ -3,13 +3,13 @@ import type { DailyGoalsSummaryResponse } from "../../api/types";
 import { formatGoalLevelLabel, toLocalDateKey } from "../../utils/utils";
 import GoalSuccessCheckbox from "../common/GoalSuccessCheckbox";
 
-interface RecordDetailModalProps {
+interface RecordDetailProps {
   dailyData: DailyGoalsSummaryResponse;
   selectedDate: Date;
   onClose: () => void;
 };
 
-function RecordDetailModal({ dailyData, selectedDate, onClose }: RecordDetailModalProps) {
+function RecordDetail({ dailyData, selectedDate, onClose }: RecordDetailProps) {
   const selectedDateLabel = toLocalDateKey(selectedDate);
 
   const completedGoalTitleSet = useMemo(() => {
@@ -17,14 +17,7 @@ function RecordDetailModal({ dailyData, selectedDate, onClose }: RecordDetailMod
   }, [dailyData]);
 
   return (
-    <div
-      className="absolute inset-0 z-10 flex items-center justify-center bg-black/20 px-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="날짜 상세"
-      onClick={onClose}
-    >
-      <div className="flex max-h-[calc(100%-2rem)] w-full max-w-sm flex-col" onClick={(event) => event.stopPropagation()}>
+      <div className="flex max-h-[calc(100%-2rem)] w-full max-w-sm flex-col" >
         <div className="mb-2 flex justify-end">
           <button
             type="button"
@@ -91,8 +84,7 @@ function RecordDetailModal({ dailyData, selectedDate, onClose }: RecordDetailMod
           </div>
         </section>
       </div>
-    </div>
   );
 }
 
-export default RecordDetailModal;
+export default RecordDetail;

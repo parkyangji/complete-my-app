@@ -1,6 +1,10 @@
-import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest as MonthlyRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
+import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
 
-const BASE_PATH = "http://localhost:8000";
+const BASE_PATH = import.meta.env.VITE_API_URL;
+
+if (!BASE_PATH) {
+  throw new Error("VITE_API_URL 환경변수가 설정되지 않았습니다.");
+}
 const API_PATH = BASE_PATH + "/api";
 const CSRF = "/sanctum/csrf-cookie";  
 
@@ -33,8 +37,12 @@ const createOptions = (
   }
 
   if (config?.data) {
-    headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(config.data);
+    if (config.data instanceof FormData) {
+      options.body = config.data;
+    } else {
+      headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(config.data);
+    }
   }
 
   return options;
@@ -75,6 +83,12 @@ export const connect_cores_test_api = async (): Promise<ApiResponse<void>> => {
 
 export const login_api = async (params : LoginRequest): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.post(`${API_PATH}/login`, { data : params, credentials: true, xsrftoken: true });
+  const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
+  return data.data;
+};
+
+export const get_init_user_api = async (): Promise<ApiResponse<LoginDataResponse>> => {
+  const response : Response = await http.get(`${API_PATH}/get_init_user`, { credentials: true });
   const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
   return data.data;
 };
@@ -123,7 +137,7 @@ export const get_daily_goals_api = async (params : DailyGoalsRequest): Promise<A
   return data.data;
 };
 
-export const get_monthly_records_api = async (params : MonthlyRecordRequest): Promise<ApiResponse<DailyRecord[]>> => {
+export const get_monthly_records_api = async (params : MonthlySuccessRecordRequest): Promise<ApiResponse<DailyRecord[]>> => {
   const response : Response = await http.post(`${API_PATH}/get_monthly_records`, { data : params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<DailyRecord[]> = await response.json();
   return data.data;
@@ -144,5 +158,11 @@ export const get_my_page_summary_api = async (): Promise<ApiResponse<UserMyPageS
 export const set_user_day_ends_at_api = async (params : { day_ends_at: string }): Promise<ApiResponse<void>> => {
   const response : Response = await http.post(`${API_PATH}/set_user_day_ends_at`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+}
+
+export const update_profile_api = async (formData: FormData): Promise<ApiResponse<LoginDataResponse>> => {
+  const response: Response = await http.post(`${API_PATH}/update_profile`, {data: formData,credentials: true,xsrftoken: true});
+  const data: ApiNormalizedResponse<LoginDataResponse> = await response.json();
   return data.data;
 }

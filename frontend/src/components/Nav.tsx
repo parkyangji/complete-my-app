@@ -18,11 +18,10 @@ function Nav() {
     }
     e.preventDefault();
   };
-  const handleSetupMove = (e: MouseEvent<HTMLElement>) => {
-    if (confirmGoalSetupMove()) {
-      return;
-    }
+  const handleSetupMove = async (e: MouseEvent<HTMLElement>) => {
     e.preventDefault();
+    
+    await confirmGoalSetupMove();
   };
   const getActiveNav = (isActive: boolean) => (isActive ? 'text-brand' : 'text-grey');
   const getNavClassName = (isActive: boolean) => `flex flex-col items-center gap-2 ${getActiveNav(isActive)}`;

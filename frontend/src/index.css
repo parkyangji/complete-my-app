@@ -14,6 +14,7 @@ html {
   height: 100%;
   overflow: hidden;
   background-color: #ffffff;
+  line-height: 1.5;
 }
 
 body {
@@ -66,11 +67,11 @@ input:-webkit-autofill:active {
   --color-success: #008a3d;
 
   /* text-이름 */
-  --text-body: 1rem; /* 16px */
-  --text-title: 1.3rem; /* 20px */
-  --text-sub-title: 1.125rem; /* 18px */
-  --text-description: 0.875rem; /* 14px */
   --text-small: 0.75rem; /* 12px */
+  --text-description: 0.875rem; /* 14px */
+  --text-body: 1rem; /* 16px */
+  --text-sub-title: 1.125rem; /* 18px */
+  --text-title: 1.3rem; /* 20px */
 
   /* rounded-이름 */
   --radius-card: 15px;
@@ -78,7 +79,7 @@ input:-webkit-autofill:active {
 
 @layer components {
   .app-submit-btn {
-    @apply bg-black py-4 rounded-[10px] text-white text-sub-title font-semibold flex flex-1 justify-center;
+    @apply bg-black py-4 rounded-[10px] text-white text-sub-title font-semibold flex flex-1 justify-center justify-self-stretch;
   }
 
   .app-submit-btn-border {
@@ -111,5 +112,40 @@ input:-webkit-autofill:active {
 
   .disabled-btn-style {
     @apply disabled:!bg-[#f1f1f1] disabled:!text-[#a9a9a9]
+  }
+
+  .text-overflow-ellipsis {
+    @apply overflow-hidden whitespace-nowrap text-ellipsis;
+  }
+
+  .notch-safe-area {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@keyframes alert-slide {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+    bottom : 5rem;
+  }
+
+  5% {
+    opacity: 1;
+    visibility: visible;
+    bottom : 7rem;
+  }
+
+  95% {
+    opacity: 1;
+    visibility: visible;
+    bottom : 7rem;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    bottom : 5rem;
   }
 }

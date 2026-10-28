@@ -4,6 +4,7 @@ import GoalSuccessCheckbox from "../common/GoalSuccessCheckbox";
 import { useAPIRequest } from "../../hooks/useAPIRequest";
 import { useDailyRecordGoalsStore} from "../../store/useDailyRecordGoalStore";
 import { createUniqueKey } from "../../utils/utils";
+import { useAlertStore } from "../../store/useAlertStore";
 
 /**
  * 오늘의 목표 목록을 표시하는 컴포넌트
@@ -13,6 +14,7 @@ function TodayGoalRecord() {
   const setIsSuccess = useDailyRecordGoalsStore((state) => state.setIsSuccess);
   const setRecordStatus = useDailyRecordGoalsStore((state) => state.setRecordStatus);
   const setStreakCount = useDailyRecordGoalsStore((state) => state.setStreakCount);
+  const showAlert = useAlertStore((state) => state.showAlert);
 
   const { request : set_daily_goal_record } = useAPIRequest<setDailyGoalSummaryResponse, UserGoalRequest>(
     set_daily_goal_record_api
@@ -26,7 +28,11 @@ function TodayGoalRecord() {
 
   const onGoalItemClick = async (goalTitle: string, isSuccess: boolean) => {
     if (isSuccess || !selectedTodayCondition) {
-      return alert('이미 성공 처리된 항목 입니다.');
+      // return alert('이미 성공 처리된 항목 입니다.');
+      return showAlert({
+        type: 'error',
+        message: '이미 성공 처리된 항목 입니다.',
+      });
     }
 
     const result = await set_daily_goal_record({
@@ -39,6 +45,14 @@ function TodayGoalRecord() {
       setRecordStatus(result.content.record_status);
       setDailyRecordGoals(result.content.daily_record_goals);
       setStreakCount(result.content.streak_count);
+
+      if (result.content.is_success) { // 성공했을 때만 alert를 띄우도록
+        // alert('축하합니다! 오늘의 목표를 모두 완료했어요!');
+        showAlert({
+          type: 'success',
+          message: '축하합니다! 오늘의 목표를 모두 완료했어요!',
+        });
+      }
     }
   }
 

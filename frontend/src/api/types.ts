@@ -23,7 +23,7 @@ export interface CreateOptionsConfig {
   // Authorization?: string | null;
   xsrftoken? : boolean;
   credentials?: boolean;
-  data?: object;
+  data?: object | FormData;
 };
 
 export interface RegisterRequest extends LoginRequest{
@@ -35,6 +35,8 @@ export interface RegisterRequest extends LoginRequest{
 
 export interface UserResponse extends RegisterRequest {
   created_at : string,
+  profile_url : string | null,
+  default_profile_url : string,
 }
 
 export interface LoginRequest {
@@ -118,4 +120,5 @@ export interface MonthlySuccessRecordRequest {
 
 export interface UserMyPageSummaryResponse {
   day_ends_at : string,
+  profile_url : string | null,
 }

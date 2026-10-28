@@ -23,7 +23,6 @@ export function useHomeDailyGoals(isLoggedIn: boolean) {
         record_date: toLocalDateKey(new Date()),
         include_streak: true,
       });
-      console.log("useHomeDailyGoals - ", result);
       if (!result.content) {
         resetDailyGoals();
         setHasLoadedDailyGoals(true);

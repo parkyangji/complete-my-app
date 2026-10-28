@@ -1,10 +1,13 @@
 import { Outlet, useLocation } from 'react-router'
-import { useEffect, useLayoutEffect, useRef } from 'react'
-import { connect_cores_test_api, get_csrf_token_api } from '../api/api';
-import { useAPIRequest } from '../hooks/useAPIRequest';
+import { useLayoutEffect, useRef } from 'react'
+// import { useEffect, useLayoutEffect, useRef } from 'react'
+// import { connect_cores_test_api, get_csrf_token_api } from '../api/api';
+// import { useAPIRequest } from '../hooks/useAPIRequest';
 // import { useLoginStore } from '../store/useUserStore';
 // import useAutoLogin from '../hooks/useAutoLogin';
 import Nav from '../components/Nav';
+import AlertPopup from '../components/common/AlertPopup';
+import ModalPopup from '../components/common/ModalPopup';
 
 interface LayoutProps {
   isNavVisible: boolean;
@@ -14,33 +17,35 @@ function Layout({ isNavVisible = true }: LayoutProps) {
   const location = useLocation();
   const mainRef = useRef<HTMLElement | null>(null);
   // const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
-  const { request: token } = useAPIRequest<void>(get_csrf_token_api);
-  const { request: cors } = useAPIRequest<void>(connect_cores_test_api);
+  // const { request: token } = useAPIRequest<void>(get_csrf_token_api);
+  // const { request: cors } = useAPIRequest<void>(connect_cores_test_api);
   // const { runAutoLogin } = useAutoLogin();
 
+  // 페이지 이동 시 스크롤 위치를 맨 위로 초기화하기 위해 useLayoutEffect를 사용하여 location.pathname이 변경될 때마다 mainRef.current.scrollTo를 호출하도록 함.
   useLayoutEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
   }, [location.pathname]);
 
-  useEffect(()=>{
-    const loadData = async () => {
-      const corsResult = await cors();
-      const tokenResult = await token();
-      // if (!isLoggedIn) await runAutoLogin();
-      console.log(corsResult);
-      console.log(tokenResult);
-    };
-    loadData();
-  }, []);
+  // 앱 최초 실행 1회시 실행되는 로직은 useEffect 사용으로 적절치 않다. App.tsx에서 호출하도록 변경함.
+  // useEffect(()=>{
+  //   const loadData = async () => {
+  //     await cors();
+  //     await token();
+  //     // if (!isLoggedIn) await runAutoLogin();
+  //   };
+  //   loadData();
+  // }, []);
 
   return (
-    <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
-      <main ref={mainRef} className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden'>
+    <div className='mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden relative notch-safe-area'>
+      <main ref={mainRef} className='mx-auto flex flex-1 min-h-0 w-full max-w-md flex-col overflow-hidden'>
         <div className="flex min-h-full flex-col">
           <Outlet/>
         </div>
       </main>
       {isNavVisible && <Nav />}
+      <AlertPopup />
+      <ModalPopup />
     </div>
   )
 }

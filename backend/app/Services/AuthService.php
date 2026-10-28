@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\SocialAccountType;
+use App\Models\SocialAccount;
 use App\Models\User;
+use Exception;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 /** 
  * 2026.01.04 by yang 세션 방식으로 변경 (웹 환경에서 보안상 세션방식이 더 좋음)
@@ -26,8 +30,9 @@ class AuthService
             // 'email' => $email,
             'username' => $data['username'],
             'password'  => bcrypt($data['password']),
+            'nickname' => $data['nickname'],
             'phone' => $data['phone'],
-            'nickname' => $data['nickname']
+            'profile_url' => null, // 회원가입시는 null이 기본이고 추후 프로필 편집 가능
         ]);
         // $token = $user->createToken($name)->plainTextToken;
         return [
@@ -69,6 +74,7 @@ class AuthService
     public function get_my_page_summary(User $user) {
         $summary = [
             'day_ends_at' => $user->day_ends_at,
+            'profile_url' => $user->profile_url
         ];
         return $summary;
     }
@@ -76,5 +82,90 @@ class AuthService
     public function set_user_day_ends_at(User $user, string $day_ends_at) {
         $user->day_ends_at = $day_ends_at;
         $user->save();
+    }
+
+    public function update_profile(User $user, string $nickname): User
+    {
+        $user->nickname = $nickname;
+        $user->profile_url = null;
+
+        $user->save();
+
+        return $user->refresh();
+    }
+
+    public function send_kakao_login_code(string $code): ?array
+    {
+        if (!$code) {
+            return null;
+        }
+
+        $response = Http::asForm()->post(config('services.kakao.request_token_uri'), [
+            'grant_type' => 'authorization_code',
+            'client_id' => config('services.kakao.rest_api_key'),
+            'redirect_uri' => config('services.kakao.redirect_uri'),
+            'code' => $code,
+            'client_secret' => config('services.kakao.client_secret'),
+        ]);
+
+        if ($response->failed()) {
+            return null;
+        }
+
+        return $response->json();
+    }
+
+    public function login_kakao_user(array $tokenData)
+    {
+        $accessToken = $tokenData['access_token']; // 실제 인증 토큰
+        if (!$accessToken) {
+            throw new Exception('Access token is missing.');
+        }
+        // logger()->info("Kakao access token: {$accessToken} tokenData: " . json_encode($tokenData));
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+            'Content-Type' => 'application/x-www-form-urlencoded;charset=utf-8',
+            'property' => ['kakao_account'],
+        ])->get(config('services.kakao.user_info_uri'));
+
+        if ($response->failed()) {
+            throw new Exception('Failed to fetch user info from Kakao.');
+        }
+
+        $userInfo = $response->json();
+        if (!$userInfo) {
+            throw new Exception('Invalid user info received from Kakao.');
+        }
+
+        $kakaoUserId = $userInfo['id']; // 카카오 서비스 회원번호
+        $userNickname = $userInfo['kakao_account']['profile']['nickname'] ?? '카카오 사용자';
+        $profile_image_url = $userInfo['kakao_account']['profile']['profile_image_url'] ?? url(config('app.default_profile_image_path'));
+
+        logger()->info("Kakao user info: userId={$kakaoUserId}, nickname={$userNickname}, profile_image_url={$profile_image_url}");
+
+        $socialAccount = SocialAccount::where('provider_name', SocialAccountType::KAKAO)->where('provider_id', $kakaoUserId)->first();
+
+        if (!$socialAccount) {
+            // 소셜 계정이 없으면 새로 생성`
+            $user = User::create([
+                'username' => $kakaoUserId,
+                'nickname' => $userNickname,
+                'profile_url' => $profile_image_url,
+                'password' => null, // 소셜 로그인은 비밀번호가 없을 수 있음
+            ]);
+
+            $socialAccount = SocialAccount::create([
+                'user_id' => $user->id,
+                'provider_name' => SocialAccountType::KAKAO,
+                'provider_id' => $kakaoUserId,
+            ]);
+        } else {
+            // 소셜 계정이 있으면 해당 사용자 가져오기
+            $user = $socialAccount->user;
+        }
+
+        // // 기존에는 Auth::attempt()가 비밀번호 검증 + 세션 로그인 처리를 해주기 때문에 그 뒤에 Auth::user()했음. 카카오 로그인은 비밀번호 검증이 없으니까, 카카오 사용자 정보로 User를 찾거나 만든 다음 직접 로그인시키면 됩니다.
+        Auth::login($user);
     }
 }

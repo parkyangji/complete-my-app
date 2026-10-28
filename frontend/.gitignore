@@ -10,7 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.env
 *.local
+
+# 로컬 iOS 테스트 프로젝트 제외
+/ios/
 
 # Editor directories and files
 .vscode/*
