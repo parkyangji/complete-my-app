@@ -87,14 +87,14 @@ class AuthService
     public function update_profile(User $user, string $nickname): User
     {
         $user->nickname = $nickname;
-        $user->profile_url = null;
+        // $user->profile_url = null;
 
         $user->save();
 
         return $user->refresh();
     }
 
-    public function send_kakao_login_code(string $code): ?array
+    public function exchange_kakao_auth_Code(string $code): ?array
     {
         if (!$code) {
             return null;
@@ -115,7 +115,7 @@ class AuthService
         return $response->json();
     }
 
-    public function login_kakao_user(array $tokenData)
+    public function find_or_create_kakao_user(array $tokenData): User
     {
         $accessToken = $tokenData['access_token']; // 실제 인증 토큰
         if (!$accessToken) {
@@ -142,8 +142,6 @@ class AuthService
         $userNickname = $userInfo['kakao_account']['profile']['nickname'] ?? '카카오 사용자';
         $profile_image_url = $userInfo['kakao_account']['profile']['profile_image_url'] ?? url(config('app.default_profile_image_path'));
 
-        logger()->info("Kakao user info: userId={$kakaoUserId}, nickname={$userNickname}, profile_image_url={$profile_image_url}");
-
         $socialAccount = SocialAccount::where('provider_name', SocialAccountType::KAKAO)->where('provider_id', $kakaoUserId)->first();
 
         if (!$socialAccount) {
@@ -165,7 +163,6 @@ class AuthService
             $user = $socialAccount->user;
         }
 
-        // // 기존에는 Auth::attempt()가 비밀번호 검증 + 세션 로그인 처리를 해주기 때문에 그 뒤에 Auth::user()했음. 카카오 로그인은 비밀번호 검증이 없으니까, 카카오 사용자 정보로 User를 찾거나 만든 다음 직접 로그인시키면 됩니다.
-        Auth::login($user);
+        return $user;
     }
 }

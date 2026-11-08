@@ -1,3 +1,6 @@
+export const BASE_PATH = import.meta.env.VITE_API_URL;
+export const API_PATH = BASE_PATH + "/api";
+
 export const ROUTES = {
   HOME: "/",
   RECORD: "/record",

@@ -11,6 +11,7 @@ use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Laravel\Sanctum\PersonalAccessToken;
 
 // 리소스 컨트롤러 표준 메서드
 // index - 전체 목록 보기
@@ -68,10 +69,14 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request){
-        // $this->authService->logoutAllDevices($request->user());
-        $this->authService->logout();
+        $accessToken = $request->user()->currentAccessToken();
+        if ($accessToken instanceof PersonalAccessToken) {
+            $accessToken->delete();
 
-        // 🔐 세션 파기 + CSRF 토큰 재생성(중요)
+            return ApiResource::ok(null, '로그아웃 되었습니다.');
+        }
+
+        $this->authService->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -87,7 +92,7 @@ class AuthController extends Controller
 
     public function get_init_user(Request $request)
     {
-        $user = $request->user();
+        $user = $request->user('sanctum');
         return ApiResource::ok([
             'user' => ($user) ? new UserResource($user) : null,
         ]);
@@ -115,20 +120,4 @@ class AuthController extends Controller
         ], '프로필이 성공적으로 변경되었습니다.');
     }
 
-    public function kakao_redirect(Request $request)
-    {
-        $code = $request->query('code');
-        // 토큰 발급 요청
-        $result = $this->authService->send_kakao_login_code($code);
-        // 토큰으로 사용자 정보 가져오기 및 로그인 처리
-        $this->authService->login_kakao_user($result);
-
-        $request->session()->regenerate();
-
-        // TODO : 앱 리다이랙트 주소는 별개임, 또한, 앱 방식에서는 세션이 아닌 토큰 기반이 안전함.
-        // home 페이지로 리디렉션 => 앱 최초 로드시 세션 로그인 정보를 가져옴
-        return redirect()->away(
-            rtrim(config('app.web_frontend_url'), '/')
-        );
-    }
 }

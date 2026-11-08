@@ -39,6 +39,7 @@ return [
         'rest_api_key' => env('KAKAO_REST_API_KEY'),
         'client_secret' => env('KAKAO_CLIENT_SECRET'),
         'redirect_uri' => env('KAKAO_REDIRECT_URI'),
+        'authorization_uri' => 'https://kauth.kakao.com/oauth/authorize',
         'request_token_uri' => 'https://kauth.kakao.com/oauth/token',
         'user_info_uri' => 'https://kapi.kakao.com/v2/user/me',
     ],
