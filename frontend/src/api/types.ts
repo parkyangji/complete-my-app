@@ -26,6 +26,16 @@ export interface CreateOptionsConfig {
   data?: object | FormData;
 };
 
+export type AuthClientType = "web" | "mobile";
+
+export interface MobileAuthExchangeRequest {
+  code: string;
+}
+
+export interface MobileAuthExchangeResponse extends LoginDataResponse {
+  token: string;
+}
+
 export interface RegisterRequest extends LoginRequest{
   username : string
   nickname : string

@@ -12,6 +12,7 @@ import type { UserMyPageSummaryResponse } from "../api/types";
 import { useEffect } from "react";
 import { formatToMeridiemTime } from "../utils/utils";
 import { ROUTES } from "../constants/routes";
+import { removeMobileToken } from "../utils/auth/mobileTokenStorage";
 
 function MyPage() {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ function MyPage() {
     e.preventDefault();
     const response = await logout();
     if (response.success) {
-      // localStorage.removeItem('token');
+      await removeMobileToken();
       resetUserSessionStores();
       navigate(ROUTES.HOME);
     }

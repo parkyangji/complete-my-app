@@ -2,7 +2,6 @@
 
 use App\Exceptions\ErrorHandler;
 use App\Http\Middleware\Cors;
-use App\Http\Middleware\LocalAutoLogin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,10 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->statefulApi(); // API 요청에서도 웹의 쿠키·세션 로그인을 사용할 수 있도록 Sanctum 미들웨어를 활성화합니다. 웹 세션 쿠키, 모바일 앱	Authorization: Bearer 토큰
+
         /**
          * app/Http/Middleware/* : 미들웨어 클래스 정의하는 곳
          * bootstrap/app.php -> withMiddleware() : 미들웨어를 실제로 등록하는 곳
-         * 
+         *
          * Request -> 등록된 middleware 실행 (withMiddleware) -> controller 실행 -> Response
          */
         // CORS는 가능한 한 가장 먼저 타야 해. 특히 OPTIONS는 인증/라우팅/예외 처리 전에 CORS가 헤더를 붙여줘야 브라우저가 통과시켜.

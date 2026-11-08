@@ -1,12 +1,7 @@
-import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
-
-const BASE_PATH = import.meta.env.VITE_API_URL;
-
-if (!BASE_PATH) {
-  throw new Error("VITE_API_URL 환경변수가 설정되지 않았습니다.");
-}
-const API_PATH = BASE_PATH + "/api";
-const CSRF = "/sanctum/csrf-cookie";  
+import { Capacitor } from "@capacitor/core";
+import { getMobileToken } from "../utils/auth/mobileTokenStorage";
+import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, MobileAuthExchangeRequest, MobileAuthExchangeResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
+import { API_PATH, BASE_PATH } from "../constants/routes";
 
 // TODO : axios 라이브러리 사용시 X-XSRF-TOKEN 옵션 제공하여 대체 필요함
 function getCookie(name : string) {
@@ -14,10 +9,10 @@ function getCookie(name : string) {
   return v ? decodeURIComponent(v.split("=")[1]) : '';
 }
 
-const createOptions = (
+const createOptions = async (
   method: string,
   config?: CreateOptionsConfig
-): RequestInit => {
+): Promise<RequestInit> => {
   
   // 기본 헤더 설정 (Record<string, string> 타입을 지정하여 확장 가능하게 함)
   const headers: Record<string, string> = {
@@ -29,10 +24,17 @@ const createOptions = (
     headers
   };
 
-  if (config?.credentials) {
+  const isNative = Capacitor.isNativePlatform();
+
+  if (isNative) {
+    const token = await getMobileToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } else if (config?.credentials) {
     options.credentials = "include";
   }
-  if (config?.xsrftoken) { // CSRF 검증이 필요한 곳만
+  if (!isNative && config?.xsrftoken) { // CSRF 검증이 필요한 곳만
     headers["X-XSRF-TOKEN"] = getCookie("XSRF-TOKEN");
   }
 
@@ -49,11 +51,11 @@ const createOptions = (
 };
 
 const http = {
-  get: (url: string, options?: CreateOptionsConfig) =>
-    fetch(url, createOptions("GET", options)),
+  get: async (url: string, options?: CreateOptionsConfig) =>
+    fetch(url, await createOptions("GET", options)),
 
-  post: (url: string, options?: CreateOptionsConfig) =>
-    fetch(url, createOptions("POST", options)),
+  post: async (url: string, options?: CreateOptionsConfig) =>
+    fetch(url, await createOptions("POST", options)),
 };
 
 export const Api = {
@@ -68,6 +70,11 @@ export const Api = {
 
 // NOTE: 서버가 ApiNormalizedResponse 규격을 지키지 않으면 예외(APIException)로 처리한다.
 export const get_csrf_token_api = async () : Promise<ApiResponse<void>> => {
+    if (Capacitor.isNativePlatform()) {
+      return Api.ok<void>(null, "앱에서는 CSRF 쿠키를 사용하지 않습니다.");
+    }
+
+    const CSRF = "/sanctum/csrf-cookie"; 
     const res : Response = await http.get(BASE_PATH + CSRF, { credentials: true });
     if (!res.ok) {
       return Api.fail("토큰 발급 실패");
@@ -111,6 +118,14 @@ export const LogOutAPI = async (): Promise<ApiResponse<void>> => {
   const response : Response = await http.post(`${API_PATH}/logout`, {credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<void> = await response.json();
   return data.data; 
+};
+
+export const exchange_mobile_auth_code_api = async (
+  params: MobileAuthExchangeRequest
+): Promise<ApiResponse<MobileAuthExchangeResponse>> => {
+  const response = await http.post(`${API_PATH}/oauth/mobile/exchange`, { data: params });
+  const data: ApiNormalizedResponse<MobileAuthExchangeResponse> = await response.json();
+  return data.data;
 };
 
 export const user_goals_store_api = async (params : GoalState ): Promise<ApiResponse<void>> => {
