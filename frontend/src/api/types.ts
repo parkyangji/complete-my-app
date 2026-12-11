@@ -59,6 +59,14 @@ export interface LoginDataResponse {
   user: UserResponse;
 }
 
+export type LoginUserDailyGoalsResponse =
+  | { user: null; daily_goals: null }
+  | { user: UserResponse; daily_goals: DailyGoalsSummaryResponse };
+
+export interface WithdrawalResponse {
+  status: "completed" | "withdrawal_pending";
+}
+
 export interface ConditionRequest {
   condition_type : GoalLevel;
 }
@@ -114,6 +122,9 @@ export interface setDailyGoalSummaryResponse {
 }
 
 export interface DailyGoalsSummaryResponse {
+  record_date : string | null,
+  current_record_date : string | null,
+  current_day_ends_at : string | null,
   selected_today_condition : GoalLevel | null,
   is_success : boolean,
   record_status : RecordStatus | null,

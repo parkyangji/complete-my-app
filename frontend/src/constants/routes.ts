@@ -10,4 +10,6 @@ export const ROUTES = {
   REGISTER: "/register",
   SETUP: "/setup",
   LOGIN: "/login",
+  PRIVACY: "/privacy",
+  TERMS: "/terms",
 } as const;

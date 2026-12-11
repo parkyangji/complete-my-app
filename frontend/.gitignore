@@ -17,6 +17,9 @@ dist-ssr
 /ios/
 /android/
 
+# 로컬 앱 아이콘 및 스플래시 원본 제외
+/assets/icon/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

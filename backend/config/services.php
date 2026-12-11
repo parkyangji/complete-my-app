@@ -36,6 +36,8 @@ return [
     ],
 
     'kakao' => [ // 카카오 로그인 관련 설정
+        'admin_key' => env('KAKAO_ADMIN_KEY'),
+        'unlink_uri' => 'https://kapi.kakao.com/v1/user/unlink',
         'rest_api_key' => env('KAKAO_REST_API_KEY'),
         'client_secret' => env('KAKAO_CLIENT_SECRET'),
         'redirect_uri' => env('KAKAO_REDIRECT_URI'),

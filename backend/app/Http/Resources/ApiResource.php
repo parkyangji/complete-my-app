@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 // php artisan make:resource 파일명
@@ -46,7 +47,18 @@ class ApiResource extends JsonResource
 
     public static function fail(string $message, int $status = Response::HTTP_OK, mixed $errors = null, mixed $content = null)
     {
-        return self::respond(false, $content, $message, $errors, $status);
+        $response = self::respond(false, $content, $message, $errors, $status);
+
+        if (app()->environment('local')) {
+            Log::debug('API fail response - ', [
+                'method' => request()->method(),
+                'path' => request()->path(),
+                'status' => $response->getStatusCode(),
+                'result' => $response->getData(true),
+            ]);
+        }
+
+        return $response;
     }
 
 }

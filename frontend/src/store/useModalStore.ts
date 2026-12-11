@@ -5,6 +5,8 @@ interface ConfirmModalOptions {
   message?: string;
   confirmText?: string;
   cancelText?: string;
+  isDestructive?: boolean;
+  isAwait?: boolean;
 }
 
 interface ModalState {
@@ -13,6 +15,8 @@ interface ModalState {
   message: string;
   confirmText: string;
   cancelText: string;
+  isDestructive: boolean;
+  isAwait: boolean;
   confirmModal: (options: ConfirmModalOptions) => Promise<boolean>;
   closeModal: () => void;
   confirmModalAction: () => void;
@@ -25,13 +29,15 @@ const initialModalState = {
   message: '',
   confirmText: '확인',
   cancelText: '취소',
+  isDestructive: false,
+  isAwait: false,
   resolveConfirm: undefined,
 };
 
 export const useModalStore = create<ModalState>((set, get) => ({
   ...initialModalState,
 
-  confirmModal: ({ title, message = '', confirmText = '확인', cancelText = '취소' }) => {
+  confirmModal: ({ title, message = '', confirmText = '확인', cancelText = '취소', isDestructive = false, isAwait = false }) => {
     get().resolveConfirm?.(false);
 
     return new Promise((resolve) => {
@@ -41,7 +47,16 @@ export const useModalStore = create<ModalState>((set, get) => ({
         message,
         confirmText,
         cancelText,
-        resolveConfirm: resolve,
+        isDestructive,
+        isAwait: false,
+        resolveConfirm: (isConfirmed) => {
+          if (isConfirmed && isAwait) {
+            set({ isAwait: true, resolveConfirm: undefined });
+          } else {
+            set(initialModalState);
+          }
+          resolve(isConfirmed);
+        },
       });
     });
   },
@@ -53,6 +68,5 @@ export const useModalStore = create<ModalState>((set, get) => ({
 
   confirmModalAction: () => {
     get().resolveConfirm?.(true);
-    set(initialModalState);
   },
 }));

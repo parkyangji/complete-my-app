@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\UserStatus;
+
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +18,13 @@ use Laravel\Sanctum\HasApiTokens; // <--- 1. 이 라인을 추가
  */
 class User extends Authenticatable
 {
+    protected $attributes = ['status' => 'active', 'withdrawal_at' => null];
+
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::ACTIVE;
+    }
+
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasApiTokens; // <--- 2. 여기에 HasApiTokens 추가
 
@@ -33,6 +42,8 @@ class User extends Authenticatable
         'phone',
         'day_ends_at',
         'profile_url',
+        'status',
+        'withdrawal_at',
     ];
 
     // protected $guarded = ['id']; // 빠른 개발 / 내부 관리자
@@ -57,6 +68,8 @@ class User extends Authenticatable
         return [
             // 'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'status' => UserStatus::class,
+            'withdrawal_at' => 'datetime',
         ];
     }
 

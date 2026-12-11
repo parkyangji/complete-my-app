@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Helper;
 use App\Enums\AuthClientType;
 use App\Enums\TemporaryAuthCodePurpose;
 use App\Models\TemporaryAuthCode;
@@ -11,6 +12,24 @@ use Illuminate\Validation\ValidationException;
 
 class TemporaryAuthCodeService
 {
+    public function __construct(private DailyRecordManager $dailyRecordManager) {}
+
+    /**
+     * 모바일 인증 코드 소비와 토큰 발급을 하나의 트랜잭션으로 처리한다.
+     *
+     * @return array{0: User, 1: string}
+     */
+    public function exchangeMobileToken(string $code): array
+    {
+        return DB::transaction(function () use ($code) {
+            $user = $this->consumeMobileExchangeCode($code);
+            $this->dailyRecordManager->lock_user_for_record_write($user->id);
+            $token = $user->createToken('mobile-app', ['app'])->plainTextToken;
+
+            return [$user, $token];
+        });
+    }
+
     /**
      * 임시 인증 코드 생성
      */
@@ -19,7 +38,7 @@ class TemporaryAuthCodeService
         return $this->create(
             TemporaryAuthCodePurpose::KAKAO_OAUTH_STATE,
             $clientType,
-            now()->addMinutes(5)
+            Helper::getNowDateTime()->addMinutes(5)
         );
     }
 
@@ -42,7 +61,7 @@ class TemporaryAuthCodeService
         return $this->create(
             TemporaryAuthCodePurpose::MOBILE_TOKEN_EXCHANGE,
             AuthClientType::MOBILE,
-            now()->addMinutes(2),
+            Helper::getNowDateTime()->addMinutes(2),
             $user
         );
     }
@@ -111,7 +130,7 @@ class TemporaryAuthCodeService
             }
 
             $temporaryAuthCode->forceFill([
-                'consumed_at' => now(),
+                'consumed_at' => Helper::getNowDateTime(),
             ])->save();
 
             return $temporaryAuthCode->fresh();

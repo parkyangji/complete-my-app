@@ -2,6 +2,8 @@ import { Capacitor } from "@capacitor/core";
 import { getMobileToken } from "../utils/auth/mobileTokenStorage";
 import type { ApiNormalizedResponse, ApiResponse, ConditionRequest, CreateOptionsConfig, LoginRequest, LoginDataResponse, MobileAuthExchangeRequest, MobileAuthExchangeResponse, RegisterRequest, GoalState, UserGoal, DailyGoalsSummaryResponse, setDailyGoalSummaryResponse, UserGoalRequest, DailyRecord, MonthlySuccessRecordRequest, UserMyPageSummaryResponse, DailyGoalsRequest} from "./types";
 import { API_PATH, BASE_PATH } from "../constants/routes";
+import type { LoginUserDailyGoalsResponse } from "./types";
+import type { WithdrawalResponse } from "./types";
 
 // TODO : axios 라이브러리 사용시 X-XSRF-TOKEN 옵션 제공하여 대체 필요함
 function getCookie(name : string) {
@@ -94,6 +96,12 @@ export const login_api = async (params : LoginRequest): Promise<ApiResponse<Logi
   return data.data;
 };
 
+export const get_login_user_daily_goals_api = async (): Promise<ApiResponse<LoginUserDailyGoalsResponse>> => {
+  const response = await http.get(`${API_PATH}/get_login_user_daily_goals`, { credentials: true });
+  const data: ApiNormalizedResponse<LoginUserDailyGoalsResponse> = await response.json();
+  return data.data;
+};
+
 export const get_init_user_api = async (): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.get(`${API_PATH}/get_init_user`, { credentials: true });
   const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();
@@ -146,6 +154,12 @@ export const set_daily_goal_record_api = async (params : UserGoalRequest): Promi
   return data.data;
 };
 
+export const get_current_daily_goals_api = async (): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
+  const response = await http.get(`${API_PATH}/get_current_daily_goals`, { credentials: true });
+  const data: ApiNormalizedResponse<DailyGoalsSummaryResponse> = await response.json();
+  return data.data;
+};
+
 export const get_daily_goals_api = async (params : DailyGoalsRequest): Promise<ApiResponse<DailyGoalsSummaryResponse>> => {
   const response : Response = await http.post(`${API_PATH}/get_daily_goals`, { data: params, credentials: true, xsrftoken: true });
   const data : ApiNormalizedResponse<DailyGoalsSummaryResponse> = await response.json();
@@ -169,6 +183,18 @@ export const get_my_page_summary_api = async (): Promise<ApiResponse<UserMyPageS
   const data : ApiNormalizedResponse<UserMyPageSummaryResponse> = await response.json();
   return data.data;
 }
+
+export const reset_records_api = async (): Promise<ApiResponse<void>> => {
+  const response = await http.post(`${API_PATH}/reset_records`, { credentials: true, xsrftoken: true });
+  const data: ApiNormalizedResponse<void> = await response.json();
+  return data.data;
+};
+
+export const withdraw_api = async (): Promise<ApiResponse<WithdrawalResponse>> => {
+  const response = await http.post(`${API_PATH}/withdraw`, { credentials: true, xsrftoken: true });
+  const data: ApiNormalizedResponse<WithdrawalResponse> = await response.json();
+  return data.data;
+};
 
 export const set_user_day_ends_at_api = async (params : { day_ends_at: string }): Promise<ApiResponse<void>> => {
   const response : Response = await http.post(`${API_PATH}/set_user_day_ends_at`, { data: params, credentials: true, xsrftoken: true });

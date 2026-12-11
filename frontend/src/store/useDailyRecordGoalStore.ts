@@ -16,6 +16,9 @@ interface DailyRecordGoalsStore {
 }
 
 const initialState: DailyGoalsSummaryResponse = {
+  record_date: null,
+  current_record_date: null,
+  current_day_ends_at: null,
   selected_today_condition: null,
   is_success : false,
   record_status : null,

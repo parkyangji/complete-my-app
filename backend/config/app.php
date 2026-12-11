@@ -124,7 +124,15 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
-    'default_profile_image_path' => '/storage/images/default_image.png',
+    /**
+     * 라라벨에서 public은 웹서버가 외부에 공개하는 폴더이다.
+     * public/storage/images/default_image.png.png → https://서버주소/storage/images/default_image.png.png
+     * 요청한 파일이 public에 있으면 웹서버가 바로 보내주고, /api/login처럼 실제 파일이 없는 주소는 public/index.php를 통해 라라벨의 라우트·컨트롤러가 처리한다.
+     * 실제 파일 경로는 storage/app/public/images/default_image.png 이고 심볼릭 링크를 통해 public/storage/images/default_image.png로 연결되어 있다.
+     */
+    // 빠른 개발을 위해 이미지 업로드 부분은 제거하고 모두 기본 이미지로 우선 통일을 위해 고정 파일은 public/images에 위치함.
+    // 'default_profile_image_path' => '/storage/images/default_image.png',
+    'default_profile_image_path' => '/images/default_image.png',
 
     'web_frontend_url' => env('WEB_FRONTEND_URL', 'http://localhost:5173'),
 

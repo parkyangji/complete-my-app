@@ -2,40 +2,31 @@ import { faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 import Header from "../components/Header"
 import { useLoginStore } from "../store/useUserStore";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useMypageSummaryStore } from "../store/useMypageSummaryStore";
-import { faCamera } from "@fortawesome/free-regular-svg-icons";
-import { useEffect, useMemo, useRef } from "react";
 import { update_profile_api } from "../api/api";
 import { useAPIRequest } from "../hooks/useAPIRequest";
-import { useController, useForm, useWatch, type SubmitHandler } from "react-hook-form";
+import { useController, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { ROUTES } from "../constants/routes";
 
 const MAX_NICKNAME_LENGTH = 10;
-const MAX_PROFILE_IMAGE_SIZE = 2 * 1024 * 1024;
 
 interface ProfileEditForm {
   nickname: string;
-  profileImage: FileList;
 }
 
 function ProfileEdit() {
   const navigate = useNavigate();
   const loginUser = useLoginStore((state) => state.user);
   const setLogin = useLoginStore((state) => state.setLogin);
-  const profileUrl = useMypageSummaryStore((state) => state.mypageSummary.profile_url);
   const savedNickname = loginUser?.user.nickname ?? "";
   const defaultProfileUrl = loginUser?.user.default_profile_url ?? "";
   const joinedAt = loginUser?.user.created_at ?? "";
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { request: updateProfile } = useAPIRequest(update_profile_api, true);
 
   const {
-    register,
     control,
     handleSubmit,
-    resetField,
-    formState: { errors, isValid, isSubmitting },
+    formState: { isValid, isSubmitting },
   } = useForm<ProfileEditForm>({
     mode: "onChange",
     defaultValues: {
@@ -59,43 +50,9 @@ function ProfileEdit() {
     },
   });
 
-  const profileImages = useWatch({ control, name: "profileImage" });
-  const selectedImage = profileImages?.[0] ?? null;
-  const {
-    ref: profileImageRegisterRef,
-    ...profileImageField
-  } = register("profileImage", {
-    validate: {
-      imageType: (files) =>
-        !files?.[0] || files[0].type.startsWith("image/") || "이미지 파일만 선택할 수 있어요.",
-      imageSize: (files) =>
-        !files?.[0] || files[0].size <= MAX_PROFILE_IMAGE_SIZE || "프로필 이미지는 2MB 이하로 선택해주세요.",
-    },
-  });
-  const selectedImageUrl = useMemo(() => {
-    if (!selectedImage || !selectedImage.type.startsWith("image/") || selectedImage.size > MAX_PROFILE_IMAGE_SIZE) {
-      return "";
-    }
-
-    return URL.createObjectURL(selectedImage);
-  }, [selectedImage]);
-  const previewUrl = selectedImageUrl || profileUrl || defaultProfileUrl;
-
-  useEffect(() => {
-    return () => {
-      if (selectedImageUrl) {
-        URL.revokeObjectURL(selectedImageUrl);
-      }
-    };
-  }, [selectedImageUrl]);
-
   const handleSave: SubmitHandler<ProfileEditForm> = async (formValues) => {
     const formData = new FormData();
     formData.append("nickname", formValues.nickname.trim());
-    const profileImage = formValues.profileImage?.[0];
-    if (profileImage) {
-      formData.append("profile_image", profileImage);
-    }
 
     const result = await updateProfile(formData);
     if (result.success && result.content) {
@@ -104,6 +61,7 @@ function ProfileEdit() {
     }
   };
 
+  // TODO : 프로필 이미지 변경 기능 추가 필요, 빠른 배포를 위해 우선 프로필 이미지 업로드 기능 제외 (ProfileEdit_backup.tsx 원본 참고)
   return (
     <>
       <Header title="프로필 편집" />
@@ -112,65 +70,13 @@ function ProfileEdit() {
         className="flex flex-1 flex-col gap-5 bg-grey-bg px-5 pb-5 pt-5 overflow-y-auto"
       >
         <div className="flex flex-col items-center gap-7 justify-center app-card-ui">
-          <div className="flex flex-col items-center gap-3">
-            {/* 닉네임 */}
-            <div className="relative">
-              {previewUrl && (
-                <img
-                  src={previewUrl}
-                  alt="프로필 이미지"
-                  className="h-30 w-30 shrink-0 rounded-full object-cover"
-                />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                {...profileImageField}
-                onChange={(event) => {
-                  profileImageField.onChange(event);
-                }}
-                ref={(element) => {
-                  profileImageRegisterRef(element);
-                  fileInputRef.current = element;
-                }}
-                className="sr-only"
-              />
-              <button
-                type="button"
-                aria-label="프로필 이미지 변경"
-                onClick={() => fileInputRef.current?.click()}
-                className="
-                  absolute bottom-2 right-2
-                  flex h-9 w-9 items-center justify-center
-                  rounded-full bg-[#222]
-                  text-white shadow-md
-                "
-              >
-                <FontAwesomeIcon
-                  icon={faCamera}
-                  className="text-xl"
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-            {errors.profileImage?.message && (
-              <p id="profile-image-validation-message" role="alert" className="text-small text-red-500">
-                {errors.profileImage.message}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                resetField("profileImage");
-                if (fileInputRef.current) {
-                  fileInputRef.current.value = "";
-                }
-              }}
-              className="app-btn"
-            >
-              기본 이미지로 변경
-            </button>
-          </div>
+          {defaultProfileUrl && (
+            <img
+              src={defaultProfileUrl}
+              alt="기본 프로필 이미지"
+              className="h-30 w-30 shrink-0 rounded-full object-cover"
+            />
+          )}
           <div className="flex w-full flex-col gap-5">
             {/* 닉네임 */}
             <div className="flex items-center gap-6 justify-between">

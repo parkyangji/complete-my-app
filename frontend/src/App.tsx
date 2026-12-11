@@ -9,86 +9,115 @@ import MyPage from "./pages/MyPage"
 import Record from "./pages/Record"
 import DeadlineSetting from "./pages/DeadlineSetting"
 import { ROUTES } from "./constants/routes"
-import { connect_cores_test_api, exchange_mobile_auth_code_api, get_csrf_token_api, get_init_user_api } from "./api/api"
+import { exchange_mobile_auth_code_api, get_csrf_token_api, get_login_user_daily_goals_api } from "./api/api"
 import ProfileEdit from "./pages/ProfileEdit"
+import LegalDocumentPage from "./pages/LegalDocumentPage"
 import { useLoginStore } from "./store/useUserStore"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { App as CapacitorApp } from "@capacitor/app"
 import { Browser } from "@capacitor/browser"
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core"
 import { useAPIRequest } from "./hooks/useAPIRequest"
-import type { LoginDataResponse, MobileAuthExchangeRequest, MobileAuthExchangeResponse } from "./api/types"
+import type { LoginUserDailyGoalsResponse, MobileAuthExchangeRequest, MobileAuthExchangeResponse } from "./api/types"
 import { getCallbackUrlCode } from "./utils/auth/kakaoAuth"
 import { setMobileToken } from "./utils/auth/mobileTokenStorage"
-
-// 앱 실행시 최초 1회 실행 되는 것들
-// APP은 최상위 컴포넌트이므로 라우터 이동마다 실행되지 않고, 앱이 처음 로드될 때만 실행됩니다.
-// if (typeof window !== 'undefined') {
-//   get_csrf_token_api();
-//   connect_cores_test_api();
-// }
+import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
+import { resetUserSessionStores } from "./store/resetUserSessionStores"
 
 function App() {
   const setLogin = useLoginStore((state) => state.setLogin);
-  const { request: getLoginUser } = useAPIRequest<LoginDataResponse>(get_init_user_api);
+  const { request: getLoginUserDailyGoals } = useAPIRequest<LoginUserDailyGoalsResponse>(get_login_user_daily_goals_api);
   const { request: exchangeMobileAuthCode } = useAPIRequest<MobileAuthExchangeResponse, MobileAuthExchangeRequest>(exchange_mobile_auth_code_api);
   const navigate = useNavigate();
   
-  useEffect(() => {
-    let appUrlOpenListener: PluginListenerHandle | undefined;
+  const initialization = useRef<{
+    csrf?: Promise<unknown>;
+    startup?: Promise<void>;
+    queue: Promise<void>;
+    callbacks: Map<string, Promise<void>>;
+  }>({ queue: Promise.resolve(), callbacks: new Map() });
 
-    const handleAppUrl = async (url: string) => { 
-      try {
-        const code = await getCallbackUrlCode(url);
-        // const appInfo = await CapacitorApp.getInfo();
-        const response = await exchangeMobileAuthCode({ code });
-        if (response.success && response.content) {
-          await setMobileToken(response.content.token);
-          const loginData : LoginDataResponse = { user: response.content.user };
-          setLogin(loginData);
-          navigate(ROUTES.HOME, { replace: true });
-          await Browser.close();
-        }
-      } catch (error) {
-        console.error("앱 카카오 로그인 처리 중 오류 발생:", error);
+  useEffect(() => {
+    let disposed = false;
+    let appUrlOpenListener: PluginListenerHandle | undefined;
+    const state = initialization.current;
+
+    async function loadInitialData() {
+      const response = await getLoginUserDailyGoals();
+      if (!response.success || !response.content) {
+        throw new Error(response.message || "초기 사용자 정보를 조회하지 못했습니다.");
       }
-    };
+      const data = response.content;
+      if (!data.user) {
+        resetUserSessionStores();
+        return;
+      }
+      const dailyGoalsStore = useDailyRecordGoalsStore.getState();
+      // Home이 로그인 상태를 보기 전에 목표 조회 완료 상태부터 반영한다.
+      dailyGoalsStore.setDailyGoalsSummary(data.daily_goals);
+      dailyGoalsStore.setHasLoadedDailyGoals(true);
+      setLogin({ user: data.user });
+    }
+
+    function enqueue(task: () => Promise<void>) {
+      const pending = state.queue.then(async () => {
+        state.csrf ??= get_csrf_token_api();
+        await state.csrf;
+        await task();
+      });
+      state.queue = pending.catch(() => {});
+      return pending;
+    }
+
+    async function handleAppUrl(url: string) {
+      const code = await getCallbackUrlCode(url);
+      const previous = state.callbacks.get(code);
+      if (previous) return previous;
+
+      const pending = enqueue(async () => {
+        const response = await exchangeMobileAuthCode({ code });
+        if (!response.success || !response.content) {
+          throw new Error(response.message || "앱 로그인에 실패했습니다.");
+        }
+        await setMobileToken(response.content.token);
+        await loadInitialData();
+        navigate(ROUTES.HOME, { replace: true });
+        await Browser.close();
+      });
+      // 시작 URL과 실행 중 이벤트로 같은 일회용 코드가 전달돼도 한 번만 교환한다.
+      state.callbacks.set(code, pending);
+      return pending;
+    }
 
     async function initializeApp() {
       try {
+        let launchUrl: string | undefined;
         if (Capacitor.isNativePlatform()) {
-          // 실행 중인 앱으로 로그인 콜백 URL이 들어오는 경우
-          // appUrlOpenListener 이전 구독을 해제해 리스너가 중복으로 쌓이는 것을 막습니다.
           appUrlOpenListener = await CapacitorApp.addListener("appUrlOpen", ({ url }) => {
-            void handleAppUrl(url);
+            void handleAppUrl(url).catch((error) => {
+              console.error("앱 카카오 로그인 처리 중 오류 발생:", error);
+            });
           });
-          
-          // URL을 눌러 앱이 처음 시작된 경우
-          const launchUrl = await CapacitorApp.getLaunchUrl();
-          if (launchUrl?.url) {
-            await handleAppUrl(launchUrl.url);
+          if (disposed) {
+            await appUrlOpenListener.remove();
+            return;
           }
+          launchUrl = (await CapacitorApp.getLaunchUrl())?.url;
         }
-
-        await get_csrf_token_api();
-        await connect_cores_test_api();
-
-        const response = await getLoginUser();
-        if (response.success && response.content?.user) {
-          setLogin(response.content);
-        }
-        
+        if (disposed) return;
+        state.startup ??= launchUrl ? handleAppUrl(launchUrl) : enqueue(loadInitialData);
+        await state.startup;
       } catch (error) {
         console.error("앱 초기화 중 오류 발생:", error);
       }
     }
 
-    initializeApp();
-
+    void initializeApp();
     return () => {
-      void appUrlOpenListener?.remove(); // 이벤트 구독 해제
+      disposed = true;
+      void appUrlOpenListener?.remove();
     };
-  }, [getLoginUser, navigate, setLogin]);
+  }, [exchangeMobileAuthCode, getLoginUserDailyGoals, navigate, setLogin]);
 
   return (
     <>
@@ -106,6 +135,8 @@ function App() {
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.DEADLINE_SETTING} element={<DeadlineSetting />} />
           <Route path={ROUTES.PROFILE_EDIT} element={<ProfileEdit />} />
+          <Route path={ROUTES.PRIVACY} element={<LegalDocumentPage type="privacy" />} />
+          <Route path={ROUTES.TERMS} element={<LegalDocumentPage type="terms" />} />
         </Route>
       </Routes>
       <LoadingSpinner />

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { get_my_page_summary_api, LogOutAPI } from "../api/api";
+import { get_my_page_summary_api, LogOutAPI, reset_records_api, withdraw_api } from "../api/api";
 import Header from "../components/Header";
 import MyPageCard from "../components/user/mypage/MyPageCard"
 import UserProfileSummary from "../components/user/mypage/UserProfileSummary"
@@ -13,6 +13,9 @@ import { useEffect } from "react";
 import { formatToMeridiemTime } from "../utils/utils";
 import { ROUTES } from "../constants/routes";
 import { removeMobileToken } from "../utils/auth/mobileTokenStorage";
+import { useModalStore } from "../store/useModalStore";
+import { useAlertStore } from "../store/useAlertStore";
+import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
 function MyPage() {
   const navigate = useNavigate();
@@ -22,9 +25,76 @@ function MyPage() {
   const defaultProfileUrl = loginUser?.user.default_profile_url ?? "";
   const mypageSummary = useMypageSummaryStore((state) => state.mypageSummary);
   const setMypageSummary = useMypageSummaryStore((state) => state.setMypageSummary);
+  const confirmModal = useModalStore((state) => state.confirmModal);
+  const showAlert = useAlertStore((state) => state.showAlert);
+  const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
+  const setStreakCount = useDailyRecordGoalsStore((state) => state.setStreakCount);
 
   const { request: logout } = useAPIRequest<void>(LogOutAPI);
   const { request: getMyPageSummary } = useAPIRequest<UserMyPageSummaryResponse>(get_my_page_summary_api);
+  const { request: resetRecords } = useAPIRequest<void>(reset_records_api);
+  const { request: withdraw } = useAPIRequest(withdraw_api);
+
+  async function handleWithdraw() {
+    try {
+      const isConfirmed = await confirmModal({
+        title: "정말 탈퇴할까요?",
+        message: "계정과 프로필, 설정한 모든 목표, 일별 기록과 메모, 기록 초기화 이력이 삭제돼요. 탈퇴 후에는 복구할 수 없어요.\n\n카카오로 가입했다면 로그인 연결도 해제돼요. 연결 해제에 필요한 최소 정보는 처리 완료 후 삭제돼요.",
+        confirmText: "회원 탈퇴",
+        isDestructive: true,
+      });
+      if (!isConfirmed) return;
+
+      const result = await withdraw();
+      if (!result.success) {
+        showAlert({ type: "error", message: result.message || "탈퇴 요청을 처리하지 못했어요. 다시 시도해 주세요." });
+        return;
+      }
+
+      // 요청 접수 이후에는 이미 서버에서 인증정보가 폐기된 상태다.
+      try {
+        await removeMobileToken();
+      } catch {
+        console.error("폐기된 모바일 인증정보를 기기에서 제거하지 못했습니다.");
+      }
+      resetUserSessionStores();
+      navigate(ROUTES.HOME, { replace: true });
+      showAlert({
+        type: "success",
+        message: result.message || (result.content?.status === "withdrawal_pending"
+          ? "탈퇴 요청이 접수됐어요. 연결 해제 및 데이터 정리를 진행하고 있어요."
+          : "회원 탈퇴가 완료됐어요."),
+      });
+    } catch {
+      showAlert({ type: "error", message: "탈퇴 결과를 확인하지 못했어요. 연결 상태를 확인하고 앱을 새로 열어 확인해 주세요." });
+    }
+  }
+
+  async function handleResetRecords() {
+    try {
+      const isConfirmed = await confirmModal({
+        title: "전체 기록을 초기화할까요?",
+        message: "오늘을 포함한 모든 일별 기록, 메모, 달성 내역과 과거 목표 이력이 삭제돼요. \n 단, 현재 설정한 목표, 사용자 설정 관련 정보는 유지돼요. \n 초기화한 기록은 앱에서 복구할 수 없어요.",
+        confirmText: "초기화하기",
+        isDestructive: true,
+      });
+      if (!isConfirmed) return;
+
+      const result = await resetRecords();
+      if (!result.success) {
+        showAlert({ type: "error", message: result.message || "기록을 초기화하지 못했어요. 다시 시도해 주세요." });
+        return;
+      }
+
+      // 계정과 설정된 목표는 유지하고, 오늘 기록과 연속 기록만 비운다.
+      // 다음 홈 진입 시 hasLoadedDailyGoals=false에 따라 서버에서 다시 조회한다.
+      resetDailyGoals();
+      setStreakCount(0);
+      showAlert({ type: "success", message: result.message || "전체 기록이 초기화됐어요." });
+    } catch {
+      showAlert({ type: "error", message: "초기화 결과를 확인하지 못했어요. 네트워크 연결을 확인하고 다시 시도해 주세요." });
+    }
+  }
 
   async function logOutFn(e : React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
@@ -47,7 +117,7 @@ function MyPage() {
     };
 
     loadData();
-  }, []);
+  }, [getMyPageSummary, setMypageSummary]);
 
   return (
     <>
@@ -69,8 +139,8 @@ function MyPage() {
           <MyPageCardItem title="하루 마감 시간 설정" value={formatToMeridiemTime(mypageSummary.day_ends_at)} description="마감 시간을 설정할 수 있어요!" onClick={() => navigate(ROUTES.DEADLINE_SETTING)} />
         </MyPageCard>
         <MyPageCard title="데이터 관리" >
-          <MyPageCardItem title="전체 기록 초기화" description="모든 기록이 삭제됩니다." onClick={() => {}} />
-          <MyPageCardItem title="회원 탈퇴" description="계정이 삭제됩니다." onClick={() => {}} />
+          <MyPageCardItem title="전체 기록 초기화" description="기록과 과거 목표 이력을 삭제해요." onClick={handleResetRecords} />
+          <MyPageCardItem title="회원 탈퇴" description="계정과 모든 개인 기록을 삭제해요." onClick={handleWithdraw} />
         </MyPageCard>
         <div className="text-center">
           <button onClick={logOutFn} className="underline text-[0.8rem] text-[#b1b1b1]">

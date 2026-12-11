@@ -11,7 +11,7 @@ use App\Http\Resources\ApiResource;
 use App\Http\Resources\DailyRecordResource;
 use App\Http\Resources\SetDailyGoalSummaryResource;
 use App\Services\DailyRecordGoalService;
-use App\Support\Helper;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class DailyRecordGoalController
@@ -47,11 +47,22 @@ class DailyRecordGoalController
         Log::debug("set_daily_goal_record - " , ['fields', $fields]);
        
         $user_id = $request->user()->id;
-        $today = Helper::getNowDate();
-
-        $allData = $this->DailyRecordGoalService->set_daily_goal_record($user_id, $today, $request->condition_type(),  $fields['goal_title']);
+        $allData = $this->DailyRecordGoalService->set_daily_goal_record($user_id, $request->condition_type(), $fields['goal_title']);
         // return ApiResource::ok(DailyRecordGoalResource::collection($dailyRecordGoals), '오늘의 목표 추가');
         return ApiResource::ok(new SetDailyGoalSummaryResource($allData), '오늘의 목표 추가');
+    }
+
+    /**
+     * 지금 수행할 하루의 목표와 진행 상태
+     * 1. 로그인하거나 앱을 새로 열어 홈 데이터를 처음 불러올 때
+     * 2. 마감 시간이 지나 기존 홈 데이터를 초기화했을 때
+     * 3. 진행 중 목표를 재설정하거나 전체 기록을 초기화한 뒤 홈으로 돌아왔을 때
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function get_current_daily_goals(Request $request) {
+        $summary = $this->DailyRecordGoalService->get_current_daily_goals($request->user()->id);
+        return ApiResource::ok(new UserDailyGoalSummaryResource($summary));
     }
 
     public function get_daily_goals(GetDailyGoalsRequest $request) {

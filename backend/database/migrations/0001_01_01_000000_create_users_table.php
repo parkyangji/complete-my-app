@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -42,8 +43,12 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->time('day_ends_at')->default('00:00:00'); // 사용자 하루 마감 시간 (기본값: 자정)
             $table->string('profile_url')->nullable(); // 프로필 이미지 경로
+            $table->string('status', 30)->default(UserStatus::ACTIVE->value);
+            $table->timestamp('withdrawal_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index(['status', 'withdrawal_at']);
         });
 
         Schema::create('social_accounts', function (Blueprint $table) {

@@ -6,10 +6,8 @@ use App\Http\Resources\ApiResource;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Foundation\Exceptions\Handler;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 use Throwable;
 
@@ -25,19 +23,7 @@ class ErrorHandler
     // 1. API 요청(Postman, 앱, JS fetch 등)인 경우 --> app.php에서 정의
     public static function handleApiError(Throwable $e, $request)
     {
-        /*
-        if ($e instanceof ValidationException) {
-            Log::debug('handleApiError - ', $e->errors());
-
-            // 1. $e->getMessage()를 사용하면 FormRequest에서 정의한 메시지가 우선적으로 잡힙니다.
-            // 2. 만약 상세 에러 배열 전체가 필요하면 세 번째 인자로 $e->errors()를 넘깁니다.
-            return ApiResource::fail('올바른 형식이 아닙니다.', 422, $e->errors());
-        }
-        // ... 나머지 match 문이나 if 문 로직들
-        */
         if ($e instanceof AppException) {
-            Log::debug('handleApiError - AppException', ['errors' => $e->errors()]);
-            
             return ApiResource::fail($e->getMessage(), $e->status(), $e->errors());
         }
 
@@ -71,8 +57,6 @@ class ErrorHandler
     public function render($request, Throwable $e)
     {
         if ($e instanceof AppException) {
-            Log::debug('handleApiError - AppException', ['errors' => $e->errors()]);
-            
             return ApiResource::fail($e->getMessage(), $e->status(), $e->errors());
         }
         /**
@@ -103,4 +87,20 @@ class ErrorHandler
 
         return ApiResource::fail($message, 500);
     }
+
+    public static function logContext(Throwable $e, Request $request): array
+    {
+        $context = [
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'exception_type' => $e::class,
+        ];
+
+        if ($e instanceof ValidationException) {
+            $context['failed_fields'] = array_keys($e->errors());
+        }
+
+        return $context;
+    }
+
 }

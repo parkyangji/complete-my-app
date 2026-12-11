@@ -90,6 +90,14 @@ input:-webkit-autofill:active {
     @apply bg-brand text-white;
   }
 
+  .app-submit-btn-warning {
+    @apply bg-red-600 text-white;
+  }
+
+  .app-submit-btn-grey {
+    @apply bg-gray-200 text-grey-dark;
+  }
+
   .app-submit-sub-btn-brand {
     @apply bg-sub-brand text-brand;
   }

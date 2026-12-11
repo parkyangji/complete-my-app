@@ -135,6 +135,31 @@ interface ApiNormalizedResponse<T> {
 
 ## Endpoints
 
+### 앱 초기 사용자·목표 통합 조회
+
+- Method: `GET`
+- Path: `/api/get_login_user_daily_goals`
+- 세션 쿠키 또는 모바일 Bearer 토큰으로 현재 사용자를 확인합니다. 비로그인 접근도 허용하며, 탈퇴 대기 계정은 HTTP `403`입니다.
+- `data.content.user`: 로그인 사용자 정보. 비로그인이면 `null`입니다.
+- `data.content.daily_goals`: 현재 하루의 목표 요약. 로그인 사용자는 기록이 없어도 빈 요약과 현재 하루의 기준값을 받으며, 비로그인이면 `null`입니다.
+- 최초 실행 시 CSRF 초기화 후 이 API를 한 번 호출합니다. CORS 연결 테스트는 초기 로딩에서 호출하지 않습니다.
+- 모바일 로그인 콜백은 코드 교환과 토큰 저장 후 통합 조회를 실행합니다. 실행 URL과 이벤트의 동일 코드는 중복 교환하지 않습니다.
+- 마감·목표 재설정·기록 초기화 이후에는 기존 `/api/get_current_daily_goals`로 목표만 갱신합니다.
+
+### 현재 수행할 하루 조회 (홈)
+
+- Method: `GET`
+- Path: `/api/get_current_daily_goals`
+- Auth: 필요
+- 요청 날짜 없음. 서버가 사용자별 마감 시간을 기준으로 현재 하루를 판단합니다.
+- 응답: `get_daily_goals`와 같은 요약 구조이며, 연속 기록도 포함합니다.
+- `record_date`, `scheduled_day_ends_at`: 실제 기록의 날짜와 저장된 마감 시각입니다. 기록이 없으면 둘 다 `null`입니다.
+- `current_record_date`, `current_day_ends_at`: 서버가 판단한 현재 하루의 날짜와 마감 시각입니다. 기록이 없어도 반환되며, 프론트는 `current_day_ends_at`에 홈을 다시 조회합니다. 마감 전 기록은 상태(active/reset/closed)와 관계없이 저장된 값을 기준으로 사용합니다.
+- 예: 마감이 `03:00:00`인 경우 12월 3일 02:59:59까지 12월 2일 기록을 사용하고, 03:00:00부터 12월 3일 기록을 사용합니다.
+- 기존 기록은 저장된 마감 시각을 따릅니다. 마감 설정 변경이나 목표 재설정·컨디션 재선택으로 진행 중인 하루의 마감 시각이 바뀌지 않습니다. 이미 마감된 하루는 설정 변경으로 다시 열리지 않습니다.
+- 목표 완료도 같은 서버 기준을 사용합니다. 진행 중인 기록이 없거나 마감된 경우 HTTP `409`를 반환합니다. 이미 성공한 하루의 컨디션 재선택도 HTTP `409`입니다.
+- 캘린더는 별도로 `POST /api/get_daily_goals`에 `record_date` (`Y-m-d`)와 선택적인 `include_streak`를 전달합니다. 선택한 날짜를 현재 하루로 변환하지 않습니다.
+
 ### 1. CORS Test
 
 - Method: `GET`
@@ -372,17 +397,19 @@ interface ApiNormalizedResponse<T> {
 
 ### 7. Get Daily Goals
 
-- Method: `GET`
+- Method: `POST`
 - Path: `/api/get_daily_goals`
 - Auth: 필요
 - Middleware: `web`, `auth:sanctum`
 
-오늘 날짜 기준 최신 유효 기록(`active` 또는 `closed`)을 조회합니다.
+요청한 `record_date` 기준 최신 유효 기록(`active` 또는 `closed`)을 조회합니다.
 기록이 없으면 빈 구조를 반환합니다.
 
 #### Request Body
 
-없음
+```json
+{ "record_date": "2026-12-02", "include_streak": false }
+```
 
 #### Success Response
 
@@ -550,7 +577,8 @@ interface ApiNormalizedResponse<T> {
 | `POST` | `/api/logout` | Yes | 로그아웃 |
 | `POST` | `/api/user_goals_store` | Yes | 컨디션별 목표 저장 |
 | `POST` | `/api/set_daily_condition` | Yes | 오늘의 컨디션 선택 |
-| `GET` | `/api/get_daily_goals` | Yes | 오늘 목표/기록 조회 |
+| `GET` | `/api/get_current_daily_goals` | Yes | 사용자 마감 기준 현재 목표/기록 조회 |
+| `POST` | `/api/get_daily_goals` | Yes | 지정 날짜 목표/기록 조회 |
 | `POST` | `/api/set_daily_goal_record` | Yes | 오늘 목표 1건 완료 처리 |
 
 ## Notes

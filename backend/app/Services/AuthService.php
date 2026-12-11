@@ -2,12 +2,28 @@
 
 namespace App\Services;
 
+use App\Support\Helper;
+use App\Enums\AuthClientType;
 use App\Enums\SocialAccountType;
+use App\Enums\UserStatus;
+use App\Exceptions\AppException;
+use App\Models\DailyRecord;
+use App\Models\RecordResetHistory;
 use App\Models\SocialAccount;
 use App\Models\User;
+use App\Models\UserGoal;
+use App\Models\UserGoalSet;
 use Exception;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
+use RuntimeException;
+use Throwable;
 
 /** 
  * 2026.01.04 by yang 세션 방식으로 변경 (웹 환경에서 보안상 세션방식이 더 좋음)
@@ -23,6 +39,143 @@ use Illuminate\Support\Facades\Http;
  */
 class AuthService
 {
+    public function __construct(
+        private DailyRecordManager $dailyRecordManager,
+        private TemporaryAuthCodeService $temporaryAuthCodeService,
+        private DailyRecordGoalService $dailyRecordGoalService
+    ) {}
+
+    /** 앱 최초 조회에서 사용자 정보와 현재 하루의 목표를 함께 반환한다. */
+    public function get_login_user_daily_goals(?User $user): array
+    {
+        return [
+            'user' => $user,
+            'daily_goals' => $user
+                ? $this->dailyRecordGoalService->get_current_daily_goals($user->id)
+                : null,
+        ];
+    }
+
+    /** 첫 단계 실패는 롤백한다. 접수 후 후속 작업 실패는 pending으로 응답한다. */
+    public function withdraw(int $userId): bool
+    {
+        DB::transaction(function () use ($userId) {
+            $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            if (! $user->isActive()) {
+                throw new AppException('이미 탈퇴 처리 중인 계정입니다.', 403);
+            }
+
+            // 설정 누락은 개인정보를 삭제하기 전에 확인한다. 비밀값은 응답/로그에 남기지 않는다.
+            if (SocialAccount::where('user_id', $userId)->exists() && ! config('services.kakao.admin_key')) {
+                throw new AppException('소셜 계정 탈퇴 설정을 확인해야 합니다. 잠시 후 다시 시도해 주세요.', 503);
+            }
+
+            // user_id와 관련된 모든 데이터 삭제
+            // 단, user 테이블은 유지한다. 소셜 계정 연결 해제는 외부 API 호출이므로 탈퇴 접수 후 스케줄러에서 재시도하도록 한다.
+            DB::table('password_reset_tokens')->where('username', $user->username)->delete();
+            DailyRecord::where('user_id', $userId)->delete();
+            UserGoal::where('user_id', $userId)->delete();
+            UserGoalSet::where('user_id', $userId)->delete();
+            RecordResetHistory::where('user_id', $userId)->delete();
+            DB::table('temporary_auth_codes')->where('user_id', $userId)->delete();
+            $user->tokens()->delete();
+            DB::table('sessions')->where('user_id', $userId)->delete();
+
+            // 기존 스키마에서 NULL을 허용하는 필드만 비운다.
+            User::withoutTimestamps(fn () => $user->forceFill([
+                'status' => UserStatus::WITHDRAWAL_PENDING,
+                'withdrawal_at' => Helper::getNowDateTime(),
+                'password' => null,
+                'remember_token' => null,
+                'phone' => null,
+                'profile_url' => null,
+                'created_at' => null,
+                'updated_at' => null,
+            ])->save());
+            SocialAccount::where('user_id', $userId)->update(['created_at' => null, 'updated_at' => null]);
+        });
+
+        return $this->finish_withdrawal($userId);
+    }
+
+    /** API와 스케줄러에서 공통 호출한다. 이미 삭제된 사용자는 완료로 취급한다. */
+    public function finish_withdrawal(int $userId): bool
+    {
+        try {
+            return DB::transaction(function () use ($userId) {
+                // 같은 사용자를 API와 스케줄러가 동시에 연결 해제하지 않도록 직렬화한다.
+                $user = User::whereKey($userId)->lockForUpdate()->first();
+                if (! $user) {
+                    return true;
+                }
+                if ($user->status !== UserStatus::WITHDRAWAL_PENDING) {
+                    return false;
+                }
+
+                foreach (SocialAccount::where('user_id', $userId)->get() as $account) {
+                    if ($account->provider_name !== SocialAccountType::KAKAO) {
+                        throw new RuntimeException('지원되지 않는 소셜 연결입니다.');
+                    }
+                    $adminKey = config('services.kakao.admin_key');
+                    if (! $adminKey) {
+                        throw new RuntimeException('카카오 연결 해제 설정이 없습니다.');
+                    }
+
+                    $response = Http::asForm()->acceptJson()->connectTimeout(3)->timeout(8)
+                        ->withHeaders(['Authorization' => 'KakaoAK '.$adminKey])
+                        ->post(config('services.kakao.unlink_uri'), [
+                            'target_id_type' => 'user_id',
+                            'target_id' => $account->provider_id,
+                        ]);
+
+                    $unlinked = $response->successful()
+                        && (string) $response->json('id') === (string) $account->provider_id;
+                    // 정확한 앱/회원번호로 요청한 -101만 이미 연결 해제된 상태로 인정한다.
+                    $alreadyUnlinked = $response->status() === 400 && $response->json('code') === -101;
+                    if (! $unlinked && ! $alreadyUnlinked) {
+                        throw new RuntimeException('카카오 연결 해제를 완료하지 못했습니다.');
+                    }
+                }
+
+                // 탈퇴 접수 직전 시작된 로그인 요청에서 인증정보가 뒤늦게 생성됐을 수도 있다.
+                $user->tokens()->delete();
+                DB::table('sessions')->where('user_id', $userId)->delete();
+                DB::table('temporary_auth_codes')->where('user_id', $userId)->delete();
+                $user->delete(); // social_accounts도 외래 키로 함께 삭제된다.
+
+                return true;
+            });
+        } catch (Throwable $exception) {
+            // 외부 응답/예외 메시지에는 인증정보가 포함될 수 있어 기록하지 않는다.
+            Log::warning('회원 탈퇴 후속 처리를 재시도해야 합니다.', [
+                'user_id' => $userId,
+                'exception_type' => $exception::class,
+            ]);
+
+            return false;
+        }
+    }
+
+    public function reset_records(int $userId): RecordResetHistory
+    {
+        return DB::transaction(function () use ($userId) {
+            $this->dailyRecordManager->lock_user_for_record_write($userId);
+
+            // 연결된 목표 스냅샷도 외래 키의 CASCADE로 함께 삭제한다.
+            DailyRecord::where('user_id', $userId)->delete();
+            UserGoal::where('user_id', $userId)->where('is_active', false)->delete();
+
+            // 현재 활성 목표가 속한 묶음은 유지한다.
+            UserGoalSet::where('user_id', $userId)
+                ->whereDoesntHave('userGoals')
+                ->delete();
+
+            return RecordResetHistory::create([
+                'user_id' => $userId,
+                'completed_at' => Helper::getNowDateTime(),
+            ]);
+        });
+    }
 
     public function register(array $data) {
         $user = User::create([
@@ -54,7 +207,7 @@ class AuthService
         // }
 
         // Auth::attempt는 내부적으로 비밀번호 검증 + 세션 로그인 처리까지 해줌
-        if (!Auth::attempt(['username' => $data['username'], 'password' => $data['password']], false)) {
+        if (!Auth::attempt(['username' => $data['username'], 'password' => $data['password'], 'status' => UserStatus::ACTIVE->value], false)) {
             return null;
         }
 
@@ -65,10 +218,17 @@ class AuthService
         return Auth::user();
     }
 
-    public function logout() {
-        // $user->tokens()->delete();
-        // Auth::logout();
+    public function logout(User $user, ?Session $session): void {
+        $accessToken = $user->currentAccessToken();
+        if ($accessToken instanceof PersonalAccessToken) {
+            $accessToken->delete();
+
+            return;
+        }
+
         Auth::guard('web')->logout();
+        $session?->invalidate();
+        $session?->regenerateToken();
     }
 
     public function get_my_page_summary(User $user) {
@@ -80,18 +240,61 @@ class AuthService
     }
 
     public function set_user_day_ends_at(User $user, string $day_ends_at) {
-        $user->day_ends_at = $day_ends_at;
-        $user->save();
+        DB::transaction(function () use ($user, $day_ends_at) {
+            $this->dailyRecordManager->lock_user_for_record_write($user->id);
+            $user->day_ends_at = $day_ends_at;
+            $user->save();
+        });
     }
 
     public function update_profile(User $user, string $nickname): User
     {
-        $user->nickname = $nickname;
-        // $user->profile_url = null;
-
-        $user->save();
+        DB::transaction(function () use ($user, $nickname) {
+            $this->dailyRecordManager->lock_user_for_record_write($user->id);
+            $user->nickname = $nickname;
+            $user->save();
+        });
 
         return $user->refresh();
+    }
+
+    public function get_kakao_login_url(AuthClientType $clientType): string
+    {
+        $state = $this->temporaryAuthCodeService->createKakaoOAuthState($clientType);
+        $query = http_build_query([
+            'client_id' => config('services.kakao.rest_api_key'),
+            'redirect_uri' => config('services.kakao.redirect_uri'),
+            'response_type' => 'code',
+            'state' => $state,
+        ]);
+
+        return rtrim(config('services.kakao.authorization_uri'), '?').'?'.$query;
+    }
+
+    public function complete_kakao_login(string $code, string $state, Session $session): string
+    {
+        $loginAttempt = $this->temporaryAuthCodeService->consumeKakaoOAuthState($state);
+        $tokenData = $this->exchange_kakao_auth_Code($code);
+
+        if (! $tokenData) {
+            throw ValidationException::withMessages([
+                'code' => ['카카오 인증 토큰을 발급받지 못했습니다. 다시 로그인해주세요.'],
+            ]);
+        }
+
+        $user = $this->find_or_create_kakao_user($tokenData);
+
+        if ($loginAttempt->client_type === AuthClientType::WEB) {
+            Auth::guard('web')->login($user);
+            $session->regenerate();
+
+            return rtrim(config('app.web_frontend_url'), '/');
+        }
+
+        $oneTimeCode = $this->temporaryAuthCodeService->createMobileExchangeCode($user);
+        $separator = str_contains(config('app.mobile_deep_link_url'), '?') ? '&' : '?';
+
+        return config('app.mobile_deep_link_url').$separator.http_build_query(['code' => $oneTimeCode]);
     }
 
     public function exchange_kakao_auth_Code(string $code): ?array
@@ -139,8 +342,9 @@ class AuthService
         }
 
         $kakaoUserId = $userInfo['id']; // 카카오 서비스 회원번호
-        $userNickname = $userInfo['kakao_account']['profile']['nickname'] ?? '카카오 사용자';
-        $profile_image_url = $userInfo['kakao_account']['profile']['profile_image_url'] ?? url(config('app.default_profile_image_path'));
+        $userNickname = $userInfo['kakao_account']['profile']['nickname'] ?? '회원_' . Str::upper(Str::random(4));
+        // $profile_image_url = $userInfo['kakao_account']['profile']['profile_image_url'] ?? url(config('app.default_profile_image_path'));
+        $profile_image_url = url(config('app.default_profile_image_path'));
 
         $socialAccount = SocialAccount::where('provider_name', SocialAccountType::KAKAO)->where('provider_id', $kakaoUserId)->first();
 
@@ -161,6 +365,9 @@ class AuthService
         } else {
             // 소셜 계정이 있으면 해당 사용자 가져오기
             $user = $socialAccount->user;
+            if (! $user?->isActive()) {
+                throw new AppException('탈퇴 처리 중인 계정입니다.', 403);
+            }
         }
 
         return $user;

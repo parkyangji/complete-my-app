@@ -8,7 +8,12 @@ use RuntimeException;
 
 class Helper {
   public static function getNowDate() {
-    return now()->toDateString();
+    return self::getNowDateTime()->toDateString();
+  }
+
+  /** 현재 날짜와 시각을 변경 불가능한 객체로 반환한다. */
+  public static function getNowDateTime(): CarbonImmutable {
+    return CarbonImmutable::now();
   }
 
   public static function getUserDayEndsAt(int $user_id) {
