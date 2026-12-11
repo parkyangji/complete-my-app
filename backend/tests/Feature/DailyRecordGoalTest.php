@@ -576,7 +576,6 @@ class DailyRecordGoalTest extends TestCase
 
         $firstResult = $service->set_daily_goal_record(
             $user->id,
-            now()->toDateString(),
             GoalConditionType::LOW,
             '물 마시기'
         );
@@ -585,7 +584,6 @@ class DailyRecordGoalTest extends TestCase
 
         $secondResult = $service->set_daily_goal_record(
             $user->id,
-            now()->toDateString(),
             GoalConditionType::LOW,
             '산책하기'
         );

@@ -8,10 +8,11 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ApiResource;
 use App\Http\Resources\UserMyPageSummaryResource;
 use App\Http\Resources\UserResource;
+use App\Http\Resources\UserDailyGoalSummaryResource;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Laravel\Sanctum\PersonalAccessToken;
+use Illuminate\Support\Facades\Auth;
 
 // 리소스 컨트롤러 표준 메서드
 // index - 전체 목록 보기
@@ -69,16 +70,8 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request){
-        $accessToken = $request->user()->currentAccessToken();
-        if ($accessToken instanceof PersonalAccessToken) {
-            $accessToken->delete();
-
-            return ApiResource::ok(null, '로그아웃 되었습니다.');
-        }
-
-        $this->authService->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $session = $request->hasSession() ? $request->session() : null;
+        $this->authService->logout($request->user(), $session);
 
         return ApiResource::ok(null, '로그아웃 되었습니다.');
     }
@@ -90,12 +83,47 @@ class AuthController extends Controller
         return ApiResource::ok(new UserMyPageSummaryResource($summary));
     }
 
+    public function reset_records(Request $request)
+    {
+        $history = $this->authService->reset_records($request->user()->id);
+
+        return ApiResource::ok(null, '전체 기록이 초기화됐어요.');
+    }
+
     public function get_init_user(Request $request)
     {
         $user = $request->user('sanctum');
         return ApiResource::ok([
-            'user' => ($user) ? new UserResource($user) : null,
+            'user' => $user ? new UserResource($user) : null,
         ]);
+    }
+
+    public function get_login_user_daily_goals(Request $request)
+    {
+        $result = $this->authService->get_login_user_daily_goals($request->user('sanctum'));
+        return ApiResource::ok([
+            'user' => $result['user'] ? new UserResource($result['user']) : null,
+            'daily_goals' => $result['daily_goals'] ? new UserDailyGoalSummaryResource($result['daily_goals']) : null,
+        ]);
+    }
+
+    public function withdraw(Request $request)
+    {
+        $completed = $this->authService->withdraw($request->user()->id);
+
+        // 삭제된 사용자에게 remember_token을 재저장하지 않도록 세션만 무효화한다.
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+        Auth::forgetGuards();
+
+        return ApiResource::ok([
+            'status' => $completed ? 'completed' : 'withdrawal_pending',
+        ], $completed
+            ? '회원 탈퇴가 완료됐어요.'
+            : '탈퇴 요청이 접수됐어요. 연결 해제 및 데이터 정리를 진행하고 있어요.',
+            $completed ? 200 : 202);
     }
 
     public function set_user_day_ends_at(Request $request) {

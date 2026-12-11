@@ -6,7 +6,6 @@ use App\Enums\GoalConditionType;
 use App\Enums\RecordStatusType;
 use App\Models\UserGoal;
 use App\Models\UserGoalSet;
-use App\Support\Helper;
 use Illuminate\Support\Facades\DB;
 
 class GoalSetupService {
@@ -16,8 +15,10 @@ class GoalSetupService {
 
   public function register(int $user_id, array $fields) {
     DB::transaction(function () use ($user_id, $fields) {
+        $this->DailyRecordManager->lock_user_for_record_write($user_id);
         // 오늘의 기록이 active 상태라면 reset 처리 (이미 성공 처리된 기록은 reset 처리하지 않음)
-        $dailyRecord = $this->DailyRecordManager->get_daily_record($user_id, Helper::getNowDate(), [RecordStatusType::ACTIVE->value]);
+        $recordDate = $this->DailyRecordManager->get_current_record_period($user_id)['current_record_date'];
+        $dailyRecord = $this->DailyRecordManager->get_daily_record($user_id, $recordDate, [RecordStatusType::ACTIVE->value]);
         $this->DailyRecordManager->reset_daily_records($dailyRecord);
 
         // 목표들 중 현재 true인 것들만 비활성화 후

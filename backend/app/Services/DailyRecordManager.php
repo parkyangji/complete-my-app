@@ -7,6 +7,9 @@ use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
 use App\Models\UserGoal;
 use App\Models\UserGoalSet;
+use App\Models\User;
+use App\Exceptions\AppException;
+use App\Support\Helper;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -14,6 +17,48 @@ use RuntimeException;
 
 class DailyRecordManager // 여러 service에 참조를 위한 매니저임.
 {
+  /**
+   * 현재 사용할 기록 날짜와 마감 시각을 구한다.
+   *
+   * 1. 마감 전 기록이 있으면 상태(active/reset/closed)와 관계없이
+   *    DB에 저장된 기록 날짜와 마감 시각을 사용한다.
+   * 2. 기록이 없거나 마감 시각이 지났으면
+   *    사용자 마감 시간 설정으로 현재 기록 날짜와 마감 시각을 계산한다.
+   *    단, 설정 변경으로 이미 마감된 하루로 되돌아가지는 않는다.
+   *
+   * 목표 달성 여부와 관계없이, 저장된 마감 시각까지 같은 하루로 취급한다.
+   * @return array{current_record_date: string, current_day_ends_at: string}
+   */
+  public function get_current_record_period(int $user_id): array {
+    $now = Helper::getNowDateTime();
+    $subDay = $now->subDay(); // 하루전
+    // 어제부터 오늘까지의 기록 중 가장 최신 기록을 조회 (어제, 오늘 모두 기록이 없을 수도 있음)
+    $latestRecord = DailyRecord::where('user_id', $user_id)
+      ->whereBetween('record_date', [$subDay->toDateString(), $now->toDateString()])
+      ->orderByDesc('record_date')->orderByDesc('id')->first();
+
+    // 오늘의 기록이 이미 존재하고, 마감 시각이 아직 지나지 않았다면 그대로 반환
+    if ($latestRecord?->scheduled_day_ends_at?->greaterThan($now)) {
+      return [
+        'current_record_date' => $latestRecord->record_date->toDateString(),
+        'current_day_ends_at' => $latestRecord->scheduled_day_ends_at->toDateTimeString(),
+      ];
+    }
+
+    $cutoffDate = $now->setTimeFromTimeString(Helper::getUserDayEndsAt($user_id));
+    $recordDate = $now->lessThan($cutoffDate) ? $subDay->startOfDay() : $now->startOfDay(); // 사용자 마감일자보다 이전이면 하루 전날로, 이후면 오늘로 설정
+
+    // 만약 오늘의 기록이 이미 존재하고, 마감 시각이 지났다면, 다음 날로 넘어가야 한다.
+    if ($latestRecord?->scheduled_day_ends_at && $latestRecord->record_date->greaterThanOrEqualTo($recordDate)) {
+      $recordDate = CarbonImmutable::parse($latestRecord->record_date)->addDay()->startOfDay(); // 다음 날로 설정
+    }
+
+    return [
+      'current_record_date' => $recordDate->toDateString(),
+      'current_day_ends_at' => Helper::getDailyRecordScheduledDayEndsAt($user_id, $recordDate->toDateString()),
+    ];
+  }
+
   /**
    * 오늘의 기록을 업데이트하기 위해 잠금을 걸어주는 메서드
    * 
@@ -37,7 +82,7 @@ class DailyRecordManager // 여러 service에 참조를 위한 매니저임.
       ->each(function (DailyRecord $dailyRecord) {
         $dailyRecord->update([
           'record_status' => RecordStatusType::RESET->value,
-          'ended_at' => now(),
+          'ended_at' => Helper::getNowDateTime(),
           'is_success' => false,
         ]);
       });
@@ -145,6 +190,19 @@ class DailyRecordManager // 여러 service에 참조를 위한 매니저임.
     }
 
     return $streak_count;
+  }
+
+  /**
+   * 같은 사용자의 기록 관련 작업이 동시에 실행되지 않도록 순서를 정하는 메서드
+   *
+   * 예를 들어, 기록 초기화와 목표 변경이 동시에 요청되면, 먼저 잠금을 얻은 작업이 끝날 때까지 다른 작업이 기다려진다. 단, 일반적인 경우에는 발생하기 어렵고 실제 데이터를 삭제하는 기능이므로 비교적 작은 비용으로 방어할 가치가 있다.
+   */
+  public function lock_user_for_record_write(int $user_id): void {
+    // 트랜잭션이 끝날 때까지 사용자 행을 잠근다.
+    $user = User::query()->whereKey($user_id)->lockForUpdate()->firstOrFail();
+    if (! $user->isActive()) {
+      throw new AppException('탈퇴 처리 중인 계정입니다.', 403);
+    }
   }
 
 }

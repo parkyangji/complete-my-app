@@ -13,8 +13,12 @@ dist-ssr
 .env
 *.local
 
-# 로컬 iOS 테스트 프로젝트 제외
+# 로컬 iOS 및 Android 테스트 프로젝트 제외
 /ios/
+/android/
+
+# 로컬 앱 아이콘 및 스플래시 원본 제외
+/assets/icon/
 
 # Editor directories and files
 .vscode/*

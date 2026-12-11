@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Enums\RecordStatusType;
 use App\Models\DailyRecord;
+use App\Support\Helper;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -18,14 +19,15 @@ class CloseExpiredDailyRecords extends Command
 
     public function handle(): int
     {
+        $now = Helper::getNowDateTime();
         $endedAt = $this->option('use-scheduled-ended-at')
             ? DB::raw('scheduled_day_ends_at')
-            : now();
+            : $now;
 
         $closedCount = DailyRecord::query()
             ->where('record_status', RecordStatusType::ACTIVE->value)
             ->whereNotNull('scheduled_day_ends_at')
-            ->where('scheduled_day_ends_at', '<=', now())
+            ->where('scheduled_day_ends_at', '<=', $now)
             ->update([
                 'record_status' => RecordStatusType::CLOSED->value,
                 'ended_at' => $endedAt,

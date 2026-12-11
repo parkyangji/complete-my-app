@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef } from 'react'
 import Nav from '../components/Nav';
 import AlertPopup from '../components/common/AlertPopup';
 import ModalPopup from '../components/common/ModalPopup';
+import { useModalStore } from '../store/useModalStore';
 
 interface LayoutProps {
   isNavVisible: boolean;
@@ -26,12 +27,18 @@ function Layout({ isNavVisible = true }: LayoutProps) {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
   }, [location.pathname]);
 
+  // 컴포넌트 렌더링 → DOM 변경 → useLayoutEffect → 화면 표시
+  useLayoutEffect(() => {
+    const { isAwait, closeModal } = useModalStore.getState();
+    if (isAwait) {
+      closeModal();
+    }
+  }, [location.key]);
+
   // 앱 최초 실행 1회시 실행되는 로직은 useEffect 사용으로 적절치 않다. App.tsx에서 호출하도록 변경함.
   // useEffect(()=>{
   //   const loadData = async () => {
-  //     await cors();
-  //     await token();
-  //     // if (!isLoggedIn) await runAutoLogin();
+  //     await runAutoLogin();
   //   };
   //   loadData();
   // }, []);

@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(Cors::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->context(fn (Throwable $e) => ErrorHandler::logContext($e, request()));
+
         // 에러 핸들러 등록
         // $exceptions->render(function (Throwable $e, Request $request) {
         //     $handler = new ErrorHandler($request->container);

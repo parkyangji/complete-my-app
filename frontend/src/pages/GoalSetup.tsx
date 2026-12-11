@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { goalSetupSteps, toGoalState } from "../components/setup/configGoalSetupStep";
 import GoalSetupButton from "../components/setup/ui/GoalSetupButton";
 import { useNavigate } from "react-router";
@@ -10,6 +10,7 @@ import type { GoalState, UserGoal } from "../api/types";
 import Header from "../components/Header";
 import { ROUTES } from "../constants/routes";
 import { useModalStore } from "../store/useModalStore";
+import { useAlertStore } from "../store/useAlertStore";
 
 function GoalSetupLayout() {
   const navigate = useNavigate();
@@ -29,6 +30,7 @@ function GoalSetupLayout() {
   const isSuccess = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.is_success);
 
   const confirmModal = useModalStore((state) => state.confirmModal);
+  const showAlert = useAlertStore((state) => state.showAlert);
 
   // 최초 1회시 목표값 리셋
   useEffect(() => {
@@ -42,9 +44,10 @@ function GoalSetupLayout() {
     }
     allUserGoals();
 
-  }, [resetGoals]);
+  }, [get_all_user_goals, resetGoals, setGoals]);
 
   const [stepIndex, setStepIndex] = useState(0);
+
   const GoalStepComponent = goalSetupSteps[stepIndex].component;
   const lastStepIndex = goalSetupSteps.length - 1;
   const next = async () => {
@@ -71,19 +74,48 @@ function GoalSetupLayout() {
 
     prev();
   };
+  const handleClose = async () => {
+    const isConfirmed = await confirmModal({
+      title: '취소하시겠습니까?',
+      isAwait: true,
+    });
+    if (isConfirmed) {
+      navigate(-1);
+    }
+  };
 
   // 버튼 이벤트
   const goHome = () => {
     navigate(ROUTES.HOME);
   };
   const submit = async () => {
+    const emptyConditions = Object.entries(currentGoals)
+      .filter(([, goals]) => goals.length === 0)
+      .map(([condition]) => condition.toUpperCase());
+
+    if (emptyConditions.length > 0) {
+      showAlert({
+        type: "error",
+        message: `${emptyConditions.join(", ")} 컨디션의 목표를 최소 1개씩 설정해주세요.`,
+      });
+      return;
+    }
+
     // const isComplited = confirm('저장하시겠습니까?');
     const isComplited = await confirmModal({
         title: '저장하시겠습니까?',
+        isAwait: true,
     });
     if (isComplited) {
       // TODO : 기존 목표와 바꾼 것이 없는지 체크 후 바뀐 것이 없으면 alert('바뀐 것이 없습니다.') 후 return
-      await user_goals_store(currentGoals);
+      const result = await user_goals_store(currentGoals);
+      if (!result.success) {
+        showAlert({
+          type: "error",
+          message: result.message || "목표를 저장하지 못했어요. 다시 시도해주세요.",
+        });
+        return;
+      }
       
       if (!isSuccess) {
         resetDailyGoals();
@@ -105,9 +137,21 @@ function GoalSetupLayout() {
     onClick: getButtonHandler(button.action),
   }));
 
+  // TODO : 화면 깜빡임은 useLayoutEffect 사용해서 해결 해야함. 아래와 같은 로직을 커스텀 훅으로 만들면 어떨까?
+  useLayoutEffect(() => {
+    const { isAwait, closeModal } = useModalStore.getState();
+    if (isAwait) closeModal();
+  }, [stepIndex]);
+
   return (
     <div className="mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden">
-      <Header title="목표 설정" isButtonVisible={lastStepIndex !== stepIndex} onBackClick={handleBack} />
+      <Header
+        title="목표 설정"
+        isBackVisible={lastStepIndex !== stepIndex}
+        onBackClick={handleBack}
+        isCloseVisible
+        onCloseClick={handleClose}
+      />
       <div className="min-h-0 flex flex-1 flex-col overflow-hidden px-6">
         <GoalStepComponent />
       </div>

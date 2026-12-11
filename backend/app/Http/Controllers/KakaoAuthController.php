@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\AuthClientType;
 use App\Http\Resources\ApiResource;
 use App\Services\AuthService;
-use App\Services\TemporaryAuthCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 /**
  * 카카오 로그인 관련 컨트롤러
@@ -18,8 +15,7 @@ use Illuminate\Validation\ValidationException;
 class KakaoAuthController extends Controller
 {
     public function __construct(
-        private AuthService $authService,
-        private TemporaryAuthCodeService $temporaryAuthCodeService
+        private AuthService $authService
     ) {}
 
     public function start(Request $request)
@@ -29,18 +25,9 @@ class KakaoAuthController extends Controller
         ]);
 
         $clientType = AuthClientType::from($fields['client']);
-        $state = $this->temporaryAuthCodeService->createKakaoOAuthState($clientType);
+        $redirectUrl = $this->authService->get_kakao_login_url($clientType);
 
-        $query = http_build_query([
-            'client_id' => config('services.kakao.rest_api_key'),
-            'redirect_uri' => config('services.kakao.redirect_uri'),
-            'response_type' => 'code',
-            'state' => $state,
-        ]);
-
-        return redirect()->away(
-            rtrim(config('services.kakao.authorization_uri'), '?').'?'.$query
-        );
+        return redirect()->away($redirectUrl);
     }
 
     public function redirect(Request $request)
@@ -54,29 +41,12 @@ class KakaoAuthController extends Controller
             'state' => ['required', 'string', 'size:64'],
         ]);
 
-        $loginAttempt = $this->temporaryAuthCodeService->consumeKakaoOAuthState($fields['state']);
-        $tokenData = $this->authService->exchange_kakao_auth_Code($fields['code']);
-
-        if (! $tokenData) {
-            throw ValidationException::withMessages([
-                'code' => ['카카오 인증 토큰을 발급받지 못했습니다. 다시 로그인해주세요.'],
-            ]);
-        }
-
-        $user = $this->authService->find_or_create_kakao_user($tokenData);
-
-        if ($loginAttempt->client_type === AuthClientType::WEB) {
-            Auth::guard('web')->login($user);
-            $request->session()->regenerate();
-
-            return redirect()->away(rtrim(config('app.web_frontend_url'), '/'));
-        }
-
-        $oneTimeCode = $this->temporaryAuthCodeService->createMobileExchangeCode($user);
-        $separator = str_contains(config('app.mobile_deep_link_url'), '?') ? '&' : '?';
-
-        return redirect()->away(
-            config('app.mobile_deep_link_url').$separator.http_build_query(['code' => $oneTimeCode])
+        $redirectUrl = $this->authService->complete_kakao_login(
+            $fields['code'],
+            $fields['state'],
+            $request->session()
         );
+
+        return redirect()->away($redirectUrl);
     }
 }
