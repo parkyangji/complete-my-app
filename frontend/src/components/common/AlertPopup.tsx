@@ -42,7 +42,7 @@ function AlertPopup() {
     };
   }, []); // Zustand store를 한 번 구독해두는 초기화 로직
 
-  const animationClass = isOpen && isAnimating ? 'animate-[alert-slide_2s_ease-in-out_forwards]' : '';
+  const animationClass = isOpen && isAnimating ? 'animate-alert-slide' : '';
   return (
       <div className={`w-max max-w-80 px-5 py-3.5 invisible absolute left-1/2 -translate-x-1/2 bg-black rounded-2xl inline-flex justify-start items-center gap-3.5 ${animationClass}`} onAnimationEnd={closeAlert}>
         <div className={`flex size-5 shrink-0 items-center justify-center rounded-full ${type === 'success' ? 'bg-brand' : 'bg-warning'} text-white`}>

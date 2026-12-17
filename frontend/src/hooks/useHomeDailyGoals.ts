@@ -1,39 +1,55 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { get_current_daily_goals_api } from "../api/api";
 import type { DailyGoalsSummaryResponse } from "../api/types";
 import { useAPIRequest } from "./useAPIRequest";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
 export function useHomeDailyGoals(isLoggedIn: boolean) {
+  const [loadFailed, setLoadFailed] = useState(false);
   const hasLoadedDailyGoals = useDailyRecordGoalsStore((state) => state.hasLoadedDailyGoals);
   const setHasLoadedDailyGoals = useDailyRecordGoalsStore((state) => state.setHasLoadedDailyGoals);
   const setDailyGoalsSummary = useDailyRecordGoalsStore((state) => state.setDailyGoalsSummary);
-  const resetDailyGoals = useDailyRecordGoalsStore((state) => state.resetDailyGoals);
 
-  const { request: getDailyGoals } = useAPIRequest<DailyGoalsSummaryResponse>(get_current_daily_goals_api);
+  const { request: getDailyGoals } = useAPIRequest<DailyGoalsSummaryResponse>(
+    get_current_daily_goals_api, false, false
+  );
 
   useEffect(() => {
-    if (!isLoggedIn || hasLoadedDailyGoals) return;
+    if (!isLoggedIn || hasLoadedDailyGoals || loadFailed) return;
 
+    let cancelled = false;
     const loadData = async () => {
-      const result = await getDailyGoals();
-      if (!result.content) {
-        resetDailyGoals();
-        setHasLoadedDailyGoals(true);
-        return;
-      }
+      try {
+        const result = await getDailyGoals();
+        if (cancelled) return;
+        if (!result.success || !result.content) {
+          setLoadFailed(true);
+          return;
+        }
 
-      setDailyGoalsSummary(result.content);
-      setHasLoadedDailyGoals(true); // API 호출 후 하루 목표 데이터를 정상적으로 가져왔으므로 hasLoadedDailyGoals를 true로 설정하여 API 호출 중복을 방지하도록 함.
+        setDailyGoalsSummary(result.content);
+        setHasLoadedDailyGoals(true);
+      } catch {
+        if (!cancelled) setLoadFailed(true);
+      }
     };
 
-    loadData();
+    void loadData();
+    return () => {
+      cancelled = true;
+    };
   }, [
     getDailyGoals,
     hasLoadedDailyGoals,
     isLoggedIn,
-    resetDailyGoals,
+    loadFailed,
     setDailyGoalsSummary,
     setHasLoadedDailyGoals,
   ]);
+
+  return {
+    isLoading: isLoggedIn && !hasLoadedDailyGoals && !loadFailed,
+    hasError: isLoggedIn && !hasLoadedDailyGoals && loadFailed,
+    retry: () => setLoadFailed(false),
+  };
 }
