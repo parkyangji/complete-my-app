@@ -7,15 +7,24 @@ import RecordDetail from "../components/record/RecordDetailModal";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { toLocalDateKey } from "../utils/utils";
 import ModalBackground from "../components/common/ModalBackground";
+import Skeleton from "../components/common/Skeleton";
+
+const emptyRecords: DailyRecord[] = [];
+
+interface MonthlyRecordsResult {
+  month: Date;
+  records: DailyRecord[] | null;
+}
 
 function Record() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date()); // 현재 조회할 달
-  const [records, setRecords] = useState<DailyRecord[]>([]); // 현재 데이터
+  const [monthlyResult, setMonthlyResult] = useState<MonthlyRecordsResult>();
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedDate, setSelectedDate] = useState<Date>(); // 클릭 일자
   const [selectedDailyData, setSelectedDailyData] = useState<DailyGoalsSummaryResponse|null>(null);
 
   const { request: getMonthlySuccessRecords } = useAPIRequest<DailyRecord[], MonthlySuccessRecordRequest>(
-    get_monthly_records_api
+    get_monthly_records_api, false
   );
   const { request: getDailyGoals } = useAPIRequest<DailyGoalsSummaryResponse, DailyGoalsRequest>(get_daily_goals_api);
 
@@ -38,20 +47,39 @@ function Record() {
   };
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadRecords = async () => {
-      const result = await getMonthlySuccessRecords({
-        year : currentMonth.getFullYear(),
-        month : currentMonth.getMonth() + 1
-      });
-      console.log("월별 성공 기록:", result);
-      
-      if (result.success && result.content) {
-        setRecords(result.content);
+      let records: DailyRecord[] | null = null;
+      try {
+        const result = await getMonthlySuccessRecords({
+          year: currentMonth.getFullYear(),
+          month: currentMonth.getMonth() + 1,
+        });
+        if (result.success && result.content) {
+          records = result.content;
+        }
+      } catch (error) {
+        if (!cancelled) console.error("월별 기록을 불러오지 못했습니다.", error);
       }
+
+      if (!cancelled) setMonthlyResult({ month: currentMonth, records });
     };
 
-    loadRecords();
-  }, [currentMonth, getMonthlySuccessRecords]);
+    void loadRecords();
+    return () => {
+      cancelled = true;
+    };
+  }, [currentMonth, getMonthlySuccessRecords, retryCount]);
+
+  const currentResult = monthlyResult?.month === currentMonth ? monthlyResult : undefined;
+  const isMonthlyLoading = currentResult === undefined;
+  const records = currentResult?.records ?? emptyRecords;
+
+  const retryMonthlyRecords = () => {
+    setMonthlyResult(undefined);
+    setRetryCount((count) => count + 1);
+  };
 
   const successDays = useMemo(() => {
     return records.map((record) => {
@@ -80,9 +108,23 @@ function Record() {
           onMonthChange={setCurrentMonth}
         />
 
-        <div className="flex items-center justify-between rounded-md bg-sub-brand px-4 py-3">
+        <div className="flex min-h-12 items-center justify-between gap-2 rounded-md bg-sub-brand px-4 py-3" role="status">
           <span className="text-[0.8rem] font-semibold text-brand">이번 달 성공한 날</span>
-          <strong className="text-[1rem] text-brand">{records.length}일</strong>
+          {isMonthlyLoading ? (
+            <>
+              <span className="sr-only">월별 기록을 불러오는 중</span>
+              <Skeleton className="h-4 w-9" />
+            </>
+          ) : currentResult.records === null ? (
+            <div className="flex flex-wrap items-center justify-end gap-x-2 text-small text-brand">
+              <span>불러오지 못했어요</span>
+              <button type="button" className="font-semibold underline" onClick={retryMonthlyRecords}>
+                다시 시도
+              </button>
+            </div>
+          ) : (
+            <strong className="text-[1rem] text-brand">{records.length}일</strong>
+          )}
         </div>
 
         {selectedDate && selectedDailyData && (

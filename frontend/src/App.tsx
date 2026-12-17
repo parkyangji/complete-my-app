@@ -13,7 +13,7 @@ import { exchange_mobile_auth_code_api, get_csrf_token_api, get_login_user_daily
 import ProfileEdit from "./pages/ProfileEdit"
 import LegalDocumentPage from "./pages/LegalDocumentPage"
 import { useLoginStore } from "./store/useUserStore"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { App as CapacitorApp } from "@capacitor/app"
 import { Browser } from "@capacitor/browser"
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core"
@@ -25,6 +25,7 @@ import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
 import { resetUserSessionStores } from "./store/resetUserSessionStores"
 
 function App() {
+  const [isInitializing, setIsInitializing] = useState(true);
   const setLogin = useLoginStore((state) => state.setLogin);
   const { request: getLoginUserDailyGoals } = useAPIRequest<LoginUserDailyGoalsResponse>(get_login_user_daily_goals_api);
   const { request: exchangeMobileAuthCode } = useAPIRequest<MobileAuthExchangeResponse, MobileAuthExchangeRequest>(exchange_mobile_auth_code_api);
@@ -42,8 +43,8 @@ function App() {
     let appUrlOpenListener: PluginListenerHandle | undefined;
     const state = initialization.current;
 
-    async function loadInitialData() {
-      const response = await getLoginUserDailyGoals();
+    async function loadInitialData(showGlobalSpinner = true) {
+      const response = await getLoginUserDailyGoals(undefined, showGlobalSpinner);
       if (!response.success || !response.content) {
         throw new Error(response.message || "초기 사용자 정보를 조회하지 못했습니다.");
       }
@@ -105,10 +106,14 @@ function App() {
           launchUrl = (await CapacitorApp.getLaunchUrl())?.url;
         }
         if (disposed) return;
-        state.startup ??= launchUrl ? handleAppUrl(launchUrl) : enqueue(loadInitialData);
+        state.startup ??= launchUrl
+          ? handleAppUrl(launchUrl)
+          : enqueue(() => loadInitialData(window.location.pathname !== ROUTES.HOME));
         await state.startup;
       } catch (error) {
         console.error("앱 초기화 중 오류 발생:", error);
+      } finally {
+        if (!disposed) setIsInitializing(false);
       }
     }
 
@@ -124,7 +129,7 @@ function App() {
       <Routes>
         {/* 네비게이션이 있는 페이지들 */}
         <Route path={ROUTES.HOME} element={<Layout isNavVisible={true} />}>
-          <Route index element={<Home />} />
+          <Route index element={<Home isInitializing={isInitializing} />} />
           <Route path={ROUTES.RECORD} element={<Record />} />
           <Route path={ROUTES.MY_PAGE} element={<MyPage />} />
         </Route>

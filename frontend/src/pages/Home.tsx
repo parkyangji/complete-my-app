@@ -8,9 +8,9 @@ import { useDailyGoalsExpiry } from "../hooks/useDailyGoalsExpiry";
 // import { useEffect } from "react";
 // import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
-function Home() {
+function Home({ isInitializing }: { isInitializing: boolean }) {
   const isLoggedIn = useLoginStore((state) => state.isLoggedIn);
-  useHomeDailyGoals(isLoggedIn);
+  const { isLoading, hasError, retry } = useHomeDailyGoals(isLoggedIn);
   useDailyGoalsExpiry(isLoggedIn);
   
   return (
@@ -20,13 +20,10 @@ function Home() {
           <HomeUser /> : <HomeGuest />}
       </div>
       <div className="flex-1 bg-grey-bg px-5 pb-5 pt-5 overflow-y-auto">
-        {isLoggedIn ?
-        <>
-          <TodayGoalSection /> 
-          {/* <PerfectionCheckSection /> */}
-        </>
-        : <TodayGoalSection />
-        }
+        <TodayGoalSection
+          isLoading={isInitializing || isLoading}
+          onRetry={hasError ? retry : undefined}
+        />
       </div>
     </>
   )

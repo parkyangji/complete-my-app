@@ -1,61 +1,8 @@
 @import "tailwindcss";
 
-:root {
-  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  color: #080808;
-  background-color: #ffffff;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  height: 100%;
-  overflow: hidden;
-  background-color: #ffffff;
-  line-height: 1.5;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  height: 100%;
-  overflow: hidden;
-  background-color: #ffffff;
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-#root {
-  height: 100%;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-.loading-spinner-layer {
-  opacity: 0;
-  animation: show-loading-spinner 0s linear 0.3s forwards;
-}
-
-@keyframes show-loading-spinner {
-  to {
-    opacity: 1;
-  }
-}
-
-/* background-color와 텍스트 color를 제어하는 방법은  font color는 text-fill-color (비표준)을 이용, background-color는 box-shadow와 transition을 이용하는 것입니다. */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-    transition: background-color 5000s ease-in-out 0s;
-    -webkit-transition: background-color 9999s ease-out;
-    -webkit-box-shadow: 0 0 0px 1000px white inset !important;
-}
-
 @theme {
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
   /* text-brand, bg-brand, border-brand, fill-brand, stroke-brand, accent-brand */
   --color-brand: #1d62f0;
   --color-sub-brand: #E4EDFF;
@@ -75,6 +22,75 @@ input:-webkit-autofill:active {
 
   /* rounded-이름 */
   --radius-card: 15px;
+
+  --skeleton-display-delay: 300ms;
+  --animate-show-loading-spinner: show-loading-indicator 0s linear 0.3s forwards;
+  --animate-show-skeleton: show-loading-indicator 0s linear var(--skeleton-display-delay) forwards;
+  --animate-skeleton-shimmer: skeleton-shimmer 1s linear var(--skeleton-display-delay) infinite backwards;
+  --animate-alert-slide: alert-slide 2s ease-in-out forwards;
+
+  @keyframes show-loading-indicator {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    from {
+      transform: translateX(-75%);
+    }
+
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes alert-slide {
+    0%, 100% {
+      opacity: 0;
+      visibility: hidden;
+      bottom: 5rem;
+    }
+
+    5%, 95% {
+      opacity: 1;
+      visibility: visible;
+      bottom: 7rem;
+    }
+  }
+}
+
+/**
+ * @layer: 전역스타일
+ */
+@layer base {
+  html,
+  body {
+    @apply h-full overflow-hidden bg-white;
+  }
+
+  html {
+    @apply text-[#080808];
+  }
+
+  body {
+    @apply min-w-[320px] antialiased;
+    font-synthesis: none;
+  }
+
+  #root {
+    @apply h-full min-h-screen overflow-hidden;
+  }
+
+  /* 브라우저 자동완성 배경을 흰색으로 유지한다. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    transition: background-color 5000s ease-in-out 0s;
+    -webkit-transition: background-color 9999s ease-out;
+    -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+  }
 }
 
 @layer components {
@@ -116,44 +132,5 @@ input:-webkit-autofill:active {
 
   .app-btn-disabled {
     @apply rounded-[10px] bg-[#f1f1f1] px-3 py-2 text-[0.75rem] font-bold tracking-[-0.03em] text-[#a9a9a9];
-  }
-
-  .disabled-btn-style {
-    @apply disabled:!bg-[#f1f1f1] disabled:!text-[#a9a9a9]
-  }
-
-  .text-overflow-ellipsis {
-    @apply overflow-hidden whitespace-nowrap text-ellipsis;
-  }
-
-  .notch-safe-area {
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-
-@keyframes alert-slide {
-  0% {
-    opacity: 0;
-    visibility: hidden;
-    bottom : 5rem;
-  }
-
-  5% {
-    opacity: 1;
-    visibility: visible;
-    bottom : 7rem;
-  }
-
-  95% {
-    opacity: 1;
-    visibility: visible;
-    bottom : 7rem;
-  }
-
-  100% {
-    opacity: 0;
-    visibility: hidden;
-    bottom : 5rem;
   }
 }
