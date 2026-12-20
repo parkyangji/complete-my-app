@@ -24,7 +24,7 @@ import { getMobileToken, setMobileToken } from "./utils/auth/mobileTokenStorage"
 import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
 import { resetUserSessionStores } from "./store/resetUserSessionStores"
 
-import { clearDailyWidget, isDailyWidgetURL, syncDailyWidget } from "./utils/widget/dailyWidget"
+import { clearDailyWidget, isDailyWidgetURL, supportsDailyWidget, syncDailyWidget } from "./utils/widget/dailyWidget"
 
 function App() {
   const [isInitializing, setIsInitializing] = useState(true);
@@ -141,7 +141,7 @@ function App() {
   }, [loginUser, goals]);
 
   useEffect(() => {
-    if (Capacitor.getPlatform() !== "ios") return;
+    if (!supportsDailyWidget()) return;
     const listener = CapacitorApp.addListener("appStateChange", ({ isActive }) => {
       if (!isActive || !useLoginStore.getState().user) return;
       void syncDailyWidget(getMobileToken);

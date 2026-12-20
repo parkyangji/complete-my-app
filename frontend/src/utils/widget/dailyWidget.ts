@@ -8,8 +8,14 @@ const plugin = registerPlugin<{
 
 let pending = Promise.resolve();
 
+export function supportsDailyWidget() {
+  const platform = Capacitor.getPlatform();
+  return platform === "ios" ||
+    (platform === "android" && Capacitor.isPluginAvailable("DailyWidget"));
+}
+
 function enqueue(update: () => Promise<void>) {
-  if (Capacitor.getPlatform() !== "ios") return Promise.resolve();
+  if (!supportsDailyWidget()) return Promise.resolve();
   const result = pending.then(update);
   pending = result.catch(() => {
     console.warn("홈 화면 위젯을 갱신하지 못했습니다.");
