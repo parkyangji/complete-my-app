@@ -130,13 +130,13 @@ class DailyRecordManager // 여러 service에 참조를 위한 매니저임.
   /**
    * 사용자의 컨디션에 따른 목표값들 중 특정 목표값 찾기
    */
-  public function find_goal(int $user_id, GoalConditionType $condition_type, string $goal_title) {
+  public function find_goal(int $user_id, GoalConditionType $condition_type, string $goal_title, ?int $goal_id = null) {
     return UserGoal::where([
         'user_id' => $user_id,
         'condition_type' => $condition_type->value,
         'goal_title' => $goal_title,
         'is_active' => true
-    ])->first();
+    ])->when($goal_id !== null, fn ($query) => $query->whereKey($goal_id))->first();
   }
 
   /**

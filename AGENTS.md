@@ -2,6 +2,11 @@
 
 이 저장소에서 Codex 및 작업 에이전트는 아래 규칙을 기본값으로 사용합니다.
 
+## 기획 자료
+
+- 기능을 설계하거나 구현할 때 [완벽주의 어플 개발 ChatGPT 프로젝트](https://chatgpt.com/g/g-p-693da0b1521881918c94ed4d343e8a8c/project)에서 관련 기획을 확인합니다.
+- 홈 화면 위젯과 맞춤형 푸시 알림은 [앱 기능 추천 및 구현 기획서](https://chatgpt.com/c/6b1a7b46-4888-83ee-8291-2a4c226800f9)를 참고합니다. iOS 위젯의 세부 요구사항은 [iOS 위젯 구현 계획](https://chatgpt.com/space/page_da895e497c848191bdd6144c8526d4ec)을 확인합니다.
+
 ## Git 작업 규칙
 
 - 고정 작업 브랜치는 `codex/work` 입니다.

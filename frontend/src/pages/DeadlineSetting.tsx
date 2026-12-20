@@ -8,6 +8,9 @@ import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { useModalStore } from "../store/useModalStore";
 
+import { getMobileToken } from "../utils/auth/mobileTokenStorage";
+import { syncDailyWidget } from "../utils/widget/dailyWidget";
+
 const DEADLINE_TIME_OPTIONS = [
   { value: "00:00:00", label: "AM 12:00", descriptionLabel: "새벽 12:00", hour: 12, minute: 0 },
   { value: "01:00:00", label: "AM 1:00", descriptionLabel: "새벽 1:00", hour: 1, minute: 0 },
@@ -42,6 +45,7 @@ function DeadlineSetting() {
     const result = await set_user_day_ends_at({ day_ends_at: selectedTime.value });
     if (result.success) {
       setDayEndsAt(selectedTime.value);
+      void syncDailyWidget(getMobileToken);
     }
   };
 

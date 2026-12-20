@@ -20,9 +20,11 @@ import { Capacitor, type PluginListenerHandle } from "@capacitor/core"
 import { useAPIRequest } from "./hooks/useAPIRequest"
 import type { LoginUserDailyGoalsResponse, MobileAuthExchangeRequest, MobileAuthExchangeResponse } from "./api/types"
 import { getCallbackUrlCode } from "./utils/auth/kakaoAuth"
-import { setMobileToken } from "./utils/auth/mobileTokenStorage"
+import { getMobileToken, setMobileToken } from "./utils/auth/mobileTokenStorage"
 import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
 import { resetUserSessionStores } from "./store/resetUserSessionStores"
+
+import { clearDailyWidget, isDailyWidgetURL, syncDailyWidget } from "./utils/widget/dailyWidget"
 
 function App() {
   const [isInitializing, setIsInitializing] = useState(true);
@@ -51,6 +53,7 @@ function App() {
       const data = response.content;
       if (!data.user) {
         resetUserSessionStores();
+        await clearDailyWidget();
         return;
       }
       const dailyGoalsStore = useDailyRecordGoalsStore.getState();
@@ -71,6 +74,11 @@ function App() {
     }
 
     async function handleAppUrl(url: string) {
+      if (isDailyWidgetURL(url)) {
+        await enqueue(loadInitialData);
+        navigate(ROUTES.HOME, { replace: true });
+        return;
+      }
       const code = await getCallbackUrlCode(url);
       const previous = state.callbacks.get(code);
       if (previous) return previous;
@@ -80,6 +88,7 @@ function App() {
         if (!response.success || !response.content) {
           throw new Error(response.message || "앱 로그인에 실패했습니다.");
         }
+        await clearDailyWidget();
         await setMobileToken(response.content.token);
         await loadInitialData();
         navigate(ROUTES.HOME, { replace: true });
@@ -96,7 +105,7 @@ function App() {
         if (Capacitor.isNativePlatform()) {
           appUrlOpenListener = await CapacitorApp.addListener("appUrlOpen", ({ url }) => {
             void handleAppUrl(url).catch((error) => {
-              console.error("앱 카카오 로그인 처리 중 오류 발생:", error);
+              console.error("앱 링크 처리 중 오류 발생:", error);
             });
           });
           if (disposed) {
@@ -123,6 +132,23 @@ function App() {
       void appUrlOpenListener?.remove();
     };
   }, [exchangeMobileAuthCode, getLoginUserDailyGoals, navigate, setLogin]);
+
+  const loginUser = useLoginStore((state) => state.user);
+  const goals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals);
+
+  useEffect(() => {
+    if (loginUser) void syncDailyWidget(getMobileToken);
+  }, [loginUser, goals]);
+
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== "ios") return;
+    const listener = CapacitorApp.addListener("appStateChange", ({ isActive }) => {
+      if (!isActive || !useLoginStore.getState().user) return;
+      void syncDailyWidget(getMobileToken);
+      useDailyRecordGoalsStore.getState().setHasLoadedDailyGoals(false);
+    });
+    return () => { void listener.then((handle) => handle.remove()); };
+  }, []);
 
   return (
     <>

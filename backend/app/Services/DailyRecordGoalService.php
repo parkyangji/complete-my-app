@@ -24,17 +24,18 @@ class DailyRecordGoalService {
    * @param int $user_id
    * @param GoalConditionType $condition_type
    */
-  public function set_daily_condition(int $user_id, GoalConditionType $condition_type) {
-    $result = DB::transaction(function () use ($user_id, $condition_type) {
+  public function set_daily_condition(int $user_id, GoalConditionType $condition_type, ?string $expected_date = null) {
+    $result = DB::transaction(function () use ($user_id, $condition_type, $expected_date) {
         $this->DailyRecordManager->lock_user_for_record_write($user_id);
         $period = $this->DailyRecordManager->get_current_record_period($user_id);
         $today = $period['current_record_date'];
+        $this->assert_expected_record_date($today, $expected_date);
         $completed = $this->DailyRecordManager->get_daily_record($user_id, $today, [RecordStatusType::CLOSED->value])->first();
         if ($completed?->is_success) {
           throw new AppException('이미 달성한 하루입니다. 다음 하루부터 새 목표를 시작해주세요.', 409);
         }
         // !! active 중인 기록이 없다는 가정하에 목표 설정이 가능함.
-        // 이미 active인 기록이 있다면 reset 처리 후 새로 생성
+        // 이미 active인 기록이 있다면 reset 처리 후 새로 생성 (컨디션 선택 후 재선택 시 기존 기록은 초기화됨)
         $todayRecords = $this->DailyRecordManager->get_record_lock_for_update($user_id, $today);
         $this->DailyRecordManager->reset_daily_records($todayRecords);
 
@@ -80,14 +81,15 @@ class DailyRecordGoalService {
    * @param GoalConditionType $condition_type
    * @param string $goal_title
    */
-  public function set_daily_goal_record(int $user_id, GoalConditionType $condition_type, string $goal_title) {
+  public function set_daily_goal_record(int $user_id, GoalConditionType $condition_type, string $goal_title, ?string $expected_date = null, ?int $expected_goal_id = null) {
     // 나의 컨디션의 리스트에서 일치하는 것을 찾아서 DailyRecordGoal에 복사해서 db 넣기
-    $result = DB::transaction(function () use ($user_id, $condition_type, $goal_title) {
+    $result = DB::transaction(function () use ($user_id, $condition_type, $goal_title, $expected_date, $expected_goal_id) {
       $this->DailyRecordManager->lock_user_for_record_write($user_id);
       $record_date = $this->DailyRecordManager->get_current_record_period($user_id)['current_record_date'];
+      $this->assert_expected_record_date($record_date, $expected_date);
 
       // 유저의 목표값에서 해당 타겟
-      $findUserGoal = $this->DailyRecordManager->find_goal($user_id, $condition_type, $goal_title);
+      $findUserGoal = $this->DailyRecordManager->find_goal($user_id, $condition_type, $goal_title, $expected_goal_id);
 
       // 목표를 기록했다면 반드시 active 상태의 오늘 기록이 존재해야 한다.
       $findDailyRecord = $this->DailyRecordManager->get_daily_record($user_id, $record_date, [RecordStatusType::ACTIVE->value])->first(); // DailyRecord|null
@@ -139,6 +141,12 @@ class DailyRecordGoalService {
       ];
     });
     return $result;
+  }
+
+  private function assert_expected_record_date(string $actual, ?string $expected): void {
+    if ($expected !== null && $actual !== $expected) {
+      throw new AppException('기록일이 변경되었습니다. 위젯을 새로고침해주세요.', 409);
+    }
   }
 
   /**
