@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { get_my_page_summary_api, LogOutAPI, reset_records_api, withdraw_api } from "../api/api";
 import Header from "../components/Header";
+import Skeleton from "../components/common/Skeleton";
 import MyPageCard from "../components/user/mypage/MyPageCard"
 import UserProfileSummary from "../components/user/mypage/UserProfileSummary"
 import { useAPIRequest } from "../hooks/useAPIRequest";
@@ -9,7 +10,7 @@ import { useLoginStore } from "../store/useUserStore"
 import { useMypageSummaryStore } from "../store/useMypageSummaryStore";
 import MyPageCardItem from "../components/user/mypage/MyPageCardItem";
 import type { UserMyPageSummaryResponse } from "../api/types";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { formatToMeridiemTime } from "../utils/utils";
 import { ROUTES } from "../constants/routes";
 import { removeMobileToken } from "../utils/auth/mobileTokenStorage";
@@ -19,6 +20,7 @@ import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
 function MyPage() {
   const navigate = useNavigate();
+  const [hasSettledSummary, setHasSettledSummary] = useState(false);
   const loginUser = useLoginStore((state) => state.user);
   const nickname = loginUser?.user.nickname ?? "";
   const joinedAt = loginUser?.user.created_at ?? "";
@@ -31,7 +33,9 @@ function MyPage() {
   const setStreakCount = useDailyRecordGoalsStore((state) => state.setStreakCount);
 
   const { request: logout } = useAPIRequest<void>(LogOutAPI);
-  const { request: getMyPageSummary } = useAPIRequest<UserMyPageSummaryResponse>(get_my_page_summary_api);
+  const { request: getMyPageSummary } = useAPIRequest<UserMyPageSummaryResponse>(
+    get_my_page_summary_api, false, false
+  );
   const { request: resetRecords } = useAPIRequest<void>(reset_records_api);
   const { request: withdraw } = useAPIRequest(withdraw_api);
 
@@ -107,17 +111,34 @@ function MyPage() {
   }
 
   useEffect(() => {
+    let cancelled = false;
     const loadData = async () => {
-      // TODO : 장크/프레임 드랍에 따른 처리 필요, Chrome DevTools의 Performance(성능) 탭을 이용한 디버깅 필요
-      const result = await getMyPageSummary();
-      console.log("getMyPageSummary - ", result);
-      if (!result.content) return;
-
-      setMypageSummary(result.content);
+      try {
+        const result = await getMyPageSummary();
+        if (!cancelled && result.success && result.content) {
+          setMypageSummary(result.content);
+        }
+      } catch (error) {
+        if (!cancelled) console.error("내 정보를 불러오지 못했습니다.", error);
+      } finally {
+        if (!cancelled) setHasSettledSummary(true);
+      }
     };
 
-    loadData();
+    void loadData();
+    return () => {
+      cancelled = true;
+    };
   }, [getMyPageSummary, setMypageSummary]);
+
+  const deadlineValue = mypageSummary.day_ends_at
+    ? formatToMeridiemTime(mypageSummary.day_ends_at)
+    : hasSettledSummary ? "불러오지 못했어요" : (
+      <>
+        <span className="sr-only">마감 시간을 불러오는 중</span>
+        <Skeleton className="ml-auto h-4 w-16" />
+      </>
+    );
 
   return (
     <>
@@ -136,7 +157,7 @@ function MyPage() {
           <MyPageCardItem title="완벽주의 점검" description="나의 완벽주의는 어느 정도인지 테스트 해볼 수 있어요!" onClick={() => {}} isReady={false}  />
         </MyPageCard> */}
         <MyPageCard title="앱 사용 방식 설정" >
-          <MyPageCardItem title="하루 마감 시간 설정" value={formatToMeridiemTime(mypageSummary.day_ends_at)} description="마감 시간을 설정할 수 있어요!" onClick={() => navigate(ROUTES.DEADLINE_SETTING)} />
+          <MyPageCardItem title="하루 마감 시간 설정" value={deadlineValue} description="마감 시간을 설정할 수 있어요!" onClick={() => navigate(ROUTES.DEADLINE_SETTING)} />
         </MyPageCard>
         <MyPageCard title="데이터 관리" >
           <MyPageCardItem title="전체 기록 초기화" description="기록과 과거 목표 이력을 삭제해요." onClick={handleResetRecords} />

@@ -3,11 +3,17 @@ import HasTodayCondition from "./HasTodayCondition";
 import NotTodayCondition from "./NotTodayCondition";
 import TodayGoalRecord from "./TodayGoalRecord";
 import { useConfirmGoalSetupMove } from "../../hooks/useConfirmGoalSetup";
+import Skeleton from "../common/Skeleton";
+
+interface TodayGoalSectionProps {
+  isLoading: boolean;
+  onRetry?: () => void;
+}
 
 /**
  * 오늘의 목표 섹션을 표시하는 컴포넌트
  */
-function TodayGoalSection() {
+function TodayGoalSection({ isLoading, onRetry }: TodayGoalSectionProps) {
   const confirmGoalSetupMove = useConfirmGoalSetupMove();
   const selectedTodayCondition = useDailyRecordGoalsStore((state) => state.dailyRecordGoals.selected_today_condition);
   // 선택한 컨디션이 있지만 이미 성공 처리된 경우 버튼 비활성화
@@ -44,7 +50,8 @@ function TodayGoalSection() {
               onClick={reSetupClick}
               // disabled={isBtnDisabled}
               // className={isBtnDisabled ? "app-btn-disabled" : "app-btn"}
-              className="app-btn"
+              disabled={isLoading}
+              className="app-btn disabled:opacity-60"
             >
               목표 설정하기
             </button>
@@ -53,7 +60,27 @@ function TodayGoalSection() {
       </div>
 
       <div className="mt-5">
-        {renderTodayGoal()}
+        {isLoading ? (
+          <div role="status" className="space-y-6">
+            <span className="sr-only">오늘의 목표를 불러오는 중</span>
+            <div className="space-y-2">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-3 w-3/5" />
+            </div>
+            <div className="space-y-4 py-3">
+              <Skeleton className="h-3 w-4/5" />
+              <Skeleton className="h-3 w-2/3" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+          </div>
+        ) : onRetry ? (
+          <div className="flex items-center justify-between gap-3 text-description">
+            <span>오늘의 목표를 불러오지 못했어요.</span>
+            <button type="button" className="shrink-0 font-semibold text-brand underline" onClick={onRetry}>
+              다시 시도
+            </button>
+          </div>
+        ) : renderTodayGoal()}
       </div>
     </section>
   );

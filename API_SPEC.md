@@ -586,3 +586,15 @@ interface ApiNormalizedResponse<T> {
 - 프론트엔드 타입 정의에는 `RegisterRequest`에 `name` 필드가 남아 있지만, 백엔드 회원가입 API는 `name`을 받지 않습니다.
 - 로그인 실패는 HTTP `401`이 아니라 HTTP `200` + `success: false`로 처리됩니다.
 - 모든 보호 API는 세션 인증이므로 Bearer 토큰 방식이 아니라 쿠키 기반 호출이 필요합니다.
+
+## iOS 홈 화면 위젯
+
+세 API는 `auth:sanctum`과 활성 계정 확인을 사용하며, 정상 응답은 동일한 `data.content` 스냅샷을 반환합니다.
+
+| 메서드 | 경로 | 입력 및 동작 |
+|---|---|---|
+| GET | `/api/widget` | 서버 기준 현재 기록일과 체크리스트를 조회합니다. |
+| POST | `/api/widget/condition` | `record_date`, `goal_set_id`, `condition_type`으로 현재 기록일의 최초 컨디션을 선택합니다. |
+| POST | `/api/widget/goal` | `record_date`, `record_id`, `goal_id`로 해당 목표를 완료합니다. |
+
+스냅샷은 `record_date`, `deadline_at`(ISO 8601), `record_id`, `goal_set_id`, `condition`, `status`, `goals`를 포함합니다. 목표 항목은 `id`, `title`, `completed`로 구성합니다. 현재 기록이 없으면 `record_id`, `condition`, `status`는 `null`이고, 사용자의 현재 목표가 없으면 `goal_set_id`도 `null`입니다. 이미 반영된 같은 조작은 현재 스냅샷을 반환합니다. 날짜, 기록 또는 목표가 변경된 요청은 HTTP 409로 거절하고 위젯이 최신 상태를 다시 조회합니다.

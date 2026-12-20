@@ -1,11 +1,12 @@
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { ReactNode } from "react";
 
 
 interface MyPageCardItemProps {
   title: string;
   description?: string;
-  value?: string;
+  value?: ReactNode;
   onClick: () => void;
   isReady?: boolean;
 }

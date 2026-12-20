@@ -5,6 +5,7 @@ use App\Http\Controllers\DailyRecordGoalController;
 use App\Http\Controllers\GoalSetupController;
 use App\Http\Controllers\KakaoAuthController;
 use App\Http\Controllers\MobileAuthController;
+use App\Http\Controllers\WidgetController;
 use App\Http\Resources\ApiResource;
 use App\Http\Middleware\EnsureActiveUser;
 use Illuminate\Http\Request;
@@ -44,4 +45,7 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function () 
     Route::post('/set_user_day_ends_at', [AuthController::class, 'set_user_day_ends_at']);
     Route::post('/update_profile', [AuthController::class, 'update_profile']);
     Route::post('/reset_records', [AuthController::class, 'reset_records']);
+    Route::get('/widget', [WidgetController::class, 'show']);
+    Route::post('/widget/condition', [WidgetController::class, 'condition']);
+    Route::post('/widget/goal', [WidgetController::class, 'goal']);
 });

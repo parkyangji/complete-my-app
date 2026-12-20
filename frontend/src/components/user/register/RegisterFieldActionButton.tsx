@@ -16,7 +16,7 @@ function RegisterFieldActionButton({
     <button
       id={id}
       type="button"
-      className="w-[6.25rem] shrink-0 rounded-[10px] bg-black font-medium leading-7 text-white disabled-btn-style"
+      className="w-[6.25rem] shrink-0 rounded-[10px] bg-black font-medium leading-7 text-white disabled:bg-[#f1f1f1]! disabled:text-[#a9a9a9]!"
       onClick={onAction}
       disabled={disabled}
     >

@@ -13,17 +13,15 @@ import { useAlertStore } from "../store/useAlertStore";
 // T는 반환값, P는 매개변수(매개변수는 필수가 아님. 매개변수가 "있을 수도, 없을 수도" 있는 경우 (Optional))
 export function useAPIRequest<T, P = void>(
   apiFunc: (params: P) => Promise<ApiResponse<T>>, 
-  isAlert: boolean = false
+  isAlert: boolean = false,
+  showGlobalSpinner: boolean = true // false로 설정하면 로딩 스피너를 띄우지 않음. 스켈레톤 UI를 띄우는 경우 false로 설정해야 하고 로드할 때 전체 페이지 클릭을 막고 싶다면 true로 설정해도 무방함.
 ) {
-  // const [isLoading, setIsLoading] = useState(false);
   const showAlert = useAlertStore((state) => state.showAlert);
 
   const request = useCallback(
-    async (params?: P): Promise<ApiResponse<T>> => {
-      // setIsLoading(true);
-      // TODO : 로딩 스피너 고도화 하기 => React Query에서 전역 로딩 + 쿼리 캐시 적용 invalidate query
-      const loadingSpennerEl = document.getElementById('loading-spinner') as HTMLElement;
-      loadingSpennerEl.style.display = 'block';
+    async (params?: P, useGlobalSpinner = showGlobalSpinner): Promise<ApiResponse<T>> => {
+      const loadingSpinner = useGlobalSpinner ? document.getElementById('loading-spinner') : null;
+      if (loadingSpinner) loadingSpinner.style.display = 'block';
       
       try {
         // JS 실행 기준: 넘어가긴 하는데, 파라미터가 없으니 그냥 무시돼서 결과는 동일. 
@@ -55,11 +53,10 @@ export function useAPIRequest<T, P = void>(
         // alert(msg);
         throw new APIException(msg, err);
       } finally {
-        // setIsLoading(false);
-        loadingSpennerEl.style.display = 'none';
+        if (loadingSpinner) loadingSpinner.style.display = 'none';
       }
     },
-    [apiFunc, isAlert, showAlert]
+    [apiFunc, isAlert, showAlert, showGlobalSpinner]
   );
 
   return { request };
