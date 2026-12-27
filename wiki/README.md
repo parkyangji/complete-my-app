@@ -17,7 +17,7 @@
 ## 진행 중인 작업
 
 - [ ] [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) · 실시간 감시 코드와 로컬 테스트, 슬랙 웹훅 발급을 완료했습니다. 운영 `.env` 입력과 테스트 수신 확인, systemd 서비스 설치가 남아 있습니다.
-- [ ] [운영 기본 배포](operations/deployment.md) · 의존성 설치·캐시 갱신 스크립트의 운영 검증이 필요합니다. 코드 갱신은 사용자가 수행하고 특별 작업은 PR에 안내합니다.
+- [ ] [운영 기본 배포](operations/deployment.md) · 코드 갱신·의존성 설치·캐시 갱신을 한 번에 실행하는 스크립트의 운영 검증이 필요합니다. 특별 작업은 PR에 안내합니다.
 - [ ] [GitHub Actions 적용](operations/deployment.md#추후-작업-github-actions-적용) · PR 테스트·빌드 자동화와 수동 버튼 기반 운영 배포는 추후 진행합니다.
 
 ## 기존 문서
