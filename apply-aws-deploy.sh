@@ -13,7 +13,7 @@ on_failure() {
 }
 
 # /**
-#  * 운영 의존성을 설치하고 설정·라우트·뷰 캐시를 순서대로 갱신합니다.
+#  * API 서버의 운영 의존성을 설치하고 설정·라우트 캐시를 갱신합니다.
 #  */
 main() {
     local project_dir composer_path step='사전 확인'
@@ -50,20 +50,16 @@ main() {
     '
 
     step='운영 의존성 설치'
-    printf '\n1/4 %s\n' "$step"
+    printf '\n1/3 %s\n' "$step"
     "$php_bin" "$composer_path" install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 
     step='설정 캐시 갱신'
-    printf '\n2/4 %s\n' "$step"
+    printf '\n2/3 %s\n' "$step"
     "$php_bin" artisan config:cache
 
     step='라우트 캐시 갱신'
-    printf '\n3/4 %s\n' "$step"
+    printf '\n3/3 %s\n' "$step"
     "$php_bin" artisan route:cache
-
-    step='뷰 캐시 갱신'
-    printf '\n4/4 %s\n' "$step"
-    "$php_bin" artisan view:cache
 
     printf '\n기본 배포 완료. PR의 추가 작업과 운영 기능 확인을 진행하세요.\n'
 }
