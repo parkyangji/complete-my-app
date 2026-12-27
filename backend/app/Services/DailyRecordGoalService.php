@@ -80,6 +80,8 @@ class DailyRecordGoalService {
    * @param int $user_id
    * @param GoalConditionType $condition_type
    * @param string $goal_title
+   * @param string|null $expected_date
+   * @param int|null $expected_goal_id 
    */
   public function set_daily_goal_record(int $user_id, GoalConditionType $condition_type, string $goal_title, ?string $expected_date = null, ?int $expected_goal_id = null) {
     // 나의 컨디션의 리스트에서 일치하는 것을 찾아서 DailyRecordGoal에 복사해서 db 넣기

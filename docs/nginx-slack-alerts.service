@@ -1,0 +1,28 @@
+# 운영 서버에서 Nginx 오류 감시 명령을 상시 실행하는 systemd 서비스 설정 예시.
+# 서버 부팅 시 감시를 시작하고 SSH 연결 종료 후에도 실행을 유지하며,
+# 비정상 종료되면 5초 뒤 재시작한다. 실행 계정과 상태 파일 저장 위치도 지정한다.
+# /etc/systemd/system/nginx-slack-alerts.service에 설치한 뒤
+# systemctl enable --now nginx-slack-alerts.service로 활성화한다.
+
+[Unit]
+Description=Complete My App Nginx Slack alerts
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+SupplementaryGroups=adm
+WorkingDirectory=/var/www/complete-my-app/backend
+ExecStart=/usr/bin/php8.4 artisan alerts:watch-nginx --state=/var/lib/complete-my-app-alerts/state.json
+StateDirectory=complete-my-app-alerts
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
