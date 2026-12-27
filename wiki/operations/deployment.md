@@ -31,14 +31,15 @@ bash pull-aws-deploy.sh && bash apply-aws-deploy.sh
 
 ### 코드 갱신 후 기본 반영
 
-옵션을 붙이지 않고 실행하면 아래 네 작업을 실제로 수행한다. 변경 파일 분석이나 계획 출력 모드는 없다.
+옵션을 붙이지 않고 실행하면 아래 세 작업을 실제로 수행한다. 변경 파일 분석이나 계획 출력 모드는 없다.
 
 | 순서 | 작업 | 명령 |
 | --- | --- | --- |
 | 1 | 잠금 파일 기준 운영 의존성 설치 | `composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction` |
 | 2 | 설정 캐시 갱신 | `php8.4 artisan config:cache` |
 | 3 | 라우트 캐시 갱신 | `php8.4 artisan route:cache` |
-| 4 | 뷰 캐시 갱신 | `php8.4 artisan view:cache` |
+
+현재 백엔드는 `resources/views`가 없는 API 서버이므로 `view:cache`를 실행하지 않는다. 해당 폴더가 없다는 오류는 뷰 캐시 단계의 실패이며 서버 종료를 뜻하지 않는다. SSH도 끊겼다면 다시 접속해 웹서버·PHP-FPM 상태와 로그를 별도로 확인한다.
 
 스크립트는 자신의 경로를 기준으로 `backend`로 이동한다. `PHP_BIN`의 기본값은 `php8.4`이며 Composer도 같은 PHP로 실행한다. 다른 경로가 필요하면 `PHP_BIN`과 `COMPOSER_BIN`을 지정한다. `COMPOSER_BIN`은 PHP로 실행 가능한 Composer 파일 또는 PHAR여야 한다.
 
@@ -105,3 +106,5 @@ DB 변경이 있으면 위 예시의 해당 시점에 `backend`에서 실행할 
 2026-12-27 · Chrome의 운영 Lightsail 터미널에서 `~/deploy/update-project.sh`를 읽고 `pull-aws-deploy.sh`로 추가했다. 원본과 새 파일의 SHA-256 `cfe778597828189d3a8e151404a79c5d8eb5b072f386ed300cdec58a6533a24f`가 일치하고 `bash -n pull-aws-deploy.sh`를 통과했다. 운영 원본 변경이나 스크립트 실행·pull은 수행하지 않았다.
 
 관련 근거: [Laravel 배포](https://laravel.com/php/docs/12.x/deployment) · [마이그레이션](https://laravel.com/php/docs/12.x/migrations).
+
+2026-12-27 · 운영에서 `resources/views` 부재 오류가 보고되어 기본 절차에서 `view:cache`를 제거했다. API 백엔드의 실제 리소스 구성을 확인했고, Bash 문법·diff 공백 검사와 뷰 폴더 없는 임시 프로젝트의 정상 실행·각 단계 실패 중단 4개 모의 검사를 통과했다. 운영 프로세스나 SSH 상태는 이 검증으로 확인하지 않았다.
