@@ -19,7 +19,11 @@ class NginxErrorAlertService
 
     private const READ_BYTES_PER_POLL = 1048576;
 
+    private const MAX_ROTATED_LOGS = 16;
+
     private $logHandle = null;
+
+    private array $rotatedHandles = [];
 
     private $lockHandle = null;
 
@@ -33,7 +37,9 @@ class NginxErrorAlertService
 
     private array $state;
 
-    /** 설정과 상태를 검증하고 단일 실행 잠금과 접근 로그를 연다. */
+    /**
+     * 설정과 상태를 검증하고 단일 실행 잠금과 접근 로그를 연다.
+     */
     public function start(string $logPath, string $statePath, string $instance): void
     {
         $webhook = config('logging.channels.slack.url');
@@ -58,7 +64,10 @@ class NginxErrorAlertService
         chmod($statePath.'.lock', 0600);
         if (is_file($statePath)) {
             $this->loadState();
-            $this->openSavedLog();
+            $this->logHandle = $this->openSavedLog($this->state);
+            foreach ($this->state['rotated'] as $cursor) {
+                $this->rotatedHandles[] = $this->openSavedLog($cursor);
+            }
         } else {
             $this->logHandle = $this->openLog($logPath);
             fseek($this->logHandle, 0, SEEK_END);
@@ -70,12 +79,13 @@ class NginxErrorAlertService
             }
             $stat = fstat($this->logHandle);
             $this->state = [
-                'version' => 1,
+                'version' => 2,
                 'log_path' => $logPath,
                 'device' => $stat['dev'],
                 'inode' => $stat['ino'],
                 'offset' => ftell($this->logHandle),
                 'discard_partial' => $discardPartial,
+                'rotated' => [],
                 'attempts' => [],
                 'pending' => [],
                 'suppressed' => 0,
@@ -111,20 +121,28 @@ class NginxErrorAlertService
         $this->send($event, $now);
     }
 
-    /** 열린 로그 파일과 단일 실행 잠금을 해제한다. */
+    /**
+     * 현재 파일과 회전된 파일의 핸들 및 단일 실행 잠금을 해제한다.
+     */
     public function close(): void
     {
         if (is_resource($this->logHandle)) {
             fclose($this->logHandle);
         }
+        foreach ($this->rotatedHandles as $handle) {
+            fclose($handle);
+        }
         if (is_resource($this->lockHandle)) {
             fclose($this->lockHandle);
         }
         $this->logHandle = null;
+        $this->rotatedHandles = [];
         $this->lockHandle = null;
     }
 
-    /** 저장한 상태의 형식과 감시 대상 로그를 검증한다. */
+    /**
+     * 저장한 상태를 검증하고 이전 단일 파일 상태를 다중 파일 형식으로 변환한다.
+     */
     private function loadState(): void
     {
         if (filesize($this->statePath) > 65536) {
@@ -132,12 +150,17 @@ class NginxErrorAlertService
         }
         $state = json_decode(file_get_contents($this->statePath), true);
         $rules = [
-            'version' => 'required|integer|in:1',
+            'version' => 'required|integer|in:1,2',
             'log_path' => 'required|string',
             'device' => 'required|integer|min:0',
             'inode' => 'required|integer|min:0',
             'offset' => 'required|integer|min:0',
             'discard_partial' => 'required|boolean',
+            'rotated' => 'present_if:version,2|array|max:'.self::MAX_ROTATED_LOGS,
+            'rotated.*.device' => 'required|integer|min:0',
+            'rotated.*.inode' => 'required|integer|min:0',
+            'rotated.*.offset' => 'required|integer|min:0',
+            'rotated.*.discard_partial' => 'required|boolean',
             'attempts' => 'present|array|max:5',
             'attempts.*' => 'numeric|min:0',
             'pending' => 'present|array|max:5',
@@ -153,23 +176,28 @@ class NginxErrorAlertService
             || count($state['attempts']) + count($state['pending']) > self::MAX_REQUESTS) {
             throw new RuntimeException('알림 상태 파일이 손상됐거나 다른 로그의 상태입니다.');
         }
+        if ($state['version'] === 1) {
+            $state['version'] = 2;
+            $state['rotated'] = [];
+        }
         $this->state = $state;
     }
 
-    /** 재시작 전 읽던 로그를 회전된 파일까지 찾아 처리 위치로 연다. */
-    private function openSavedLog(): void
+    /**
+     * 저장한 파일 식별자에 해당하는 압축 전 로그를 찾아 읽던 위치로 연다.
+     */
+    private function openSavedLog(array $cursor)
     {
         foreach (glob($this->logPath.'*') as $path) {
             if (! is_file($path) || str_ends_with($path, '.gz')) {
                 continue;
             }
             $stat = stat($path);
-            if ($stat['dev'] === $this->state['device'] && $stat['ino'] === $this->state['inode']) {
-                $this->logHandle = $this->openLog($path);
-                $offset = $stat['size'] < $this->state['offset'] ? 0 : $this->state['offset'];
-                fseek($this->logHandle, $offset);
+            if ($stat['dev'] === $cursor['device'] && $stat['ino'] === $cursor['inode']) {
+                $handle = $this->openLog($path);
+                fseek($handle, $cursor['offset']);
 
-                return;
+                return $handle;
             }
         }
         throw new RuntimeException('이전에 읽던 로그 파일을 찾을 수 없습니다. 회전·압축 이력을 확인하세요.');
@@ -186,35 +214,63 @@ class NginxErrorAlertService
         return $handle;
     }
 
-    /** 완성된 로그 줄을 읽고 발송 예약과 처리 위치를 저장한다. */
+    /**
+     * 회전 전후 로그를 함께 읽고 보관이 끝난 파일의 마지막 기록까지 처리한다.
+     */
     private function readLog(float $now): void
     {
         clearstatcache();
-        $stat = fstat($this->logHandle);
-        $offset = ftell($this->logHandle);
+        $changed = $this->rotateLog();
+        $readBytes = 0;
+        foreach ($this->rotatedHandles as $index => $handle) {
+            $changed = $this->readFile($handle, $this->state['rotated'][$index], $now, $readBytes) || $changed;
+            $stat = fstat($handle);
+            if ($stat['nlink'] === 0 && $stat['size'] === $this->state['rotated'][$index]['offset']) {
+                fclose($handle);
+                unset($this->rotatedHandles[$index], $this->state['rotated'][$index]);
+                $changed = true;
+            }
+        }
+        $this->rotatedHandles = array_values($this->rotatedHandles);
+        $this->state['rotated'] = array_values($this->state['rotated']);
+        $changed = $this->readFile($this->logHandle, $this->state, $now, $readBytes) || $changed;
+        if ($changed) {
+            $this->state['last_time'] = $now;
+            $this->saveState();
+        }
+    }
+
+    /**
+     * 파일별 읽은 위치를 갱신하고 모든 파일에 공통 읽기량과 발송 한도를 적용한다.
+     */
+    private function readFile($handle, array &$cursor, float $now, int &$readBytes): bool
+    {
+        $stat = fstat($handle);
+        $offset = $cursor['offset'];
+        $changed = false;
         if ($stat['size'] < $offset) {
             $offset = 0;
-            $this->state['discard_partial'] = false;
+            $cursor['offset'] = 0;
+            $cursor['discard_partial'] = false;
+            $changed = true;
         }
-        fseek($this->logHandle, $offset);
-        $readBytes = 0;
-        $changed = false;
+        fseek($handle, $offset);
         while ($readBytes < self::READ_BYTES_PER_POLL) {
-            $offset = ftell($this->logHandle);
-            $line = fgets($this->logHandle, 65537);
+            $offset = ftell($handle);
+            $line = fgets($handle, 65537);
             if ($line === false) {
                 break;
             }
             if (! str_ends_with($line, "\n")) {
-                fseek($this->logHandle, $offset);
+                fseek($handle, $offset);
                 if (strlen($line) === 65536) {
                     throw new RuntimeException('Nginx 로그 한 줄이 64KB를 초과했습니다. 로그 형식을 확인하세요.');
                 }
                 break;
             }
             $readBytes += strlen($line);
-            $event = $this->state['discard_partial'] ? null : $this->parseLine($line);
-            $this->state['discard_partial'] = false;
+            $event = $cursor['discard_partial'] ? null : $this->parseLine($line);
+            $cursor['discard_partial'] = false;
             if ($event !== null) {
                 if (count($this->state['attempts']) + count($this->state['pending']) >= self::MAX_REQUESTS
                     || $now < $this->state['blocked_until']) {
@@ -223,16 +279,11 @@ class NginxErrorAlertService
                     $this->state['pending'][] = $event;
                 }
             }
-            $this->state['offset'] = ftell($this->logHandle);
+            $cursor['offset'] = ftell($handle);
             $changed = true;
         }
-        if (feof($this->logHandle)) {
-            $changed = $this->rotateLog() || $changed;
-        }
-        if ($changed) {
-            $this->state['last_time'] = $now;
-            $this->saveState();
-        }
+
+        return $changed;
     }
 
     /** Nginx combined 로그에서 쿼리 문자열을 제거한 5xx 정보를 추출한다. */
@@ -259,12 +310,11 @@ class NginxErrorAlertService
         ];
     }
 
-    /** 기존 파일을 끝까지 읽으면 회전 후 새 접근 로그로 전환한다. */
+    /**
+     * 새 접근 로그를 열되 기존 파일은 보관이 끝날 때까지 함께 감시한다.
+     */
     private function rotateLog(): bool
     {
-        if (fstat($this->logHandle)['size'] > ftell($this->logHandle)) {
-            return false;
-        }
         if (! is_file($this->logPath)) {
             return false;
         }
@@ -274,7 +324,22 @@ class NginxErrorAlertService
         }
         $newHandle = $this->openLog($this->logPath);
         $stat = fstat($newHandle);
-        fclose($this->logHandle);
+        if ($stat['dev'] === $this->state['device'] && $stat['ino'] === $this->state['inode']) {
+            fclose($newHandle);
+
+            return false;
+        }
+        if (count($this->rotatedHandles) >= self::MAX_ROTATED_LOGS) {
+            fclose($newHandle);
+            throw new RuntimeException('압축 전 회전 로그가 16개를 초과했습니다. 로그 보관 설정을 확인하세요.');
+        }
+        $this->rotatedHandles[] = $this->logHandle;
+        $this->state['rotated'][] = [
+            'device' => $this->state['device'],
+            'inode' => $this->state['inode'],
+            'offset' => $this->state['offset'],
+            'discard_partial' => $this->state['discard_partial'],
+        ];
         $this->logHandle = $newHandle;
         $this->state['device'] = $stat['dev'];
         $this->state['inode'] = $stat['ino'];

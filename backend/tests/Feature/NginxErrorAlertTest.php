@@ -154,6 +154,189 @@ class NginxErrorAlertTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    /**
+     * 새 파일 감시를 시작한 뒤에도 기존 파일에 늦게 기록된 오류를 수집한다.
+     */
+    public function test_late_writes_to_rotated_log_are_collected_after_new_file_is_opened(): void
+    {
+        $service = $this->startService();
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, '');
+        $service->poll(1000);
+        $service->poll(1061);
+        file_put_contents($this->logPath.'.1', $this->line(502, '/late-old'), FILE_APPEND);
+        $this->append(503, '/new');
+        $service->poll(1062);
+        $service->poll(1063);
+        $service->poll(1064);
+
+        Http::assertSentCount(2);
+        $requests = Http::recorded();
+        $this->assertStringContainsString('/late-old', $requests[0][0]['text']);
+        $this->assertStringContainsString('/new', $requests[1][0]['text']);
+    }
+
+    /**
+     * 파일 전환 중 재시작해도 두 파일의 위치와 발송 한도를 복원한다.
+     */
+    public function test_restart_restores_both_log_cursors_during_rotation(): void
+    {
+        $service = $this->startService();
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, $this->line(500, '/new-before-restart'));
+        $service->poll(1000);
+        $service->close();
+        file_put_contents($this->logPath.'.1', $this->line(502, '/old-after-restart'), FILE_APPEND);
+        $this->append(503, '/new-after-restart');
+        $service = $this->startService();
+        $service->poll(1000.5);
+        Http::assertSentCount(1);
+        $service->poll(1001);
+        $service->poll(1002);
+        $service->poll(1003);
+
+        Http::assertSentCount(3);
+        $this->assertSame(filesize($this->logPath), $this->state()['offset']);
+        $this->assertSame(filesize($this->logPath.'.1'), $this->state()['rotated'][0]['offset']);
+    }
+
+    /**
+     * 여러 회전 파일과 현재 파일의 오류에도 같은 다섯 건 한도를 적용한다.
+     */
+    public function test_multiple_rotations_share_the_same_send_limit(): void
+    {
+        $service = $this->startService();
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, '');
+        $service->poll(1000);
+        rename($this->logPath.'.1', $this->logPath.'.2');
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, '');
+        $service->poll(1001);
+        for ($index = 0; $index < 2; $index++) {
+            file_put_contents($this->logPath.'.2', $this->line(500, '/oldest/'.$index), FILE_APPEND);
+            file_put_contents($this->logPath.'.1', $this->line(502, '/old/'.$index), FILE_APPEND);
+            $this->append(503, '/new/'.$index);
+        }
+        for ($time = 1002; $time <= 1008; $time++) {
+            $service->poll($time);
+        }
+
+        Http::assertSentCount(5);
+        $this->assertSame(1, $this->state()['suppressed']);
+        $this->assertCount(2, $this->state()['rotated']);
+        $paths = Http::recorded()->map(
+            /**
+             * 각 파일의 알림이 공통 발송 한도 안에서 수집됐는지 확인한다.
+             */
+            fn ($request) => $request[0]['text']
+        )->implode("\n");
+        $this->assertStringContainsString('/oldest/0', $paths);
+        $this->assertStringContainsString('/old/0', $paths);
+        $this->assertStringContainsString('/new/0', $paths);
+    }
+
+    /**
+     * 기존 파일의 미완성 줄을 기다리는 동안 새 파일의 오류도 계속 수집한다.
+     */
+    public function test_partial_rotated_line_does_not_block_the_current_log(): void
+    {
+        $service = $this->startService();
+        $oldLine = $this->line(502, '/old-partial');
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath.'.1', substr($oldLine, 0, -1), FILE_APPEND);
+        file_put_contents($this->logPath, $this->line(503, '/current'));
+        $service->poll(1000);
+        Http::assertSentCount(1);
+        file_put_contents($this->logPath.'.1', "\n", FILE_APPEND);
+        $service->poll(1001);
+        Http::assertSentCount(2);
+        $requests = Http::recorded();
+        $this->assertStringContainsString('/current', $requests[0][0]['text']);
+        $this->assertStringContainsString('/old-partial', $requests[1][0]['text']);
+    }
+
+    /**
+     * 보관 정책으로 삭제된 파일도 열린 핸들에 남은 기록을 읽은 뒤 정리한다.
+     */
+    public function test_unlinked_rotated_log_is_drained_before_its_cursor_is_removed(): void
+    {
+        $service = $this->startService();
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, '');
+        $service->poll(1000);
+        file_put_contents($this->logPath.'.1', $this->line(502, '/before-unlink'), FILE_APPEND);
+        unlink($this->logPath.'.1');
+        $service->poll(1001);
+
+        Http::assertSentCount(1);
+        $this->assertSame([], $this->state()['rotated']);
+        $service->close();
+        $service = $this->startService();
+        $this->append(503, '/after-cleanup');
+        $service->poll(1002);
+        Http::assertSentCount(2);
+    }
+
+    /**
+     * 회전 로그 보관이 비정상적으로 늘면 파일을 버리는 대신 운영 오류로 드러낸다.
+     */
+    public function test_excess_retained_logs_fail_without_discarding_saved_cursors(): void
+    {
+        $service = $this->startService();
+        for ($index = 0; $index < 16; $index++) {
+            rename($this->logPath, $this->logPath.'.rotation-'.$index);
+            file_put_contents($this->logPath, '');
+            $service->poll(1000 + $index);
+        }
+        $this->assertCount(16, $this->state()['rotated']);
+        rename($this->logPath, $this->logPath.'.rotation-16');
+        file_put_contents($this->logPath, '');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('16개를 초과');
+        $service->poll(1016);
+    }
+
+    /**
+     * 재시작 때 사라진 회전 파일을 발견하면 처리 위치를 임의로 버리지 않는다.
+     */
+    public function test_restart_rejects_a_missing_retained_log(): void
+    {
+        $service = $this->startService();
+        rename($this->logPath, $this->logPath.'.1');
+        file_put_contents($this->logPath, '');
+        $service->poll(1000);
+        $service->close();
+        unlink($this->logPath.'.1');
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('이전에 읽던 로그');
+        $this->startService();
+    }
+
+    /**
+     * 이전 단일 파일 상태도 읽은 위치를 유지하면서 새 형식으로 변환한다.
+     */
+    public function test_version_one_state_is_migrated_without_replaying_logs(): void
+    {
+        $service = $this->startService();
+        $this->append(500, '/sent');
+        $service->poll(1000);
+        $service->close();
+        $state = $this->state();
+        $state['version'] = 1;
+        unset($state['rotated']);
+        file_put_contents($this->statePath, json_encode($state));
+        $service = $this->startService();
+        $service->poll(1001);
+        Http::assertSentCount(1);
+        $this->append(502, '/new');
+        $service->poll(1002);
+
+        Http::assertSentCount(2);
+        $this->assertSame(2, $this->state()['version']);
+        $this->assertSame([], $this->state()['rotated']);
+    }
+
     /** 처음 시작할 때 쓰이던 미완성 과거 줄은 마저 기록돼도 발송하지 않는다. */
     public function test_first_start_in_middle_of_line_skips_the_historical_remainder(): void
     {
