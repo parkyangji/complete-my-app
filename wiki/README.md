@@ -12,10 +12,13 @@
 | 웹·앱 로그인, 기록 초기화, 회원 탈퇴 | [인증과 계정 데이터](features/account.md) |
 | 홈 화면 위젯, 오래된 위젯 요청, 실기기 검증 | [홈 화면 위젯](features/home-widget.md) |
 | 운영 API 오류 수집과 슬랙 알림 | [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) |
+| 운영 기본 배포와 PR별 특별 작업 | [운영 배포 가이드](operations/deployment.md) |
 
 ## 진행 중인 작업
 
 - [ ] [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) · 실시간 감시 코드와 로컬 테스트, 슬랙 웹훅 발급을 완료했습니다. 운영 `.env` 입력과 테스트 수신 확인, systemd 서비스 설치가 남아 있습니다.
+- [ ] [운영 기본 배포](operations/deployment.md) · 의존성 설치·캐시 갱신 스크립트의 운영 검증이 필요합니다. 코드 갱신은 사용자가 수행하고 특별 작업은 PR에 안내합니다.
+- [ ] [GitHub Actions 적용](operations/deployment.md#추후-작업-github-actions-적용) · PR 테스트·빌드 자동화와 수동 버튼 기반 운영 배포는 추후 진행합니다.
 
 ## 기존 문서
 
