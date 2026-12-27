@@ -5,7 +5,7 @@
 ## 기본 배포 절차
 
 1. PR의 운영 반영 사항을 읽고 **pull 전 작업**이 있으면 먼저 수행한다.
-2. 운영 저장소 `/var/www/complete-my-app`에서 기존 `~/deploy/update-project.sh` 또는 직접 Git 명령으로 코드를 갱신한다. 갱신에 실패하면 중단한다.
+2. 운영 저장소 `/var/www/complete-my-app`에서 `bash pull-aws-deploy.sh`로 코드를 갱신한다. 갱신에 실패하면 중단한다. 새 파일을 처음 받는 경우에는 기존 `~/deploy/update-project.sh`로 한 번 갱신한다.
 3. PR에 **기본 배포 전 작업**이 있으면 수행한다. 새 환경 변수는 이때 운영 `backend/.env`에 입력한다.
 4. 저장소 루트에서 기본 배포 스크립트를 실행한다.
 
@@ -15,6 +15,21 @@
    ```
 
 5. 정상 종료하면 PR의 **기본 배포 후 작업**을 수행하고 운영 응답·로그인·목표 조회·변경 기능을 확인한다.
+
+특별 작업이 없는 배포는 두 스크립트를 순서대로 실행할 수 있다. pull 성공 시에만 기본 배포가 이어진다.
+
+```bash
+cd /var/www/complete-my-app
+bash pull-aws-deploy.sh && bash apply-aws-deploy.sh
+```
+
+### 코드 갱신 스크립트
+
+[pull-aws-deploy.sh](../../pull-aws-deploy.sh)는 운영 `~/deploy/update-project.sh`의 내용을 수정 없이 복사한 파일이다. `ubuntu` 계정, 프로젝트 경로·SSH 원격 URL·배포 키, `main` 브랜치, 로컬 추적 파일 변경과 진행 중인 merge·rebase를 확인한다. 기본 실행에서는 잠금을 획득하고 원격 `main`을 fetch한 뒤 fast-forward 방식으로 갱신한다. 의존성·DB·캐시는 변경하지 않는다.
+
+`bash pull-aws-deploy.sh --check`는 로컬 사전 조건만 확인하며 원격 다운로드나 코드 갱신을 하지 않는다. 원본을 그대로 유지했으므로 잘못된 인자의 사용법 안내에는 기존 이름 `update-project.sh`가 표시되고, 잠금 파일은 `/home/ubuntu/deploy/.update-project.lock`을 사용한다. 이 디렉터리와 배포 키·기존 SSH 호스트 키 설정이 필요하다. 비밀키 자체는 저장소에 포함하지 않는다. 개발 환경에서 실행하는 스크립트가 아니다.
+
+### 코드 갱신 후 기본 반영
 
 옵션을 붙이지 않고 실행하면 아래 네 작업을 실제로 수행한다. 변경 파일 분석이나 계획 출력 모드는 없다.
 
@@ -86,5 +101,7 @@ DB 변경이 있으면 위 예시의 해당 시점에 `backend`에서 실행할 
 `bash -n apply-aws-deploy.sh`와 23개 로컬 검사를 통과했다. 격리된 임시 프로젝트·모의 명령으로 고정 실행 순서, 다른 작업 경로에서 실행, 이전 옵션 거부, 운영 외 환경 차단, 단계별 실패 중단, 필수 파일 누락, PHP·Composer 경로 지정을 확인했다. 내장 PHP 문법·모의 애플리케이션의 환경 검사·위키 상대 링크도 확인했다. 이전 다중 옵션 버전의 검증 기록은 이 버전에 적용하지 않는다.
 
 운영 SSH·Composer 다운로드·실제 Laravel 부팅과 캐시 갱신·서비스·DB·외부 API는 이 작업에서 실행 검증하지 않았다.
+
+2026-12-27 · Chrome의 운영 Lightsail 터미널에서 `~/deploy/update-project.sh`를 읽고 `pull-aws-deploy.sh`로 추가했다. 원본과 새 파일의 SHA-256 `cfe778597828189d3a8e151404a79c5d8eb5b072f386ed300cdec58a6533a24f`가 일치하고 `bash -n pull-aws-deploy.sh`를 통과했다. 운영 원본 변경이나 스크립트 실행·pull은 수행하지 않았다.
 
 관련 근거: [Laravel 배포](https://laravel.com/php/docs/12.x/deployment) · [마이그레이션](https://laravel.com/php/docs/12.x/migrations).
