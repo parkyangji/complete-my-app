@@ -6,11 +6,16 @@
 
 | 작업 | 먼저 읽을 문서 |
 | --- | --- |
-| 개발 환경, 요청 흐름, 테스트 | [시스템 구조와 개발 환경](architecture.md) |
+| 개발 환경, 요청 흐름, 테스트, 함수·메서드 주석 규칙 | [시스템 구조와 개발 환경](architecture.md) |
 | 오늘의 기록일, 마감 설정, 자동 마감, 연속 성공 | [하루 마감과 기록일](features/daily-closing.md) |
 | LOW·MID·HIGH 목표, 컨디션 재선택, 과거 목표 조회 | [컨디션과 일일 목표](features/daily-goals.md) |
 | 웹·앱 로그인, 기록 초기화, 회원 탈퇴 | [인증과 계정 데이터](features/account.md) |
 | 홈 화면 위젯, 오래된 위젯 요청, 실기기 검증 | [홈 화면 위젯](features/home-widget.md) |
+| 운영 API 오류 수집과 슬랙 알림 | [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) |
+
+## 진행 중인 작업
+
+- [ ] [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) · 실시간 감시 코드와 로컬 테스트, 슬랙 웹훅 발급을 완료했습니다. 운영 `.env` 입력과 테스트 수신 확인, systemd 서비스 설치가 남아 있습니다.
 
 ## 기존 문서
 

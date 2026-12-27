@@ -7,7 +7,6 @@ import { set_user_day_ends_at_api } from "../api/api";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 import { useAPIRequest } from "../hooks/useAPIRequest";
 import { useModalStore } from "../store/useModalStore";
-
 import { getMobileToken } from "../utils/auth/mobileTokenStorage";
 import { syncDailyWidget } from "../utils/widget/dailyWidget";
 

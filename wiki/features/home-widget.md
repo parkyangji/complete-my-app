@@ -22,3 +22,5 @@
 ## 검증 정보
 
 2026-12-22 · 기준 커밋 `d4be179175a2fcbc44b6c62e701745a374179a3e` · 서버 구현, 프런트엔드 브리지와 API 테스트를 확인했습니다. [위젯 컨트롤러](../../backend/app/Http/Controllers/WidgetController.php) · [위젯 서비스](../../backend/app/Services/WidgetService.php) · [프런트엔드 브리지](../../frontend/src/utils/widget/dailyWidget.ts) · [위젯 테스트](../../backend/tests/Feature/WidgetTest.php)
+
+2026-12-24 · 기준 커밋 `c373467`의 작업 트리 · 사용자가 iOS·Android 위젯 구현 완료를 보고했습니다. 현재 변경 내역에서 앱 초기화, 모바일 토큰 저장, 위젯 동기화의 설명 주석을 확인했습니다. 네이티브 프로젝트는 저장소 밖에서 관리하므로 이번 위키 갱신에서 실기기 동작을 추가 검증하지 않았습니다.

@@ -23,7 +23,6 @@ import { getCallbackUrlCode } from "./utils/auth/kakaoAuth"
 import { getMobileToken, setMobileToken } from "./utils/auth/mobileTokenStorage"
 import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
 import { resetUserSessionStores } from "./store/resetUserSessionStores"
-
 import { clearDailyWidget, isDailyWidgetURL, supportsDailyWidget, syncDailyWidget } from "./utils/widget/dailyWidget"
 
 function App() {
@@ -33,6 +32,9 @@ function App() {
   const { request: exchangeMobileAuthCode } = useAPIRequest<MobileAuthExchangeResponse, MobileAuthExchangeRequest>(exchange_mobile_auth_code_api);
   const navigate = useNavigate();
   
+  /**
+   * 앱 초기화 시점에 수행해야 하는 작업들을 순차적으로 처리하기 위해 Promise를 큐잉하는 구조를 사용한다.
+   */
   const initialization = useRef<{
     csrf?: Promise<unknown>;
     startup?: Promise<void>;
@@ -40,9 +42,10 @@ function App() {
     callbacks: Map<string, Promise<void>>;
   }>({ queue: Promise.resolve(), callbacks: new Map() });
 
+  // 사용자·목표 초기 조회, 모바일 로그인 및 URL 이벤트 처리
   useEffect(() => {
-    let disposed = false;
-    let appUrlOpenListener: PluginListenerHandle | undefined;
+    let disposed = false; // useEffect가 정리(cleanup)됐는지 표시하는 변수 
+    let appUrlOpenListener: PluginListenerHandle | undefined; // 앱이 URL로 열릴 때 실행할 이벤트 리스너
     const state = initialization.current;
 
     async function loadInitialData(showGlobalSpinner = true) {
@@ -99,6 +102,7 @@ function App() {
       return pending;
     }
 
+    // 초기 실행 함수
     async function initializeApp() {
       try {
         let launchUrl: string | undefined;
@@ -136,10 +140,12 @@ function App() {
   const loginUser = useLoginStore((state) => state.user);
   const goals = useDailyRecordGoalsStore((state) => state.dailyRecordGoals);
 
+  // 로그인 사용자와 목표 내용을 위젯에 동기화
   useEffect(() => {
     if (loginUser) void syncDailyWidget(getMobileToken);
   }, [loginUser, goals]);
 
+  // 	백그라운드에 있던 앱이 활성화되면 위젯 동기화 및 목표 재조회 필요 표시
   useEffect(() => {
     if (!supportsDailyWidget()) return;
     const listener = CapacitorApp.addListener("appStateChange", ({ isActive }) => {
