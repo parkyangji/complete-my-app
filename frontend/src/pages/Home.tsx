@@ -15,7 +15,7 @@ function Home({ isInitializing }: { isInitializing: boolean }) {
   
   return (
     <>
-      <div className="flex justify-between items-center bg-white px-6 pb-5 pt-7">
+      <div className="flex justify-between items-center bg-white px-6 h-20">
         {isLoggedIn ?
           <HomeUser /> : <HomeGuest />}
       </div>

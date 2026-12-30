@@ -18,6 +18,9 @@ import { useModalStore } from "../store/useModalStore";
 import { useAlertStore } from "../store/useAlertStore";
 import { useDailyRecordGoalsStore } from "../store/useDailyRecordGoalStore";
 
+/**
+ * 계정 정보와 사용자 설정, 이용 가이드 및 데이터 관리 메뉴를 표시한다.
+ */
 function MyPage() {
   const navigate = useNavigate();
   const [hasSettledSummary, setHasSettledSummary] = useState(false);
@@ -43,7 +46,7 @@ function MyPage() {
     try {
       const isConfirmed = await confirmModal({
         title: "정말 탈퇴할까요?",
-        message: "계정과 프로필, 설정한 모든 목표, 일별 기록과 메모, 기록 초기화 이력이 삭제돼요. 탈퇴 후에는 복구할 수 없어요.\n\n카카오로 가입했다면 로그인 연결도 해제돼요. 연결 해제에 필요한 최소 정보는 처리 완료 후 삭제돼요.",
+        message: "계정과 프로필, 설정한 모든 목표, 일별 기록과 메모, 기록 초기화 이력이 삭제돼요. 탈퇴 후에는 복구할 수 없어요.\n\n카카오로 가입했다면 로그인 연결도 해제돼요.",
         confirmText: "회원 탈퇴",
         isDestructive: true,
       });
@@ -158,6 +161,9 @@ function MyPage() {
         </MyPageCard> */}
         <MyPageCard title="앱 사용 방식 설정" >
           <MyPageCardItem title="하루 마감 시간 설정" value={deadlineValue} description="마감 시간을 설정할 수 있어요!" onClick={() => navigate(ROUTES.DEADLINE_SETTING)} />
+        </MyPageCard>
+        <MyPageCard title="이용 안내">
+          <MyPageCardItem title="앱 이용 가이드" description="컨디션과 목표, 기록 사용법을 다시 확인해요." onClick={() => navigate(ROUTES.GUIDE, { state: { returnTo: ROUTES.MY_PAGE } })} />
         </MyPageCard>
         <MyPageCard title="데이터 관리" >
           <MyPageCardItem title="전체 기록 초기화" description="기록과 과거 목표 이력을 삭제해요." onClick={handleResetRecords} />

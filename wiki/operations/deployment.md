@@ -87,6 +87,19 @@ DB 변경이 있으면 위 예시의 해당 시점에 `backend`에서 실행할 
 
 일반 배포에서는 `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `key:generate`, `composer setup`을 실행하지 않는다. 전체 애플리케이션 캐시를 지우는 `cache:clear`, `optimize:clear`도 기본 절차에 넣지 않는다. 운영 `.env`를 예시 파일로 덮어쓰지 않는다.
 
+## 추후 작업: 운영 서비스 등록
+
+사용자 결정으로 아래 운영 서버 등록 작업은 추후 진행한다. `apply-aws-deploy.sh`에 포함하지 않으며 이번 작업에서 서버 설정을 변경하지 않는다.
+
+- [ ] **systemd 감시 서비스:** `nginx-slack-alerts.service` 설치, 부팅 시 자동 시작 활성화와 실행·슬랙 수신 확인. [설치 절차](slack-error-alerts.md#실행과-배포)
+- [ ] **cron 스케줄러:** 매분 Laravel `schedule:run`을 호출하도록 등록하고 cron 자동 시작·작업 실행을 확인. 등록된 앱 작업은 [스케줄 정의](../../backend/routes/console.php)를 기준으로 한다.
+
+코드가 배포돼 있어도 서버 등록 완료를 뜻하지 않는다. 등록 전에는 슬랙 상시 감시와 하루 마감·탈퇴 재처리·만료 인증 코드 정리의 자동 실행이 준비된 것으로 간주하지 않는다. 재개 시 실행 계정·권한·중복 등록 여부와 실제 동작을 확인한다.
+
+## 추후 작업: 운영 DB 백업 설정
+
+[추가 유료 서비스 없이 DB를 백업해 PC·외장 저장장치에 보관하는 방법](backup.md)을 따른다. 운영 DB 확인, 백업·다운로드 준비, 실제 생성·전송과 별도 환경 복원 시험은 모두 추후 작업이다. S3와 Lightsail 유료 스냅샷은 현재 도입하지 않으며 기본 배포 스크립트에 백업을 추가하지 않는다.
+
 ## 추후 작업: GitHub Actions 적용
 
 - [ ] PR 생성·수정 시 백엔드 테스트와 프런트엔드 lint·빌드를 자동 실행한다.
@@ -106,5 +119,7 @@ DB 변경이 있으면 위 예시의 해당 시점에 `backend`에서 실행할 
 2026-12-27 · Chrome의 운영 Lightsail 터미널에서 `~/deploy/update-project.sh`를 읽고 `pull-aws-deploy.sh`로 추가했다. 원본과 새 파일의 SHA-256 `cfe778597828189d3a8e151404a79c5d8eb5b072f386ed300cdec58a6533a24f`가 일치하고 `bash -n pull-aws-deploy.sh`를 통과했다. 운영 원본 변경이나 스크립트 실행·pull은 수행하지 않았다.
 
 관련 근거: [Laravel 배포](https://laravel.com/php/docs/12.x/deployment) · [마이그레이션](https://laravel.com/php/docs/12.x/migrations).
+
+2026-12-27 · 사용자 요청으로 운영 systemd 감시 서비스 설치·활성화와 cron 스케줄러 등록을 추후 작업으로 명시했다. 위키 목차·슬랙 문서와 상태를 대조하고 상대 파일 링크·diff를 확인했다. 서버 명령과 테스트는 실행하지 않았다.
 
 2026-12-27 · 운영에서 `resources/views` 부재 오류가 보고되어 기본 절차에서 `view:cache`를 제거했다. API 백엔드의 실제 리소스 구성을 확인했고, Bash 문법·diff 공백 검사와 뷰 폴더 없는 임시 프로젝트의 정상 실행·각 단계 실패 중단 4개 모의 검사를 통과했다. 운영 프로세스나 SSH 상태는 이 검증으로 확인하지 않았다.

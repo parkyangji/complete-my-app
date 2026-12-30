@@ -44,6 +44,7 @@ Route::middleware(['auth:sanctum', EnsureActiveUser::class])->group(function () 
     Route::get('/get_my_page_summary', [AuthController::class, 'get_my_page_summary']);
     Route::post('/set_user_day_ends_at', [AuthController::class, 'set_user_day_ends_at']);
     Route::post('/update_profile', [AuthController::class, 'update_profile']);
+    Route::post('/mark_onboarding_seen', [AuthController::class, 'mark_onboarding_seen']);
     Route::post('/reset_records', [AuthController::class, 'reset_records']);
     Route::get('/widget', [WidgetController::class, 'show']);
     Route::post('/widget/condition', [WidgetController::class, 'condition']);

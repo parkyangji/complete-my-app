@@ -47,6 +47,7 @@ export interface UserResponse extends RegisterRequest {
   created_at : string,
   profile_url : string | null,
   default_profile_url : string,
+  onboarding_seen_at: string | null,
 }
 
 export interface LoginRequest {

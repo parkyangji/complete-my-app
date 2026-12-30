@@ -18,7 +18,7 @@ use Laravel\Sanctum\HasApiTokens; // <--- 1. 이 라인을 추가
  */
 class User extends Authenticatable
 {
-    protected $attributes = ['status' => 'active', 'withdrawal_at' => null];
+    protected $attributes = ['status' => 'active', 'withdrawal_at' => null, 'onboarding_seen_at' => null];
 
     public function isActive(): bool
     {
@@ -70,6 +70,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'status' => UserStatus::class,
             'withdrawal_at' => 'datetime',
+            'onboarding_seen_at' => 'datetime',
         ];
     }
 

@@ -12,6 +12,8 @@ import { ROUTES } from "./constants/routes"
 import { exchange_mobile_auth_code_api, get_csrf_token_api, get_login_user_daily_goals_api } from "./api/api"
 import ProfileEdit from "./pages/ProfileEdit"
 import LegalDocumentPage from "./pages/LegalDocumentPage"
+import AppGuidePage from "./pages/AppGuidePage"
+import OnboardingGate from "./components/guide/OnboardingGate"
 import { useLoginStore } from "./store/useUserStore"
 import { useEffect, useRef, useState } from "react"
 import { App as CapacitorApp } from "@capacitor/app"
@@ -23,8 +25,12 @@ import { getCallbackUrlCode } from "./utils/auth/kakaoAuth"
 import { getMobileToken, setMobileToken } from "./utils/auth/mobileTokenStorage"
 import { useDailyRecordGoalsStore } from "./store/useDailyRecordGoalStore"
 import { resetUserSessionStores } from "./store/resetUserSessionStores"
+import { useAlertStore } from "./store/useAlertStore"
 import { clearDailyWidget, isDailyWidgetURL, supportsDailyWidget, syncDailyWidget } from "./utils/widget/dailyWidget"
 
+/**
+ * 사용자 초기화·브라우저 캐시 복원·앱 이벤트를 처리하고 서비스 화면의 라우트를 구성한다.
+ */
 function App() {
   const [isInitializing, setIsInitializing] = useState(true);
   const setLogin = useLoginStore((state) => state.setLogin);
@@ -130,9 +136,31 @@ function App() {
       }
     }
 
+    /**
+     * 브라우저가 이전 문서를 캐시에서 복원하면 서버 세션 기준으로 사용자와 목표를 다시 조회한다.
+     */
+    function handlePageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+
+      setIsInitializing(true);
+      void enqueue(() => loadInitialData(false))
+        .catch((error) => {
+          console.error("복원된 화면의 사용자 정보를 조회하지 못했습니다:", error);
+          useAlertStore.getState().showAlert({
+            type: "error",
+            message: "로그인 상태를 확인하지 못했어요. 연결 상태를 확인하고 새로고침해주세요.",
+          });
+        })
+        .finally(() => {
+          if (!disposed) setIsInitializing(false);
+        });
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
     void initializeApp();
     return () => {
       disposed = true;
+      window.removeEventListener("pageshow", handlePageShow);
       void appUrlOpenListener?.remove();
     };
   }, [exchangeMobileAuthCode, getLoginUserDailyGoals, navigate, setLogin]);
@@ -159,19 +187,25 @@ function App() {
   return (
     <>
       <Routes>
-        {/* 네비게이션이 있는 페이지들 */}
-        <Route path={ROUTES.HOME} element={<Layout isNavVisible={true} />}>
-          <Route index element={<Home isInitializing={isInitializing} />} />
-          <Route path={ROUTES.RECORD} element={<Record />} />
-          <Route path={ROUTES.MY_PAGE} element={<MyPage />} />
+        <Route element={<OnboardingGate isInitializing={isInitializing} />}>
+          {/* 네비게이션이 있는 페이지들 */}
+          <Route path={ROUTES.HOME} element={<Layout isNavVisible={true} />}>
+            <Route index element={<Home isInitializing={isInitializing} />} />
+            <Route path={ROUTES.RECORD} element={<Record />} />
+            <Route path={ROUTES.MY_PAGE} element={<MyPage />} />
+          </Route>
+          {/* 네비게이션이 없는 서비스 페이지들 */}
+          <Route path={ROUTES.HOME} element={<Layout isNavVisible={false} />}>
+            <Route path={ROUTES.REGISTER} element={<Register />} />
+            <Route path={ROUTES.SETUP} element={<GoalSetup />} />
+            <Route path={ROUTES.LOGIN} element={<Login />} />
+            <Route path={ROUTES.DEADLINE_SETTING} element={<DeadlineSetting />} />
+            <Route path={ROUTES.PROFILE_EDIT} element={<ProfileEdit />} />
+          </Route>
         </Route>
-        {/* 네비게이션이 없는 페이지들 (그냥 독립적으로 선언) */}
-        <Route path={ROUTES.HOME} element={<Layout isNavVisible={false} />}>
-          <Route path={ROUTES.REGISTER} element={<Register />} />
-          <Route path={ROUTES.SETUP} element={<GoalSetup />} />
-          <Route path={ROUTES.LOGIN} element={<Login />} />
-          <Route path={ROUTES.DEADLINE_SETTING} element={<DeadlineSetting />} />
-          <Route path={ROUTES.PROFILE_EDIT} element={<ProfileEdit />} />
+        <Route element={<Layout isNavVisible={false} />}>
+          <Route path={ROUTES.ONBOARDING} element={<AppGuidePage mode="onboarding" isInitializing={isInitializing} />} />
+          <Route path={ROUTES.GUIDE} element={<AppGuidePage mode="preview" />} />
           <Route path={ROUTES.PRIVACY} element={<LegalDocumentPage type="privacy" />} />
           <Route path={ROUTES.TERMS} element={<LegalDocumentPage type="terms" />} />
         </Route>

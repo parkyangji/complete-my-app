@@ -107,6 +107,18 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * 로그인한 계정의 가이드 확인을 저장하고 사용자 정보를 반환한다.
+     */
+    public function mark_onboarding_seen(Request $request)
+    {
+        $user = $this->authService->mark_onboarding_seen($request->user());
+
+        return ApiResource::ok([
+            'user' => new UserResource($user),
+        ], '이용 가이드 확인이 저장되었습니다.');
+    }
+
     public function withdraw(Request $request)
     {
         $completed = $this->authService->withdraw($request->user()->id);
