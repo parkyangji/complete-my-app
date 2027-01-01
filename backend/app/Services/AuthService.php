@@ -296,8 +296,8 @@ class AuthService
     public function get_kakao_login_recovery_url(bool $cancelled = false): string
     {
         $frontendUrl = rtrim(config('app.web_frontend_url'), '/');
+        /** @var User|null $user */
         $user = Auth::guard('web')->user();
-
         if ($user && $user->isActive()) {
             return $frontendUrl;
         }

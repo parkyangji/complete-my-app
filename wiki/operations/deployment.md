@@ -47,6 +47,31 @@ bash pull-aws-deploy.sh && bash apply-aws-deploy.sh
 
 스크립트는 매 배포마다 수정하지 않는다. 일반 코드·설정·의존성 변경은 위 절차를 반복하고, 기본 배포 방식 자체가 달라질 때 스크립트를 수정한다. 배포 중에는 다른 세션에서 pull하거나 같은 스크립트를 동시에 실행하지 않는다.
 
+## 웹·iOS 앱 로그와 빌드 구분
+
+JS 일반 로그는 Vite 빌드 시 `console.log` 호출을 제거한다. `console.warn`·`console.error`는 유지하며, 앱 초기화·로그인 콜백·화면 복원·내 정보·월별 기록 조회 오류 5곳은 원본 오류 객체 대신 고정 문구만 출력한다. 서버의 `LOG_LEVEL`은 JS 로그에 적용되지 않는다.
+
+| 용도 | 저장소 루트에서 실행 | JS `console.log` | 네이티브 작업 |
+| --- | --- | --- | --- |
+| 웹 개발 | `cd frontend` 후 `npm run dev` | 유지 | 없음 |
+| 웹 배포 | `cd frontend` 후 `npm run build` | 제거 | 없음 |
+| iPhone 개발 테스트 | `bash ios.dev.sh` | 유지 | 동기화 후 Xcode에서 Debug 설정·실행 필요 |
+| iOS 배포 준비 | `bash ios.prod.sh` | 제거 | 동기화 후 Xcode에서 Release·서명 확인·Archive 필요 |
+
+두 iOS 스크립트는 웹 빌드와 `cap sync ios`까지만 실행한다. 네이티브 빌드·Archive·서명·설치·업로드는 직접 진행하며 다음 처리 내용은 각 스크립트의 주석·마지막 안내에 명시한다. 두 경로 모두 기존 `--mode ios`를 사용하므로 iOS 환경 파일 선택은 유지된다. `ios.dev.sh`는 `KEEP_CONSOLE_LOGS=true npm run build -- --mode ios`, `ios.prod.sh`는 `KEEP_CONSOLE_LOGS=false npm run build -- --mode ios`를 실행한다. 로그 유지 값은 각 셸 스크립트에서 지정하고 npm을 통해 Vite로 전달한다. 웹 배포 빌드에서는 이 환경 변수를 `true`로 설정하지 않는다. 이 변수는 빌드 도구에서만 읽으며 `.env`에 넣는 프런트엔드 공개 설정이 아니다.
+
+iOS의 수동 Debug·Release 선택과 서명 절차는 [iOS 빌드 가이드](../../docs/ios-daily-widget.md#로컬-빌드)를 따른다. Android도 웹 빌드·동기화 후 IDE에서 네이티브 빌드를 직접 진행하며 [Android 빌드 절차](../architecture.md#android-개발배포용-빌드)를 따른다. 현재 Android Release 서명은 별도 준비가 필요하다.
+
+개발용 iOS도 Vite의 빌드 명령을 사용하므로 `import.meta.env.DEV`가 참으로 바뀌지는 않는다. 스크립트별 구분은 일반 콘솔 로그와 Capacitor 로그 설정에 적용되며 네이티브 빌드 종류나 개발 API 서버를 자동 선택하지 않는다. 두 스크립트가 같은 웹 출력·네이티브 프로젝트를 갱신하므로 배포 시에는 반드시 `ios.prod.sh`를 실행한다.
+
+Capacitor 설정은 `cap sync` 실행 시 `KEEP_CONSOLE_LOGS=true`이면 `loggingBehavior: 'debug'`, 그 외에는 `'none'`을 사용한다. iOS·Android 개발 스크립트는 동기화에 `true`, 배포 스크립트는 `false`를 명시한다. 배포용은 Xcode의 개발 환경 판정에 기대지 않고 `⚡️ To Native`·`⚡️ TO JS`를 끈다. 직접 `npx cap sync`를 실행하면 기본적으로 로그가 꺼지므로 개발 로그가 필요하면 개발 스크립트를 다시 실행한다. Xcode의 Debug·Release 선택과 Vite 빌드는 별개다. 개발 빌드에는 인증정보가 포함된 응답 로그가 남을 수 있으므로 공유하지 않는다. 이 설정은 OS 로그나 별도의 Swift·Kotlin 출력까지 차단하지 않는다. [Capacitor 공식 로그 설정](https://capacitorjs.com/docs/config)
+
+운영 Laravel 로그 기준은 `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=info`다. 현재 `config/logging.php`의 일반 로그 채널은 `LOG_LEVEL`을 사용한다. 기존 상세 응답·기록 로그는 `debug`이므로 이 기준에서 제외되며 카카오 토큰의 `info` 출력 코드는 주석 상태다. 미처리 예외 자체의 메시지에는 민감정보가 포함될 수 있으므로 로그 수준만으로 모든 예외 내용의 비식별화를 보장하지 않는다. 실제 운영 `.env` 변경과 `config:cache`는 별도 배포 단계에서 수행한다.
+
+앞선 웹 로그 변경에서는 소스·설정·스크립트의 정적 검토까지만 진행했고 빌드·동기화·커밋·푸시를 보류했다. 2027-01-01 후속 브리지 로그 보강에서는 `npm run lint`, 셸 스크립트 4개의 `bash -n`, Capacitor CLI 설정 로더의 개발·배포·변수 미지정 분기 확인을 통과했다. `bash ios.dev.sh`와 `bash ios.prod.sh`를 순서대로 실행해 웹 빌드·동기화를 통과했고 생성된 iOS 설정이 각각 `debug`·`none`인지 확인했다. 빌드에는 기존 청크 크기 경고가 있다. Android 네이티브 실행·실기기·TestFlight·운영 서버는 검증하지 않았다. 기획 프로젝트는 접근할 수 없어 이번 대화의 개발 로그 유지·배포 로그 차단 요청을 기준으로 보강했다.
+
+배포용 동기화 후 Xcode에서 Release 앱을 다시 빌드·실행했다. 앱 번들 내부 설정도 `none`이며 iPhone 16·iOS 18.4 시뮬레이터에서 기존 로그인 복원과 사용자 로그아웃·재로그인 후 회원 홈 표시까지 브리지 로그 각 0건을 확인했다. 확인한 콘솔에는 인증 토큰 형식과 로그인 코드 URL이 없었다. OS의 WebKit·키보드 진단은 출력된다. 개발 앱의 네이티브 재실행은 검증하지 않았다.
+
 ## 특별 작업은 PR에 안내
 
 PR 작성자는 코드 변경에 따른 배포 영향을 확인하고 **작업 시점·실행 위치·명령·완료 확인 방법**을 안내한다. 특별 작업이 없으면 없다고 명시한다. 여러 PR을 한 번에 배포한다면 포함된 모든 PR의 안내를 확인한다.

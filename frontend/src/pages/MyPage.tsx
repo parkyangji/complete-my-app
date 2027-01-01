@@ -115,14 +115,15 @@ function MyPage() {
 
   useEffect(() => {
     let cancelled = false;
+    /** 내 정보를 조회하고 실패 시 원본 오류를 제외한 고정 문구만 기록한다. */
     const loadData = async () => {
       try {
         const result = await getMyPageSummary();
         if (!cancelled && result.success && result.content) {
           setMypageSummary(result.content);
         }
-      } catch (error) {
-        if (!cancelled) console.error("내 정보를 불러오지 못했습니다.", error);
+      } catch {
+        if (!cancelled) console.error("내 정보를 불러오지 못했습니다.");
       } finally {
         if (!cancelled) setHasSettledSummary(true);
       }

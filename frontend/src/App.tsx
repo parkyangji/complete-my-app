@@ -108,14 +108,14 @@ function App() {
       return pending;
     }
 
-    // 초기 실행 함수
+    /** 앱 초기화와 로그인 콜백을 처리하며 오류는 고정 문구로만 기록한다. */
     async function initializeApp() {
       try {
         let launchUrl: string | undefined;
         if (Capacitor.isNativePlatform()) {
           appUrlOpenListener = await CapacitorApp.addListener("appUrlOpen", ({ url }) => {
-            void handleAppUrl(url).catch((error) => {
-              console.error("앱 링크 처리 중 오류 발생:", error);
+            void handleAppUrl(url).catch(() => {
+              console.error("앱 링크 처리 중 오류 발생");
             });
           });
           if (disposed) {
@@ -129,8 +129,8 @@ function App() {
           ? handleAppUrl(launchUrl)
           : enqueue(() => loadInitialData(window.location.pathname !== ROUTES.HOME));
         await state.startup;
-      } catch (error) {
-        console.error("앱 초기화 중 오류 발생:", error);
+      } catch {
+        console.error("앱 초기화 중 오류 발생");
       } finally {
         if (!disposed) setIsInitializing(false);
       }
@@ -144,8 +144,8 @@ function App() {
 
       setIsInitializing(true);
       void enqueue(() => loadInitialData(false))
-        .catch((error) => {
-          console.error("복원된 화면의 사용자 정보를 조회하지 못했습니다:", error);
+        .catch(() => {
+          console.error("복원된 화면의 사용자 정보를 조회하지 못했습니다.");
           useAlertStore.getState().showAlert({
             type: "error",
             message: "로그인 상태를 확인하지 못했어요. 연결 상태를 확인하고 새로고침해주세요.",

@@ -16,6 +16,7 @@ interface MonthlyRecordsResult {
   records: DailyRecord[] | null;
 }
 
+/** 월별 기록과 일별 상세 정보를 표시하고 조회 상태를 관리한다. */
 function Record() {
   const [currentMonth, setCurrentMonth] = useState(() => new Date()); // 현재 조회할 달
   const [monthlyResult, setMonthlyResult] = useState<MonthlyRecordsResult>();
@@ -49,6 +50,7 @@ function Record() {
   useEffect(() => {
     let cancelled = false;
 
+    /** 월별 기록을 조회하고 실패 시 민감정보 없이 고정 문구만 기록한다. */
     const loadRecords = async () => {
       let records: DailyRecord[] | null = null;
       try {
@@ -59,8 +61,8 @@ function Record() {
         if (result.success && result.content) {
           records = result.content;
         }
-      } catch (error) {
-        if (!cancelled) console.error("월별 기록을 불러오지 못했습니다.", error);
+      } catch {
+        if (!cancelled) console.error("월별 기록을 불러오지 못했습니다.");
       }
 
       if (!cancelled) setMonthlyResult({ month: currentMonth, records });

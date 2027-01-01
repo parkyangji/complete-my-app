@@ -6,6 +6,7 @@
 
 | 작업 | 먼저 읽을 문서 |
 | --- | --- |
+| 기술 스택, Capacitor 기반 하이브리드 앱, PWA와의 차이 | [기술 스택](../PROJECT_TECH_STACK.md) · [앱 형태](architecture.md#앱-형태와-기술-스택) |
 | 개발 환경, 요청 흐름, 테스트, 함수·메서드 주석 규칙 | [시스템 구조와 개발 환경](architecture.md) |
 | 오늘의 기록일, 마감 설정, 자동 마감, 연속 성공 | [하루 마감과 기록일](features/daily-closing.md) |
 | LOW·MID·HIGH 목표, 컨디션 재선택, 과거 목표 조회 | [컨디션과 일일 목표](features/daily-goals.md) |
@@ -13,6 +14,7 @@
 | 홈 화면 위젯, 오래된 위젯 요청, 실기기 검증 | [홈 화면 위젯](features/home-widget.md) |
 | 운영 API 오류 수집과 슬랙 알림 | [운영 API 오류 슬랙 알림](operations/slack-error-alerts.md) |
 | 운영 기본 배포와 PR별 특별 작업 | [운영 배포 가이드](operations/deployment.md) |
+| App Store·Google Play 배포 전 로그인·탈퇴 보강 | [스토어 배포 전 보강](operations/store-readiness.md) |
 | 추가 유료 서비스 없이 DB 백업·PC 보관 | [운영 DB 백업](operations/backup.md) |
 
 ## 진행 중인 작업
@@ -24,6 +26,8 @@
 - [ ] [GitHub Actions 적용](operations/deployment.md#추후-작업-github-actions-적용) · PR 테스트·빌드 자동화와 수동 버튼 기반 운영 배포는 추후 진행합니다.
 
 ## 추가 작업 예정
+
+- [ ] [스토어 배포 전 보강](operations/store-readiness.md) · 인증정보 로그 정리는 사용자 완료 보고에 따라 체크했습니다. 다음은 탈퇴 완료·운영 재시도 확인이며, iOS 로그인 방식 확정·개인정보 문서 정리·배포본 검증이 남아 있습니다. 전체 보강은 진행 중입니다.
 
 - [ ] Google 광고 수익화 연동 · 사용자 요청으로 추가한 예정 작업입니다. 앱 내 광고는 [Google AdMob](https://support.google.com/admob/answer/9234653?hl=ko)을 우선 검토하고, 웹 광고는 AdSense 적용 여부를 검토합니다. Google Ads는 서비스 홍보용 광고 집행 도구로 구분합니다([공식 안내](https://support.google.com/adsense/answer/76231?hl=ko)). 적용 플랫폼, 광고 형식·노출 위치, 개인정보·동의 요건은 구현 전에 정하며, SDK 연동과 테스트 광고·실기기 검증은 추후 진행합니다.
 
