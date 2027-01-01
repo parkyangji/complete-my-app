@@ -38,6 +38,25 @@
 - `backend`에서 `php artisan test`를 실행합니다. 기본 테스트 설정은 인메모리 SQLite를 사용하므로 MariaDB에서 잠금 동작을 변경할 때는 MariaDB에서도 영향을 확인합니다. [테스트 설정](../backend/phpunit.xml)
 - `frontend`에서 `npm run lint`와 `npm run build`로 프런트엔드를 확인할 수 있습니다. 앱 빌드와 실기기 확인은 [홈 화면 위젯](features/home-widget.md)과 [iOS 가이드](../docs/ios-daily-widget.md)를 참고합니다.
 
+### 에이전트별 로컬 환경
+
+여러 에이전트가 동시에 작업할 수 있도록 MariaDB 컨테이너(`3306`)는 함께 쓰고, DB와 개발 서버 포트는 워크트리별로 나눕니다.
+
+| 설정 | 파일 | Codex (기본값) | Claude |
+| --- | --- | --- | --- |
+| `DB_DATABASE` | `backend/.env` | `complete-my-app` | `complete-my-app-claude` |
+| `SERVER_PORT` | `backend/.env` | 미설정(`8000`) | `8001` |
+| `APP_URL` | `backend/.env` | `http://localhost:8000` | `http://localhost:8001` |
+| `WEB_FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `SANCTUM_STATEFUL_DOMAINS`의 웹 포트 | `backend/.env` | `5173` | `5174` |
+| `SESSION_COOKIE` | `backend/.env` | 미설정(Laravel 기본값) | `complete_my_app_claude_session` |
+| `VITE_API_URL` | `frontend/.env` | `http://localhost:8000` | `http://localhost:8001` |
+| `DEV_SERVER_PORT` | `frontend/.env` | 미설정(`5173`) | `5174` |
+
+- 에이전트를 추가할 때는 겹치지 않는 DB 이름과 포트를 정해 이 표에 기록합니다. DB를 만들고 `user` 계정에 권한을 준 뒤 `backend`에서 `php artisan migrate`를 실행합니다.
+- `DEV_SERVER_PORT`를 지정하면 포트가 사용 중일 때 다른 포트로 바뀌지 않고 오류가 납니다. [Vite 설정](../frontend/vite.config.ts)
+- 카카오 로그인은 해당 포트의 `/api/oauth/kakao/redirect` 주소를 카카오 개발자 콘솔에 등록해야 동작합니다.
+- 쿠키는 포트가 달라도 `localhost`끼리 공유됩니다. `XSRF-TOKEN`은 이름이 같아 서로 덮어쓰므로, 두 환경에 동시에 로그인할 때는 브라우저나 프로필을 분리합니다.
+
 ### Android 개발·배포용 빌드
 
 | 용도 | 저장소 루트에서 실행 | 스크립트 내 빌드 명령 | JS `console.log` |
@@ -72,3 +91,5 @@
 Android 개발·배포 스크립트 분리 작업은 Bash 문법과 변경 diff를 정적으로 확인했습니다. 사용자 요청으로 웹·네이티브 빌드, Capacitor 동기화, 기기 실행, 커밋·푸시는 보류했습니다.
 
 사용자 결정에 따라 iOS·Android 스크립트의 네이티브 빌드 자동 실행을 제거하고 웹 빌드·동기화까지만 유지했습니다. 다음 Debug·Release 선택과 서명·배포 절차는 각 스크립트 주석·마지막 안내에 명시했습니다. Bash 문법과 변경 diff만 확인했으며 실제 빌드·동기화·기기 실행·서명 발급·커밋·푸시는 수행하지 않았습니다.
+
+2027-01-02 · 기준 커밋 `9429a16` · 에이전트별 로컬 환경을 분리했습니다. Claude 워크트리에서 전용 DB 마이그레이션, `8001`·`5174` 서버 응답, CORS와 세션 쿠키 이름을 확인했고, 백엔드 테스트와 프런트엔드 타입 검사·빌드를 실행했습니다. `DEV_SERVER_PORT`가 없으면 `5173`을 쓰는 것도 확인했습니다. 두 환경의 동시 실행, 화면 로그인, 카카오 로그인은 확인하지 않았습니다.
