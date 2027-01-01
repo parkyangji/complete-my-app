@@ -24,3 +24,5 @@
 2026-12-22 · 기준 커밋 `d4be179175a2fcbc44b6c62e701745a374179a3e` · 서버 구현, 프런트엔드 브리지와 API 테스트를 확인했습니다. [위젯 컨트롤러](../../backend/app/Http/Controllers/WidgetController.php) · [위젯 서비스](../../backend/app/Services/WidgetService.php) · [프런트엔드 브리지](../../frontend/src/utils/widget/dailyWidget.ts) · [위젯 테스트](../../backend/tests/Feature/WidgetTest.php)
 
 2026-12-24 · 기준 커밋 `c373467`의 작업 트리 · 사용자가 iOS·Android 위젯 구현 완료를 보고했습니다. 현재 변경 내역에서 앱 초기화, 모바일 토큰 저장, 위젯 동기화의 설명 주석을 확인했습니다. 네이티브 프로젝트는 저장소 밖에서 관리하므로 이번 위키 갱신에서 실기기 동작을 추가 검증하지 않았습니다.
+
+2026-12-30 · 기준 커밋 `1e33210`의 작업 트리 · 로컬 iOS 프로젝트의 `App`·`DailyWidget` 두 타깃에서 Debug·Release 서명을 자동 관리로 전환하고 활성화된 동일 개발자 팀을 지정했습니다. 기존 App Group과 Keychain 공유 설정은 유지했습니다. `xcodebuild -project frontend/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS'` 빌드가 성공했고, `devicectl`로 USB 연결된 iPhone 15에 앱과 포함된 위젯을 설치한 뒤 앱 실행을 확인했습니다. 시작 로그에서 WebView 로딩과 서버 API 응답 성공을 확인했으며, 이어진 사용자 조작 중 카카오 로그인 완료·앱 복귀·토큰 저장·로그인 후 API 조회 성공도 관찰했습니다. 위젯의 홈 화면 배치·컨디션 선택·목표 체크·마감 동작과 Release 빌드는 이번 검증에 포함하지 않았습니다. 네이티브 서명 변경은 Git 제외 대상인 로컬 `frontend/ios/App/App.xcodeproj/project.pbxproj`에만 적용되며 저장소에서 배포되지 않습니다.

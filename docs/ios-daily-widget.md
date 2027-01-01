@@ -5,8 +5,10 @@
 ## 로컬 빌드
 
 1. Laravel에 위젯 API가 있는 버전을 배포하거나 HTTPS 개발 서버에 연결합니다. iOS 빌드의 `VITE_API_URL`에는 HTTPS 서버 주소를 설정합니다.
-2. `frontend`에서 `npm ci`, `npm run build:ios`, `npx cap sync ios`를 실행합니다. `npx cap open ios`로 Xcode 프로젝트를 엽니다.
-3. 실행 대상은 `App`입니다. Xcode가 `DailyWidget.appex`를 앱에 포함합니다. `App`과 `DailyWidget`의 최소 배포 버전이 모두 15.0인지 확인합니다.
+2. `frontend`에서 `npm ci`를 실행한 뒤 저장소 루트에서 개발용은 `bash ios.dev.sh`, 배포 준비용은 `bash ios.prod.sh`를 실행합니다. 각 스크립트는 iOS 모드의 웹 빌드와 Capacitor 동기화까지만 수행하며, 개발용은 `console.log`를 유지하고 배포용은 제거합니다.
+3. `frontend`에서 `npx cap open ios`로 Xcode 프로젝트를 엽니다. `App` 스킴에서 개발용은 Run의 Build Configuration을 Debug로, 배포용은 Archive의 Build Configuration을 Release로 설정합니다. 팀·서명을 확인한 뒤 직접 실행 또는 Product > Archive를 진행합니다. Xcode가 `DailyWidget.appex`를 앱에 포함하며, `App`과 `DailyWidget`의 최소 배포 버전이 모두 15.0인지 확인합니다.
+
+스크립트는 네이티브 빌드·Archive·서명 발급·설치·업로드를 실행하지 않습니다. 다음 처리 순서는 각 스크립트의 `#` 주석과 마지막 안내를 따릅니다. 배포는 Organizer의 Distribute App에서 App Store 배포용 서명·프로파일을 확인한 뒤 업로드하고, App Store Connect에서 테스트 또는 심사를 진행합니다.
 
 ## 실기기 서명
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\AuthClientType;
 use App\Enums\TemporaryAuthCodePurpose;
+use App\Enums\UserStatus;
 use App\Models\TemporaryAuthCode;
 use App\Models\User;
 use App\Services\TemporaryAuthCodeService;
@@ -71,6 +72,144 @@ class KakaoOAuthTest extends TestCase
         $this->assertNotNull(
             TemporaryAuthCode::query()->where('token_hash', hash('sha256', $state))->value('consumed_at')
         );
+    }
+
+    /**
+     * 브라우저가 사용한 콜백을 재방문해도 토큰을 재교환하거나 로그인 계정을 바꾸지 않는다.
+     */
+    public function test_replayed_browser_callback_returns_to_app_without_reusing_state(): void
+    {
+        $state = app(TemporaryAuthCodeService::class)->createKakaoOAuthState(AuthClientType::WEB);
+        $this->fakeKakaoResponses();
+        $url = '/api/oauth/kakao/redirect?'.http_build_query(['code' => 'authorization-code', 'state' => $state]);
+
+        $this->get($url)->assertRedirect('http://localhost:5173');
+        $userId = Auth::guard('web')->id();
+        $this->get($url)->assertRedirect('http://localhost:5173');
+
+        $this->assertSame($userId, Auth::guard('web')->id());
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        Http::assertSentCount(2);
+    }
+
+    /**
+     * 세션이 없는 사용자의 소진된 콜백은 로그인 화면으로 안내하며 인증하지 않는다.
+     */
+    public function test_consumed_browser_callback_without_session_requires_new_login(): void
+    {
+        $service = app(TemporaryAuthCodeService::class);
+        $state = $service->createKakaoOAuthState(AuthClientType::WEB);
+        $service->consumeKakaoOAuthState($state);
+        Http::fake();
+
+        $this->get('/api/oauth/kakao/redirect?'.http_build_query([
+            'code' => 'reused-code', 'state' => $state,
+        ]))->assertRedirect('http://localhost:5173/login?oauth_error=retry');
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * 만료된 브라우저 인증 요청도 재로그인 화면으로 안내하며 외부 토큰 교환을 하지 않는다.
+     */
+    public function test_expired_browser_callback_requires_new_login(): void
+    {
+        $state = app(TemporaryAuthCodeService::class)->createKakaoOAuthState(AuthClientType::WEB);
+        $this->travel(6)->minutes();
+        Http::fake();
+
+        $this->get('/api/oauth/kakao/redirect?'.http_build_query([
+            'code' => 'expired-code', 'state' => $state,
+        ]))->assertRedirect('http://localhost:5173/login?oauth_error=retry');
+
+        $this->assertGuest();
+        Http::assertNothingSent();
+    }
+
+    /**
+     * 세션이 있는 사용자가 카카오 화면에서 취소하면 현재 계정을 유지하고 앱으로 돌아간다.
+     */
+    public function test_browser_cancellation_with_active_session_returns_to_app(): void
+    {
+        $user = User::factory()->create();
+        Http::fake();
+
+        $this->actingAs($user)->get('/api/oauth/kakao/redirect?error=access_denied')
+            ->assertRedirect('http://localhost:5173');
+
+        $this->assertAuthenticatedAs($user);
+        Http::assertNothingSent();
+    }
+
+    /**
+     * 세션 없이 취소한 브라우저 요청은 로그인 화면에서 취소 사실을 안내한다.
+     */
+    public function test_browser_cancellation_without_session_returns_to_login(): void
+    {
+        Http::fake();
+
+        $this->get('/api/oauth/kakao/redirect?error=access_denied')
+            ->assertRedirect('http://localhost:5173/login?oauth_error=cancelled');
+
+        $this->assertGuest();
+        Http::assertNothingSent();
+    }
+
+    /**
+     * 탈퇴 대기 세션은 유효한 로그인으로 취급하지 않고 재로그인 화면으로 안내한다.
+     */
+    public function test_pending_session_is_not_treated_as_authenticated_recovery(): void
+    {
+        $user = User::factory()->create(['status' => UserStatus::WITHDRAWAL_PENDING]);
+        Http::fake();
+
+        $this->actingAs($user)->get('/api/oauth/kakao/redirect?error=access_denied')
+            ->assertRedirect('http://localhost:5173/login?oauth_error=cancelled');
+
+        Http::assertNothingSent();
+    }
+
+    /**
+     * 누락된 콜백 필드의 브라우저 검증 오류가 이전 카카오 주소로 다시 리다이렉트되지 않는다.
+     */
+    public function test_malformed_browser_callback_returns_to_login(): void
+    {
+        Http::fake();
+
+        $this->get('/api/oauth/kakao/redirect?state=short')
+            ->assertRedirect('http://localhost:5173/login?oauth_error=retry');
+
+        $this->assertGuest();
+        Http::assertNothingSent();
+    }
+
+    /**
+     * JSON 호출자는 기존 취소 오류 계약을 유지한다.
+     */
+    public function test_json_cancellation_preserves_bad_request_response(): void
+    {
+        $this->getJson('/api/oauth/kakao/redirect?error=access_denied')
+            ->assertBadRequest()->assertJsonPath('data.success', false);
+    }
+
+    /**
+     * 기존 세션이 있어도 새로 발급한 정상 인증 요청은 실제 카카오 계정으로 로그인한다.
+     */
+    public function test_valid_new_callback_is_processed_even_with_existing_session(): void
+    {
+        $user = User::factory()->create();
+        $state = app(TemporaryAuthCodeService::class)->createKakaoOAuthState(AuthClientType::WEB);
+        $this->fakeKakaoResponses();
+
+        $this->actingAs($user)->get('/api/oauth/kakao/redirect?'.http_build_query([
+            'code' => 'new-authorization-code', 'state' => $state,
+        ]))->assertRedirect('http://localhost:5173');
+
+        $this->assertSame('123456789', (string) Auth::guard('web')->user()->username);
+        Http::assertSentCount(2);
     }
 
     public function test_mobile_callback_creates_one_time_code_that_can_be_exchanged_once(): void

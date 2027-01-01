@@ -56,6 +56,25 @@ class AuthService
         ];
     }
 
+    /**
+     * 가이드 완료·건너뛰기를 최초 한 번만 저장하고 최신 사용자 정보를 반환한다.
+     */
+    public function mark_onboarding_seen(User $user): User
+    {
+        return DB::transaction(function () use ($user) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedUser->isActive()) {
+                throw new AppException('탈퇴 처리 중인 계정입니다.', 403);
+            }
+
+            if ($lockedUser->onboarding_seen_at === null) {
+                $lockedUser->forceFill(['onboarding_seen_at' => Helper::getNowDateTime()])->save();
+            }
+
+            return $user->refresh();
+        });
+    }
+
     /** 첫 단계 실패는 롤백한다. 접수 후 후속 작업 실패는 pending으로 응답한다. */
     public function withdraw(int $userId): bool
     {
@@ -269,6 +288,21 @@ class AuthService
         ]);
 
         return rtrim(config('services.kakao.authorization_uri'), '?').'?'.$query;
+    }
+
+    /**
+     * 취소되거나 유효하지 않은 브라우저 인증 요청은 기존 세션에 맞는 앱 화면으로 안내한다.
+     */
+    public function get_kakao_login_recovery_url(bool $cancelled = false): string
+    {
+        $frontendUrl = rtrim(config('app.web_frontend_url'), '/');
+        /** @var User|null $user */
+        $user = Auth::guard('web')->user();
+        if ($user && $user->isActive()) {
+            return $frontendUrl;
+        }
+
+        return $frontendUrl.'/login?oauth_error='.($cancelled ? 'cancelled' : 'retry');
     }
 
     public function complete_kakao_login(string $code, string $state, Session $session): string

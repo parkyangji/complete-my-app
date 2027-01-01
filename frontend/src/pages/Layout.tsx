@@ -14,6 +14,9 @@ interface LayoutProps {
   isNavVisible: boolean;
 }
 
+/**
+ * 화면의 가용 높이와 안전 영역을 유지하며 내비게이션·알림과 하위 페이지를 배치한다.
+ */
 function Layout({ isNavVisible = true }: LayoutProps) {
   const location = useLocation();
   const mainRef = useRef<HTMLElement | null>(null);
@@ -46,7 +49,7 @@ function Layout({ isNavVisible = true }: LayoutProps) {
   return (
     <div className='relative mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]'>
       <main ref={mainRef} className='mx-auto flex flex-1 min-h-0 w-full max-w-md flex-col overflow-hidden'>
-        <div className="flex min-h-full flex-col">
+        <div className="flex h-full min-h-0 flex-col">
           <Outlet/>
         </div>
       </main>

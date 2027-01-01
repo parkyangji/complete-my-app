@@ -1,5 +1,11 @@
 # 시스템 구조와 개발 환경
 
+## 앱 형태와 기술 스택
+
+완벽주의 하루는 **Capacitor 기반 하이브리드 모바일 앱**입니다. React·TypeScript로 만든 화면을 iOS·Android 앱 내부의 WebView에서 실행하고, 기기 기능은 Capacitor 플러그인이나 네이티브 코드로 연결합니다. 사용자 배포 대상은 모바일 앱이며, 브라우저 기반으로 설치·실행하는 PWA와는 구분합니다. 개발 중 브라우저에서 웹 화면을 실행할 수 있어도 사용자 대상 웹 배포를 의미하지는 않습니다.
+
+전체 기술 목록과 앱 형태 설명은 [기술 스택](../PROJECT_TECH_STACK.md)에서 관리합니다. 구현 근거는 [프런트엔드 의존성](../frontend/package.json)과 [Capacitor 설정](../frontend/capacitor.config.ts)입니다.
+
 ## 요청 흐름
 
 | 영역 | 역할 | 구현 위치 |
@@ -32,6 +38,19 @@
 - `backend`에서 `php artisan test`를 실행합니다. 기본 테스트 설정은 인메모리 SQLite를 사용하므로 MariaDB에서 잠금 동작을 변경할 때는 MariaDB에서도 영향을 확인합니다. [테스트 설정](../backend/phpunit.xml)
 - `frontend`에서 `npm run lint`와 `npm run build`로 프런트엔드를 확인할 수 있습니다. 앱 빌드와 실기기 확인은 [홈 화면 위젯](features/home-widget.md)과 [iOS 가이드](../docs/ios-daily-widget.md)를 참고합니다.
 
+### Android 개발·배포용 빌드
+
+| 용도 | 저장소 루트에서 실행 | 스크립트 내 빌드 명령 | JS `console.log` |
+| --- | --- | --- | --- |
+| 개발 기기 테스트 | `bash android.dev.sh` | `KEEP_CONSOLE_LOGS=true npm run build -- --mode android` | 유지 |
+| 배포 준비 | `bash android.prod.sh` | `KEEP_CONSOLE_LOGS=false npm run build -- --mode android` | 제거 |
+
+두 스크립트는 웹 빌드와 `npx cap sync android`까지만 실행합니다. 개발용은 `KEEP_CONSOLE_LOGS=true`, 배포용은 `false`를 Vite에 전달하며 공통 로그 제거 설정을 사용합니다. `console.warn`·`console.error`는 유지합니다. Vite 모드는 둘 다 `android`이므로 `.env`, `.env.local`, `.env.android`, `.env.android.local` 중 존재하는 파일을 순서대로 읽고 뒤의 값이 앞의 값을 덮어씁니다. 실행 환경에 이미 지정된 변수는 파일보다 우선합니다. 개발·배포 API 주소를 별도로 분리하는 변경은 포함하지 않습니다.
+
+동기화 이후 Android Studio에서 개발용은 Build Variants의 app 모듈을 debug로 선택하고 기기에서 실행합니다. 배포용은 업로드 키스토어·버전 정보를 준비하고 Generate Signed Bundle / APK에서 Android App Bundle·release를 선택해 서명된 AAB를 생성합니다. 현재 로컬 `app/build.gradle`에는 Release 서명이 없으므로 배포 서명은 별도 준비가 필요합니다. 네이티브 빌드·설치·서명·업로드는 스크립트가 실행하지 않으며 각 스크립트의 `#` 주석과 마지막 안내에 다음 작업을 적었습니다.
+
+두 경로가 같은 웹 출력과 Android 프로젝트를 갱신하므로 배포 직전에는 반드시 배포용 스크립트를 실행합니다. `cap sync`에도 `KEEP_CONSOLE_LOGS`를 전달해 개발용은 Capacitor `loggingBehavior: 'debug'`, 배포용은 `'none'`으로 기록합니다. 변수를 지정하지 않은 직접 동기화도 `'none'`입니다. 이 설정은 별도로 작성한 Java·Kotlin 로그까지 차단하지 않습니다. Android 네이티브 실행은 이번 iOS 로그 보강 검증에 포함하지 않았습니다.
+
 ## 함수·메서드 주석
 
 추가하거나 수정하는 함수·메서드의 선언 바로 앞에 역할을 간단히 설명하는 주석을 작성합니다. 시작 구분자 `/**`, `*`로 시작하는 설명, 종료 구분자 `*/`를 각각 별도 줄에 배치합니다.
@@ -47,3 +66,9 @@
 2026-12-22 · 기준 커밋 `d4be179175a2fcbc44b6c62e701745a374179a3e` · 라우트, 설정, 실행 스크립트와 테스트 설정을 확인했습니다.
 
 2026-12-23 · 사용자 요청에 따라 여러 줄 함수·메서드 주석 규칙과 예시를 추가하고 문서 diff를 확인했습니다.
+
+2027-01-01 · 기준 커밋 `3c4731d` · Capacitor 의존성과 설정을 확인하고, 사용자 설명에 따라 앱 전용 배포 방침과 하이브리드 앱·PWA의 차이를 문서화했습니다. 문서만 수정했으며 빌드·테스트와 스토어 배포 상태 확인은 실행하지 않았습니다.
+
+Android 개발·배포 스크립트 분리 작업은 Bash 문법과 변경 diff를 정적으로 확인했습니다. 사용자 요청으로 웹·네이티브 빌드, Capacitor 동기화, 기기 실행, 커밋·푸시는 보류했습니다.
+
+사용자 결정에 따라 iOS·Android 스크립트의 네이티브 빌드 자동 실행을 제거하고 웹 빌드·동기화까지만 유지했습니다. 다음 Debug·Release 선택과 서명·배포 절차는 각 스크립트 주석·마지막 안내에 명시했습니다. Bash 문법과 변경 diff만 확인했으며 실제 빌드·동기화·기기 실행·서명 발급·커밋·푸시는 수행하지 않았습니다.

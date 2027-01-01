@@ -102,6 +102,15 @@ export const get_login_user_daily_goals_api = async (): Promise<ApiResponse<Logi
   return data.data;
 };
 
+/**
+ * 현재 로그인한 계정의 가이드 확인을 저장하고 갱신된 사용자 정보를 받는다.
+ */
+export const mark_onboarding_seen_api = async (): Promise<ApiResponse<LoginDataResponse>> => {
+  const response = await http.post(`${API_PATH}/mark_onboarding_seen`, { credentials: true, xsrftoken: true });
+  const data: ApiNormalizedResponse<LoginDataResponse> = await response.json();
+  return data.data;
+};
+
 export const get_init_user_api = async (): Promise<ApiResponse<LoginDataResponse>> => {
   const response : Response = await http.get(`${API_PATH}/get_init_user`, { credentials: true });
   const data : ApiNormalizedResponse<LoginDataResponse> = await response.json();

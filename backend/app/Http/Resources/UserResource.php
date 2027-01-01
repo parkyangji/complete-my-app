@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * 사용자 정보와 계정별 가이드 확인 시각을 API 응답으로 변환한다.
      *
      * @return array<string, mixed>
      */
@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'nickname' => $this->nickname,
             'phone' => $this->phone,
             'created_at' => $this->created_at?->toDateString(),
+            'onboarding_seen_at' => $this->onboarding_seen_at?->toISOString(),
             'profile_url' => $this->profile_url,
             'default_profile_url' => url(config('app.default_profile_image_path')),
         ];
