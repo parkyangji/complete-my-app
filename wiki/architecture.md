@@ -44,7 +44,7 @@
 
 | 설정 | 파일 | Codex (기본값) | Claude |
 | --- | --- | --- | --- |
-| `DB_DATABASE` | `backend/.env` | `complete-my-app` | `complete-my-app-claude` |
+| `DB_DATABASE` | `backend/.env` | `complete-my-app-codex` | `complete-my-app-claude` |
 | `SERVER_PORT` | `backend/.env` | 미설정(`8000`) | `8001` |
 | `APP_URL` | `backend/.env` | `http://localhost:8000` | `http://localhost:8001` |
 | `WEB_FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `SANCTUM_STATEFUL_DOMAINS`의 웹 포트 | `backend/.env` | `5173` | `5174` |
@@ -54,6 +54,8 @@
 
 - 에이전트를 추가할 때는 겹치지 않는 DB 이름과 포트를 정해 이 표에 기록합니다. DB를 만들고 `user` 계정에 권한을 준 뒤 `backend`에서 `php artisan migrate`를 실행합니다.
 - `DEV_SERVER_PORT`를 지정하면 포트가 사용 중일 때 다른 포트로 바뀌지 않고 오류가 납니다. [Vite 설정](../frontend/vite.config.ts)
+- Codex의 `frontend/.env.development.local`에도 `VITE_API_URL=http://localhost:8000`이 설정돼 있습니다. 개발 모드에서는 이 파일의 값이 `frontend/.env`보다 우선하므로, 개발용 API 주소를 바꿀 때 함께 확인합니다. 이 파일은 Git에서 제외되며 iOS·Android 모드에는 적용되지 않습니다.
+- `bash stop.dev.sh`는 공유 MariaDB 컨테이너를 중지하므로 다른 에이전트의 DB 연결도 끊습니다. 실행 전에 사용자에게 확인하고, 자신의 PHP·Vite 서버만 종료하려면 자신이 실행한 `start.dev.sh` 터미널에서 `Ctrl+C`를 사용합니다. [종료 스크립트](../stop.dev.sh)
 - 카카오 로그인은 해당 포트의 `/api/oauth/kakao/redirect` 주소를 카카오 개발자 콘솔에 등록해야 동작합니다.
 - 쿠키는 포트가 달라도 `localhost`끼리 공유됩니다. `XSRF-TOKEN`은 이름이 같아 서로 덮어쓰므로, 두 환경에 동시에 로그인할 때는 브라우저나 프로필을 분리합니다.
 
@@ -81,6 +83,8 @@
 ```
 
 ## 검증 정보
+
+2027-01-02 · 기준 커밋 `3cc5e17`의 작업 트리에서 Codex DB 이름 표, 개발 모드 API 주소의 우선순위와 공유 DB 종료 주의사항을 갱신했습니다. 기존 로컬 설정·시작/종료 스크립트·Vite 설정과 문서를 대조하고 상대 파일 링크와 이번 작업 diff를 확인했습니다. 문서만 수정했으며 서버 실행·종료, DB 작업과 테스트·빌드는 수행하지 않았습니다.
 
 2026-12-22 · 기준 커밋 `d4be179175a2fcbc44b6c62e701745a374179a3e` · 라우트, 설정, 실행 스크립트와 테스트 설정을 확인했습니다.
 

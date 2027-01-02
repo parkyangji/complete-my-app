@@ -58,7 +58,7 @@ JS 일반 로그는 Vite 빌드 시 `console.log` 호출을 제거한다. `conso
 | iPhone 개발 테스트 | `bash ios.dev.sh` | 유지 | 동기화 후 Xcode에서 Debug 설정·실행 필요 |
 | iOS 배포 준비 | `bash ios.prod.sh` | 제거 | 동기화 후 Xcode에서 Release·서명 확인·Archive 필요 |
 
-두 iOS 스크립트는 웹 빌드와 `cap sync ios`까지만 실행한다. 네이티브 빌드·Archive·서명·설치·업로드는 직접 진행하며 다음 처리 내용은 각 스크립트의 주석·마지막 안내에 명시한다. 두 경로 모두 기존 `--mode ios`를 사용하므로 iOS 환경 파일 선택은 유지된다. `ios.dev.sh`는 `KEEP_CONSOLE_LOGS=true npm run build -- --mode ios`, `ios.prod.sh`는 `KEEP_CONSOLE_LOGS=false npm run build -- --mode ios`를 실행한다. 로그 유지 값은 각 셸 스크립트에서 지정하고 npm을 통해 Vite로 전달한다. 웹 배포 빌드에서는 이 환경 변수를 `true`로 설정하지 않는다. 이 변수는 빌드 도구에서만 읽으며 `.env`에 넣는 프런트엔드 공개 설정이 아니다.
+두 iOS 스크립트는 웹 빌드와 `cap sync ios`를 실행한 뒤, `frontend`에서 `node scripts/prepare-apple-signin-ios.mjs`로 Apple 로그인 Swift 소스를 복사·등록하고 App 전용 entitlement를 구성한다. 기존 위젯 브리지·App Group·공유 Keychain은 보존하며 위젯 대상에는 Apple 로그인 권한을 추가하지 않는다. 네이티브 빌드·Archive·서명·설치·업로드는 직접 진행하며 다음 처리 내용은 각 스크립트의 주석·마지막 안내에 명시한다. 두 경로 모두 기존 `--mode ios`를 사용하므로 iOS 환경 파일 선택은 유지된다. `ios.dev.sh`는 `KEEP_CONSOLE_LOGS=true npm run build -- --mode ios`, `ios.prod.sh`는 `KEEP_CONSOLE_LOGS=false npm run build -- --mode ios`를 실행한다. 로그 유지 값은 각 셸 스크립트에서 지정하고 npm을 통해 Vite로 전달한다. 웹 배포 빌드에서는 이 환경 변수를 `true`로 설정하지 않는다. 이 변수는 빌드 도구에서만 읽으며 `.env`에 넣는 프런트엔드 공개 설정이 아니다.
 
 iOS의 수동 Debug·Release 선택과 서명 절차는 [iOS 빌드 가이드](../../docs/ios-daily-widget.md#로컬-빌드)를 따른다. Android도 웹 빌드·동기화 후 IDE에서 네이티브 빌드를 직접 진행하며 [Android 빌드 절차](../architecture.md#android-개발배포용-빌드)를 따른다. 현재 Android Release 서명은 별도 준비가 필요하다.
 
@@ -134,6 +134,8 @@ DB 변경이 있으면 위 예시의 해당 시점에 `backend`에서 실행할 
 현재는 GitHub Actions 설정이나 자동 배포를 추가하지 않는다. 운영 코드 갱신은 사용자가 수행한다.
 
 ## 검증 정보와 출처
+
+2027-01-02 · 기준 커밋 `3cc5e17`의 미커밋 Apple 로그인 구현을 포함한 작업 트리에서 `ios.dev.sh`·`ios.prod.sh`와 준비 스크립트를 대조해 iOS 빌드·동기화 이후의 소스 등록·entitlement 구성 단계를 반영했다. 상대 파일 링크와 이번 작업 diff를 확인했다. 문서만 수정했으며 빌드·동기화·준비 스크립트·테스트·운영 배포는 실행하지 않았다.
 
 2026-12-27 · 기준 커밋 `788a647`과 로컬 작업 트리의 [Composer 설정](../../backend/composer.json), [슬랙 서비스 예시](../../docs/nginx-slack-alerts.service), [스케줄](../../backend/routes/console.php), 기존 운영 문서를 대조했다. 운영 경로·PHP 명령은 [기존 배포 기록](slack-error-alerts.md#실행과-배포)을 따른다. 사용자가 기본 절차만 스크립트로 묶고 특별 작업은 PR에 안내하도록 요청했다.
 
